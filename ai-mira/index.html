@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ai-Mira — салон красоты в Таразе</title>
+<meta name="description" content="Ai-Mira, салон красоты в Таразе, проспект Толе би, 73. Макияж, причёски, уход за волосами. Онлайн-запись.">
+<meta name="theme-color" content="#c21d45">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7e4e1;--card:#fffafa;--ink:#2e0c1c;--soft:#7a4a5c;--line:#e8c7c4;--acc:#c21d45;--acc2:#fbd3d6;--wa:#1f9e55}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2{font-family:Prata,Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(40px,7vw,72px)}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:20px}
+a{color:inherit}
+header{padding:14px max(5vw,16px) 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-family:Prata,serif;font-size:24px;text-decoration:none}
+.tel{font-weight:700;text-decoration:none;white-space:nowrap}
+.hero{display:grid;gap:32px;align-items:start}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hello{font-size:20px;color:var(--acc);font-weight:600;margin:0 0 8px}
+.lead{font-size:18px;max-width:30em;margin:16px 0 20px}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.facts li{display:flex;gap:10px}
+.facts b{flex:0 0 5.5em;color:var(--soft);font-weight:600}
+.award{display:inline-block;margin-top:20px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:14px;border:0;font:700 16px Manrope,sans-serif;cursor:pointer;text-decoration:none}
+.btn.main{background:var(--acc);color:#fff;width:100%}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.book{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px);box-shadow:0 12px 32px -20px rgba(80,10,40,.4);scroll-margin-top:16px}
+.book h3{margin:0;font:800 22px Manrope,sans-serif}
+.step{margin-top:18px}
+.lab{display:block;font-weight:700;font-size:14px;color:var(--soft);margin-bottom:8px}
+select,input{width:100%;font:16px Manrope,sans-serif;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;cursor:pointer;font:600 15px Manrope,sans-serif}
+.day{flex:0 0 62px;padding:8px 4px;text-align:center;scroll-snap-align:start}
+.day small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.on small{color:#fff}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.slot{min-height:44px;font-variant-numeric:tabular-nums}
+.slot:disabled{opacity:.35;cursor:not-allowed}
+.two{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(11em,1fr))}
+.check{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:15px}
+.check input{width:20px;height:20px}
+.sum{margin:18px 0 12px;padding:12px 14px;border-radius:12px;background:var(--acc2);font-size:15px}
+.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+.alt{background:var(--card)}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));column-gap:40px}
+.svc div{display:flex;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.svc span:last-child{flex:0 0 auto;max-width:8.5em;font-weight:700;text-align:right}
+.svc .tbd{color:var(--soft);font-weight:400}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr))}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px}
+.box h4{margin:0 0 8px;font-size:18px}
+.box p{margin:0}
+footer{font-size:14px;color:var(--soft)}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:10px max(16px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:rgba(247,228,225,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:none;z-index:5}
+@media(max-width:899px){.sticky.show{display:block}body{padding-bottom:76px}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap"><a class="logo" href="#">Ai-Mira</a><a class="tel" href="tel:+77782411198">+7 778 241 11 98</a></div></header>
+
+<section class="band"><div class="wrap hero">
+<div>
+<p class="hello">Қош келдіңіз!</p>
+<h1>Ai-Mira, салон красоты в Таразе</h1>
+<p class="lead">Макияж, причёски и уход за волосами. Работаем по предварительной записи. Выберите услугу и удобное время, и мы подтвердим запись в WhatsApp.</p>
+<ul class="facts">
+<li><b>Адрес</b><span>проспект Толе би, 73</span></li>
+<li><b>Открыто</b><span>с 10:00</span></li>
+<li><b>Оплата</b><span>наличные, QR-код, приложение</span></li>
+</ul>
+<span class="award">Премия 2ГИС «Лучшая парикмахерская 2025»</span>
+</div>
+
+<form class="book" id="zapis" novalidate>
+<h3>Онлайн-запись</h3>
+<div class="step"><label class="lab" for="svc">Услуга</label><select id="svc" name="svc"></select></div>
+<div class="step"><span class="lab">День</span><div class="days" id="days"></div></div>
+<div class="step"><span class="lab">Время</span><div class="slots" id="slots"></div></div>
+<div class="step"><span class="lab">Как к вам обращаться</span>
+<div class="two"><input id="nm" name="name" placeholder="Имя" autocomplete="name"><input id="ph" name="phone" type="tel" inputmode="tel" placeholder="+7 7__ ___ __ __" autocomplete="tel"></div>
+<label class="check"><input type="checkbox" id="home"> Нужен выезд мастера на дом</label>
+</div>
+<div class="sum" id="sum">Выберите услугу, день и время.</div>
+<button class="btn main" id="go" type="submit" disabled>Записаться через WhatsApp</button>
+<p class="note">Откроется WhatsApp с готовым сообщением. Отправьте его, и салон подтвердит время.</p>
+</form>
+</div></section>
+
+<section class="band alt" id="uslugi"><div class="wrap">
+<h2>Услуги и цены</h2>
+<div class="svc" id="svcList"></div>
+<p class="note">Точную стоимость подскажет мастер.</p>
+</div></section>
+
+<section class="band" id="kontakty"><div class="wrap">
+<h2>Контакты</h2>
+<div class="grid">
+<div class="box"><h4>Адрес</h4><p>Тараз, проспект Толе би, 73</p><div class="row"><a class="btn ghost" href="https://2gis.kz/taraz/firm/70000001061616449">Маршрут в 2ГИС</a></div></div>
+<div class="box"><h4>Телефон и WhatsApp</h4><p><a href="tel:+77782411198" class="tel">+7 778 241 11 98</a><br><a href="tel:+77078446599" class="tel">+7 707 844 65 99</a></p><div class="row"><a class="btn wa" href="https://wa.me/77078446599">Написать в WhatsApp</a></div></div>
+<div class="box"><h4>Instagram</h4><p>Наши работы и новости</p><div class="row"><a class="btn ghost" href="https://instagram.com/miramakeup_studio">@miramakeup_studio</a></div></div>
+</div>
+<p class="note" style="margin-top:20px">Также выезжаем на дом и проводим обучение мастеров. Подробности по телефону.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">© Ai-Mira, Тараз</div></footer>
+
+<div class="sticky" id="sticky"><a class="btn main" href="#zapis">Записаться онлайн</a></div>
+
+<script>
+(function(){
+var WA="77078446599";
+var SVC=[
+ ["Макияж (топ-мастер)","7 000 – 20 000 ₸"],
+ ["Дневной макияж","от 7 000 ₸"],
+ ["Вечерний и свадебный макияж (вип-мастер)","5 000 – 15 000 ₸"],
+ ["Свадебные и вечерние причёски",""],
+ ["Плетение кос",""],
+ ["Детская стрижка",""],
+ ["Сложное окрашивание",""],
+ ["Полировка волос",""],
+ ["SPA для головы",""],
+ ["Оформление бровей и ресниц",""]
+];
+var TIMES=["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"];
+var DOW=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+var MON=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var st={svc:"",day:-1,time:""},days=[];
+for(var i=0;i<14;i++){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);days.push(d)}
+$("svc").innerHTML='<option value="">Выберите услугу</option>'+SVC.map(function(s){return"<option>"+esc(s[0])+"</option>"}).join("");
+$("svcList").innerHTML=SVC.map(function(s){return"<div><span>"+esc(s[0])+'</span><span class="'+(s[1]?"":"tbd")+'">'+esc(s[1]||"по запросу")+"</span></div>"}).join("");
+function label(d){return DOW[d.getDay()]+", "+d.getDate()+" "+MON[d.getMonth()]}
+function render(){
+ $("days").innerHTML=days.map(function(d,i){return'<button type="button" class="chip day'+(st.day===i?" on":"")+'" data-d="'+i+'">'+DOW[d.getDay()]+"<small>"+d.getDate()+"."+String(d.getMonth()+1).padStart(2,"0")+"</small></button>"}).join("");
+ var now=new Date();
+ $("slots").innerHTML=st.day<0?'<span class="note" style="margin:0">Сначала выберите день</span>':TIMES.map(function(t){var past=st.day===0&&+t.slice(0,2)<=now.getHours();return'<button type="button" class="chip slot'+(st.time===t?" on":"")+'" data-t="'+t+'"'+(past?" disabled":"")+">"+t+"</button>"}).join("");
+ var ok=st.svc&&st.day>=0&&st.time;
+ $("sum").textContent=ok?st.svc+", "+label(days[st.day])+" в "+st.time:"Выберите услугу, день и время.";
+ $("go").disabled=!(ok&&$("nm").value.trim()&&$("ph").value.replace(/\D/g,"").length>=10);
+}
+$("svc").onchange=function(e){st.svc=e.target.value;render()};
+$("days").onclick=function(e){var b=e.target.closest("[data-d]");if(!b)return;st.day=+b.dataset.d;st.time="";render()};
+$("slots").onclick=function(e){var b=e.target.closest("[data-t]");if(!b||b.disabled)return;st.time=b.dataset.t;render()};
+$("nm").oninput=render;$("ph").oninput=render;
+$("zapis").onsubmit=function(e){
+ e.preventDefault();if($("go").disabled)return;
+ var msg="Здравствуйте! Хочу записаться в Ai-Mira.\nУслуга: "+st.svc+"\nКогда: "+label(days[st.day])+", "+st.time+($("home").checked?"\nНужен выезд на дом":"")+"\nИмя: "+$("nm").value.trim()+"\nТелефон: "+$("ph").value.trim();
+ location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
+};
+var form=$("zapis"),sticky=$("sticky");
+if("IntersectionObserver" in window){new IntersectionObserver(function(es){sticky.classList.toggle("show",!es[0].isIntersecting)}).observe(form)}
+render();
+})();
+</script>
+</body>
+</html>

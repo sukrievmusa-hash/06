@@ -30,22 +30,23 @@ nav .links a:hover{color:var(--ink)}
 .btn:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
-.hero{display:grid;gap:28px;align-items:center}
-@media(min-width:860px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
+.top{position:relative;min-height:min(94vh,780px);display:flex;align-items:flex-end;background:#141214 url(img/studio.jpg) center 30%/cover no-repeat}
+.top::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,20,.35) 0%,rgba(20,18,20,.55) 40%,rgba(20,18,20,.94) 100%)}
+.top .in{position:relative;width:100%}
+@media(max-width:700px){.top{background-position:70% 30%}}
+.hero{max-width:640px}
 h1{font:600 clamp(38px,6vw,64px)/1.02 "Cormorant Garamond",serif;margin:0 0 14px;text-wrap:balance;letter-spacing:-.01em}
 h2{font:600 clamp(30px,4vw,44px)/1.05 "Cormorant Garamond",serif;margin:0 0 8px;text-wrap:balance}
 .lead{color:var(--mute);font-size:17px;max-width:46ch;margin:0 0 22px}
 .facts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px;padding:0;list-style:none}
 .facts li{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
-.fig{border-radius:18px;overflow:hidden;background:#2a0a12;aspect-ratio:6/4.4}
-.fig svg{display:block;width:100%;height:100%}
-.halls{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin-top:22px}
-.hall{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;color:var(--ink);font:inherit;padding:0;cursor:pointer}
-.hall:hover{border-color:var(--red)}
-.hall .ph{height:110px;display:grid;place-items:center;font:600 44px "Cormorant Garamond",serif;color:#ffffffcc}
-.hall .tx{padding:12px 14px}
-.hall b{display:block}
-.hall span{color:var(--mute);font-size:14px}
+.gal{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:22px}
+@media(min-width:760px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ph{position:relative;margin:0;border-radius:14px;overflow:hidden;aspect-ratio:4/5;background:var(--panel)}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.ph:hover img{transform:scale(1.04)}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;font-weight:600;font-size:14px;background:linear-gradient(0deg,rgba(0,0,0,.72),transparent)}
+@media(prefers-reduced-motion:reduce){.ph img{transition:none}}
 .note{color:var(--mute);font-size:13px;margin:10px 0 0}
 .book{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .bk{display:grid;gap:28px;margin-top:20px}
@@ -82,37 +83,20 @@ input{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line)
 footer{padding:22px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<nav><div class="in"><a class="logo" href="#top">Grand <b>Family</b></a><div class="links"><a href="#halls">Залы</a><a href="#book">Бронь</a><a href="#contacts">Контакты</a></div><a class="btn" href="#book" style="min-height:40px;padding:0 18px;font-size:15px">Забронировать</a></div></nav>
+<nav><div class="in"><a class="logo" href="#top">Grand <b>Family</b></a><div class="links"><a href="#halls">Локации</a><a href="#book">Бронь</a><a href="#contacts">Контакты</a></div><a class="btn" href="#book" style="min-height:40px;padding:0 18px;font-size:15px">Забронировать</a></div></nav>
 
-<header class="band" id="top"><div class="in hero">
-<div>
+<header class="top" id="top"><div class="band in"><div class="hero">
 <h1>Фотостудия в Таразе для вашего творчества</h1>
 <p class="lead">Пространство с трендовым интерьером и профессиональной техникой. Выберите зал, дату и время, и мы подтвердим бронь в WhatsApp.</p>
 <ul class="facts"><li>7 залов</li><li>более 20 локаций</li><li>проф. техника</li></ul>
-<a class="btn" href="#book">Выбрать время</a> <a class="btn ghost" href="#halls">Посмотреть залы</a>
-</div>
-<div class="fig" aria-hidden="true"><svg viewBox="0 0 600 440" preserveAspectRatio="xMidYMid slice">
-<defs><linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b30d2b"/><stop offset="1" stop-color="#6e0a1c"/></linearGradient>
-<linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2328"/><stop offset="1" stop-color="#17121a"/></linearGradient>
-<radialGradient id="gl" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-<rect width="600" height="440" fill="#1a0a10"/>
-<path d="M150 40h300a0 0 0 0 1 0 0v300H150z" fill="url(#bk)"/>
-<path d="M230 340V150a70 70 0 0 1 140 0v190z" fill="#4a0716" opacity=".55"/>
-<ellipse cx="300" cy="200" rx="260" ry="190" fill="url(#gl)"/>
-<rect y="340" width="600" height="100" fill="url(#fl)"/>
-<ellipse cx="300" cy="372" rx="150" ry="14" fill="#000" opacity=".35"/>
-<g><rect x="60" y="120" width="70" height="90" rx="6" fill="#f4efe9"/><rect x="66" y="126" width="58" height="78" rx="4" fill="#fff6e0"/><path d="M95 210v130M70 340h50" stroke="#555" stroke-width="5"/></g>
-<g><rect x="470" y="140" width="70" height="90" rx="6" fill="#f4efe9"/><rect x="476" y="146" width="58" height="78" rx="4" fill="#fff6e0"/><path d="M505 230v110M480 340h50" stroke="#555" stroke-width="5"/></g>
-<g><circle cx="300" cy="215" r="22" fill="#d8b4a0"/><path d="M262 340c0-60 20-95 38-95s38 35 38 95z" fill="#f4efe9"/><path d="M290 120l10-34 10 34zM284 150l16-40 16 40zM276 185l24-48 24 48z" fill="#2c6b3e"/><circle cx="300" cy="84" r="5" fill="#f4c542"/></g>
-<g><path d="M160 340l24-110M208 340l-24-110M184 340V230" stroke="#777" stroke-width="4"/><rect x="164" y="196" width="46" height="34" rx="5" fill="#222"/><circle cx="187" cy="213" r="10" fill="#555"/><circle cx="187" cy="213" r="5" fill="#8fd3ff"/></g>
-<g fill="#f4c542"><circle cx="190" cy="70" r="4"/><circle cx="230" cy="58" r="3"/><circle cx="380" cy="64" r="4"/><circle cx="420" cy="86" r="3"/><circle cx="260" cy="100" r="2.5"/></g>
-</svg></div></div></header>
+<a class="btn" href="#book">Выбрать время</a> <a class="btn ghost" href="#halls">Смотреть локации</a>
+</div></div></header>
 
 <section class="band" id="halls"><div class="in">
-<h2>Залы студии</h2>
-<p class="lead" style="margin:0">Семь залов, в них больше двадцати локаций. Нажмите на зал, чтобы выбрать его для брони.</p>
-<div class="halls" id="hl"></div>
-<p class="note">Названия, фото и размеры залов подставим из вашего Instagram. Сейчас залы пронумерованы.</p>
+<h2>Локации студии</h2>
+<p class="lead" style="margin:0">В семи залах больше двадцати локаций. Вот некоторые из них.</p>
+<div class="gal"><figure class="ph"><img src="img/red.jpg" alt="Красный фон с бантом" loading="lazy"><figcaption>Красный фон с бантом</figcaption></figure><figure class="ph"><img src="img/piano.jpg" alt="Зал с пианино" loading="lazy"><figcaption>Зал с пианино</figcaption></figure><figure class="ph"><img src="img/pink.jpg" alt="Качели и розовое окно" loading="lazy"><figcaption>Качели и розовое окно</figcaption></figure><figure class="ph"><img src="img/yurt.jpg" alt="Национальный реквизит и юрта" loading="lazy"><figcaption>Национальный реквизит и юрта</figcaption></figure><figure class="ph"><img src="img/bedroom.jpg" alt="Спальня" loading="lazy"><figcaption>Спальня</figcaption></figure><figure class="ph"><img src="img/lounge.jpg" alt="Уголок с зелёными креслами" loading="lazy"><figcaption>Уголок с зелёными креслами</figcaption></figure></div>
+<p class="note">Остальные локации и точные названия залов добавим по вашим данным.</p>
 </div></section>
 
 <section class="band book" id="book"><div class="in">
@@ -149,14 +133,12 @@ footer{padding:22px max(5vw,16px);border-top:1px solid var(--line);color:var(--m
 <script>
 {
 const WA="77770855552",OPEN=9,CLOSE=20,N=7;
-const tones=["#7a0f22","#2f4a3a","#3b3358","#6b4a2a","#274b5e","#5a2a45","#3d3d3d"];
 const $=id=>document.getElementById(id);
 const S={hall:1,day:0,dur:1,start:null};
 const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d});
 const dn=["вс","пн","вт","ср","чт","пт","сб"],mn=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 const hr=h=>String(h).padStart(2,"0")+":00";
 const busy=(h,d,x)=>{const k=(h*31+d.getDate()*17+d.getMonth()*7+x*13)%11;return k<3};
-$("hl").innerHTML=[...Array(N)].map((_,i)=>`<button type="button" class="hall" data-h="${i+1}"><div class="ph" style="background:${tones[i]}">${i+1}</div><div class="tx"><b>Зал ${i+1}</b><span>Выбрать для брони</span></div></button>`).join("");
 $("hc").innerHTML=[...Array(N)].map((_,i)=>`<button type="button" class="chip" data-h="${i+1}">Зал ${i+1}</button>`).join("");
 $("dy").innerHTML=days.map((d,i)=>`<button type="button" class="day" data-d="${i}"><small>${dn[d.getDay()]}</small>${d.getDate()}</button>`).join("");
 $("du").innerHTML=[1,2,3].map(n=>`<button type="button" class="chip" data-u="${n}">${n} ч</button>`).join("");
@@ -175,7 +157,6 @@ function render(){
  $("go").disabled=S.start==null;
 }
 document.addEventListener("click",e=>{
- const hb=e.target.closest(".hall");if(hb){S.hall=+hb.dataset.h;S.start=null;render();$("book").scrollIntoView();return}
  const c=e.target.closest("#hc .chip");if(c){S.hall=+c.dataset.h;S.start=null;render();return}
  const dd=e.target.closest(".day");if(dd){S.day=+dd.dataset.d;S.start=null;render();return}
  const u=e.target.closest("#du .chip");if(u){S.dur=+u.dataset.u;render();return}

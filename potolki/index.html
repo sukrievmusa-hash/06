@@ -145,6 +145,19 @@ ol.howto{margin:8px 0;padding-left:22px}
 .card .mv{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--soft);min-height:38px}
 .nocards{color:var(--mute);text-align:center;font-size:13px;padding:14px}
 @media(max-width:820px){.dgrid{grid-template-columns:minmax(0,1fr)}.fun div{grid-template-columns:100px minmax(0,1fr) 28px}.board{grid-auto-columns:82vw}}
+/* finance */
+.donutwrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center;margin-top:12px}
+.donut{width:200px;height:200px;border-radius:50%;display:grid;place-items:center}
+.donut div{width:116px;height:116px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mute)}
+.donut b{display:block;font:800 18px Manrope,sans-serif;color:var(--ink)}
+.leg{display:grid;gap:8px}
+.leg div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.leg i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.exrow{display:grid;grid-template-columns:90px 130px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.exrow .btn{min-height:40px;padding:6px}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-top:10px}
+.frm label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+@media(max-width:820px){.donutwrap{grid-template-columns:minmax(0,1fr);justify-items:center}.leg{width:100%}.exrow{grid-template-columns:minmax(0,1fr) auto 44px}.exrow .d,.exrow .c{display:none}}
 @media(max-width:820px){
  .leads{grid-template-columns:minmax(0,1fr)}
  .leads.open .side{display:none}.leads:not(.open) .main{display:none}
@@ -194,6 +207,7 @@ ol.howto{margin:8px 0;padding-left:22px}
    <button data-t="dash" class="on">Обзор</button>
    <button data-t="board">Воронка</button>
    <button data-t="leads">Заявки</button>
+   <button data-t="fin">Финансы</button>
    <button data-t="test">Проверить бота</button>
    <button data-t="settings">Настройки</button>
   </nav>
@@ -202,6 +216,7 @@ ol.howto{margin:8px 0;padding-left:22px}
  <div class="page">
   <section id="t-dash" style="height:100%"><div class="wrap" id="dash"></div></section>
   <section id="t-board" class="hidden" style="height:100%"><div class="board" id="board"></div></section>
+  <section id="t-fin" class="hidden" style="height:100%"><div class="wrap" id="fin"></div></section>
   <section id="t-leads" class="leads hidden">
    <aside class="side">
     <div class="filters" id="filters"></div>
@@ -377,9 +392,38 @@ function renderBoard(){const L=real();
 $('#dash').onclick=e=>{const b=e.target.closest('button[data-id]');if(b){goTab('leads');openLead(+b.dataset.id)}};
 $('#board').onclick=e=>{if(e.target.closest('select'))return;const c=e.target.closest('.card');if(c){goTab('leads');openLead(+c.dataset.id)}};
 $('#board').onchange=async e=>{const s=e.target.closest('select[data-mv]');if(!s||!FUN.some(f=>f[0]===s.value))return;try{await api('update',{id:+s.dataset.mv,patch:{status:s.value}});toast('Перенесено: '+ST[s.value]);await loadList()}catch(err){toast(err.message)}};
+
+/* finance */
+const FAPI=API.replace('potolki-bot','potolki-fin');
+async function fapi(op,body={}){const r=await fetch(FAPI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:CODE,op,...body})});
+ const j=await r.json().catch(()=>({error:'Нет связи с сервером'}));if(r.status===401){logout();throw new Error(j.error)}if(!r.ok||j.error)throw new Error(j.error||'Ошибка');return j}
+const CATS=[['Зарплаты','#2e6f8e'],['Материалы','#b86b00'],['Реклама','#6d4c9f'],['Транспорт','#0d6b63'],['Аренда','#c0392b'],['Прочее','#8a949b']];
+const money=n=>Math.round(n).toLocaleString('ru-RU').replace(/ /g,' ')+' ₸';
+let EXP=[],finPeriod='month';
+const inPeriod=d=>finPeriod==='all'||String(d).slice(0,7)===new Date().toISOString().slice(0,7);
+async function renderFin(){try{EXP=(await fapi('fin_list')).expenses}catch(e){toast(e.message);return}drawFin()}
+function drawFin(){
+ const ex=EXP.filter(e=>inPeriod(e.spent_on)),deals=real().filter(l=>l.status==='deal'),inc=deals.filter(l=>l.amount&&inPeriod(l.updated_at||l.created_at)).reduce((s,l)=>s+ +l.amount,0);
+ const tot=ex.reduce((s,e)=>s+ +e.amount,0),by=CATS.map(([c,col])=>[c,col,ex.filter(e=>(CATS.some(x=>x[0]===e.category)?e.category:'Прочее')===c).reduce((s,e)=>s+ +e.amount,0)]).filter(x=>x[2]>0);
+ let acc=0;const grad=by.length?by.map(([c,col,v])=>{const a=acc/tot*100;acc+=v;return`${col} ${a}% ${acc/tot*100}%`}).join(','):'#e3e9ed 0 100%';
+ const K=(c,t,v,s)=>`<div class="kpi" style="--c:${c}"><span>${t}</span><b style="font-size:26px">${v}</b><small>${s}</small></div>`;
+ const profit=inc-tot;
+ $('#fin').innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:end"><div><h1 style="font-size:28px">Финансы</h1><p class="note">Доходы по договорам и расходы компании, включая зарплаты сотрудников.</p></div>
+ <div class="filters" style="border:0;padding:0"><button data-p="month" class="${finPeriod==='month'?'on':''}">Этот месяц</button><button data-p="all" class="${finPeriod==='all'?'on':''}">Всё время</button></div></div>
+ <div class="kpis">${K('#1d8a4e','Доход (договоры)',money(inc),deals.length+' договоров')+K('#c0392b','Расходы',money(tot),ex.length+' записей')+K(profit>=0?'#1d8a4e':'#c0392b','Прибыль',money(profit),'доход минус расходы')}</div>
+ <div class="dgrid"><div class="box"><h2>Куда уходят деньги</h2><div class="donutwrap"><div class="donut" style="background:conic-gradient(${grad})"><div><span><b>${money(tot)}</b>расходы</span></div></div>
+  <div class="leg">${by.length?by.map(([c,col,v])=>`<div style="--c:${col}"><i></i><span>${c}</span><b>${Math.round(v/tot*100)}% · ${money(v)}</b></div>`).join(''):'<span class="note">Пока нет расходов. Добавьте первый справа.</span>'}</div></div></div>
+ <div class="box"><h2>Добавить расход</h2><form class="frm" id="exForm"><label>Категория<select class="inp" id="exCat">${CATS.map(c=>`<option>${c[0]}</option>`).join('')}</select></label><label>Что или кому<input class="inp" id="exTitle" placeholder="Например: зарплата Ерлан" autocomplete="off"></label><label>Сумма, ₸<input class="inp" id="exAmt" type="number" inputmode="numeric" min="1" required></label><label>Дата<input class="inp" id="exDate" type="date" value="${new Date().toISOString().slice(0,10)}"></label><button class="btn red">Добавить</button></form></div></div>
+ <div class="box"><h2>Расходы</h2>${ex.length?ex.map(e=>`<div class="exrow"><span class="d note">${new Date(e.spent_on).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}</span><span class="c"><b>${esc(e.category)}</b></span><span>${esc(e.title||'')}</span><b>${money(e.amount)}</b><button class="btn" data-del="${e.id}" aria-label="Удалить">✕</button></div>`).join(''):'<p class="note">Расходов пока нет.</p>'}</div>
+ <div class="box"><h2>Суммы договоров</h2><p class="note">Когда заявка перенесена в «Договор», впишите сумму, она попадёт в доход.</p>${deals.length?deals.map(l=>`<div class="exrow" style="grid-template-columns:minmax(0,1fr) 160px 90px"><b>${esc(who(l))}</b><input class="inp" type="number" inputmode="numeric" data-am="${l.id}" value="${l.amount||''}" placeholder="Сумма, ₸"><button class="btn" data-sv="${l.id}">Сохранить</button></div>`).join(''):'<p class="note">Договоров пока нет.</p>'}</div>`;
+ $('#exForm').onsubmit=async e=>{e.preventDefault();try{await fapi('expense_add',{category:$('#exCat').value,title:$('#exTitle').value,amount:$('#exAmt').value,spent_on:$('#exDate').value});toast('Расход добавлен');renderFin()}catch(err){toast(err.message)}}}
+$('#fin').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.p){finPeriod=b.dataset.p;drawFin()}
+ if(b.dataset.del&&confirm('Удалить расход?')){try{await fapi('expense_delete',{id:+b.dataset.del});renderFin()}catch(err){toast(err.message)}}
+ if(b.dataset.sv){try{await fapi('deal_amount',{id:+b.dataset.sv,amount:$(`[data-am="${b.dataset.sv}"]`).value});toast('Сумма сохранена');await loadList();renderFin()}catch(err){toast(err.message)}}};
 function goTab(t){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
- ['dash','board','leads','test','settings'].forEach(x=>$('#t-'+x).classList.toggle('hidden',x!==t));
- if(t==='settings'||t==='test')renderSettings().catch(e=>toast(e.message));if(t==='dash')renderDash();if(t==='board')renderBoard()}
+ ['dash','board','leads','fin','test','settings'].forEach(x=>$('#t-'+x).classList.toggle('hidden',x!==t));
+ if(t==='settings'||t==='test')renderSettings().catch(e=>toast(e.message));if(t==='dash')renderDash();if(t==='fin')renderFin();if(t==='board')renderBoard()}
 /* tabs + polling */
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)goTab(b.dataset.t)};
 setInterval(()=>{if(!lastUpd)return;const s=Math.round((Date.now()-lastUpd)/1000);$('#upd').textContent=s<5?'Обновлено только что':`Обновлено ${s} сек назад`},1000);

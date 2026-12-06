@@ -42,7 +42,10 @@ h2{font:800 clamp(24px,3.6vw,38px)/1.1 Unbounded,sans-serif;margin:0 0 10px;text
 .facts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0;padding:0;list-style:none}
 .facts li{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:12px}
-.photo-hero{position:relative;background:linear-gradient(90deg,rgba(18,20,19,.94) 0%,rgba(18,20,19,.78) 45%,rgba(18,20,19,.45) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 30%),url("https://unsplash.com/photos/X0rfCRWl690/download?w=2000") center/cover no-repeat,radial-gradient(circle at 70% 30%,#2a3320,#161917 70%);min-height:min(78vh,720px);display:flex;align-items:center}
+.photo-hero{position:relative;background:linear-gradient(90deg,rgba(18,20,19,.78) 0%,rgba(18,20,19,.5) 55%,rgba(18,20,19,.2) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 25%),url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2000&q=75") center/cover no-repeat,#1c211d;min-height:min(80vh,720px);display:flex;align-items:center}
+.photo-hero h1,.photo-hero .lead{text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.photo-hero .lead{color:#dfe5dc}
+@media(max-width:700px){.photo-hero{background-position:65% center}}
 .photo-hero .in{width:100%}
 .credit{position:absolute;right:max(5vw,16px);bottom:14px;font-size:12px;color:#c9d1c6;background:rgba(18,20,19,.6);padding:4px 10px;border-radius:999px}
 .fig{border-radius:22px;background:radial-gradient(circle at 70% 30%,#2a3320,#161917 70%);border:1px solid var(--line);aspect-ratio:5/4;overflow:hidden}
@@ -195,7 +198,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
   </div>
 </div></section>
 
-<footer class="band"><div class="in">Atmos Fit, Тараз. Демо-страница: цены, расписание, тренеры и фото будут добавлены после согласования с залом. Фото на первом экране: <a href="https://unsplash.com/photos/modern-gym-with-treadmills-and-stationary-bikes-X0rfCRWl690" target="_blank" rel="noopener">eran design, Unsplash</a> (не фото Atmos Fit).</div></footer>
+<footer class="band"><div class="in">Atmos Fit, Тараз. Демо-страница: цены, расписание, тренеры и фото будут добавлены после согласования с залом. Фото на первом экране: <a href="https://unsplash.com/s/photos/danielle-cerullo-gym" target="_blank" rel="noopener">Danielle Cerullo, Unsplash</a> (не фото Atmos Fit).</div></footer>
 
 <script>
 const WA='77766000652';

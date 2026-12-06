@@ -17,7 +17,7 @@ const cors = {
 };
 const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
-type Settings = { company: string; price_from: number; access_code: string; webhook_secret: string; tg_token: string | null; bot_username: string | null; owner_chat_ids: number[]; ai_rules?: string | null; greeting?: string | null; tone?: string | null; wa_id?: string | null; wa_token?: string | null; wa_keywords?: string | null };
+type Settings = { company: string; price_from: number; access_code: string; webhook_secret: string; tg_token: string | null; bot_username: string | null; owner_chat_ids: number[]; ai_rules?: string | null; greeting?: string | null; tone?: string | null; wa_id?: string | null; wa_token?: string | null; wa_keywords?: string | null; wa_api?: string | null };
 type Lead = Record<string, any>;
 
 async function settings(): Promise<Settings> {
@@ -46,10 +46,10 @@ const leadCard = (l: Lead) =>
   `Заявка №${l.id}\nКлиент: ${l.name || "—"}${l.phone ? `, ${l.phone}` : ""}${l.tg_username ? ` (@${l.tg_username})` : ""}\nРайон: ${[l.district, l.address].filter(Boolean).join(", ") || "—"}\nКогда монтаж: ${l.when_text || "—"}\nПлощадь: ${fmtArea(l)}\nСтадия ремонта: ${l.stage || "—"}`;
 
 // ---------- WhatsApp (Green API) ----------
-const waBase = (id: string) => `https://${id.slice(0, 4)}.api.greenapi.com/waInstance${id}`;
+const waBase = (s: Settings) => `${s.wa_api || `https://${String(s.wa_id).slice(0, 4)}.api.greenapi.com`}/waInstance${s.wa_id}`;
 async function waCall(s: Settings, method: string, body?: unknown, get = false) {
   if (!s.wa_id || !s.wa_token) throw new Error("WhatsApp не подключён");
-  const r = await fetch(`${waBase(s.wa_id)}/${method}/${s.wa_token}`, get ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  const r = await fetch(`${waBase(s)}/${method}/${s.wa_token}`, get ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`Green API ${r.status}: ${JSON.stringify(j).slice(0, 150)}`);
   return j;
@@ -435,14 +435,20 @@ async function crm(s: Settings, b: any) {
     case "wa_connect": {
       const id = String(b.id || "").trim(), token = String(b.token || "").trim();
       if (!/^\d{8,12}$/.test(id) || token.length < 20) throw new Error("Проверьте ID экземпляра (цифры) и токен");
-      const cand = { ...s, wa_id: id, wa_token: token } as Settings;
-      const st = await waCall(cand, "getStateInstance", undefined, true);
+      const given = String(b.api || "").trim().replace(/\/+$/, "");
+      if (given && !/^https:\/\/[\w.-]+$/.test(given)) throw new Error("apiUrl должен выглядеть как https://7103.api.greenapi.com");
+      const hosts = given ? [given] : [`https://${id.slice(0, 4)}.api.greenapi.com`, "https://api.green-api.com", "https://api.greenapi.com"];
+      let cand: Settings | null = null, st: any = null; const errs: string[] = [];
+      for (const h of hosts) {
+        try { const c = { ...s, wa_id: id, wa_token: token, wa_api: h } as Settings; st = await waCall(c, "getStateInstance", undefined, true); cand = c; break; } catch (e) { errs.push(String(e).slice(0, 120)); }
+      }
+      if (!cand) throw new Error("Не удалось связаться с Green API. Впишите apiUrl из личного кабинета. " + errs[0]);
       await waCall(cand, "setSettings", {
         webhookUrl: `${SUPABASE_URL}/functions/v1/potolki-bot?wa=1`, webhookUrlToken: s.webhook_secret,
         incomingWebhook: "yes", outgoingMessageWebhook: "yes", outgoingAPIMessageWebhook: "no", outgoingWebhook: "no",
         stateWebhook: "no", deviceWebhook: "no", incomingCallWebhook: "no", markIncomingMessagesReaded: "no",
       });
-      await sb.from("potolki_settings").update({ wa_id: id, wa_token: token }).eq("id", 1);
+      await sb.from("potolki_settings").update({ wa_id: id, wa_token: token, wa_api: cand.wa_api }).eq("id", 1);
       return { ok: true, state: st.stateInstance };
     }
     case "wa_status": {

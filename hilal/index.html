@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Салон красоты «Хилал», Тараз (демо)</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#171012">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Marck+Script&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тепло, коротко, только то, что есть в прайсе салона
+   IDEA: прайс как на их картинке, но кликабельный: нажал услугу и записался в WhatsApp
+   COLOUR: тёмный #171012, крем карточек #f7ebe4, розовое золото #e2a98f, золото #d6b26e
+   TYPE: Cormorant Garamond заголовки, Marck Script девиз, Manrope текст */
+:root{--bg:#171012;--bg2:#211719;--line:#3a2a2c;--ink:#f6ece8;--mute:#bba6a2;--cream:#f7ebe4;--cream2:#efdcd2;--dark:#2a1a1c;--rose:#e2a98f;--roseh:#ecbba3;--gold:#d6b26e;--wa:#25d366;--ph:#ffd34d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.demo{background:var(--ph);color:#1a1a1a;text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
+.band{padding:clamp(36px,6vw,76px) max(5vw,16px)}
+.in{max-width:1160px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:8px;font:700 24px/1 "Cormorant Garamond",serif;letter-spacing:.14em;text-decoration:none;white-space:nowrap}
+.logo svg{flex:none}
+nav .links{display:flex;gap:22px;font-size:15px}
+nav .links a{text-decoration:none;color:var(--mute)}
+nav .links a:hover{color:var(--ink)}
+@media(max-width:720px){nav .links{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;background:linear-gradient(135deg,var(--roseh),var(--rose));color:#2a1416;font:700 16px Manrope,sans-serif;border:0;text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.06)}
+.btn.sm{min-height:42px;padding:0 18px;font-size:15px}
+.btn.wa{background:var(--wa);color:#08260f}
+.btn.ghost{background:transparent;border:1px solid var(--rose);color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:not-allowed;filter:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:"Cormorant Garamond",serif;font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,8vw,92px);line-height:.95;letter-spacing:.06em;background:linear-gradient(180deg,#f6d9cb,var(--rose) 60%,#b97c67);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(32px,4.6vw,48px);line-height:1.05;margin-bottom:10px}
+.script{font:400 clamp(26px,4vw,38px)/1.1 "Marck Script",cursive;color:var(--rose);margin:10px 0 0}
+.kicker{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:0 0 12px}
+.lead{color:var(--mute);font-size:18px;max-width:44ch;margin:20px 0 26px}
+.sub{color:var(--mute);max-width:60ch;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 85% 20%,rgba(226,169,143,.22),transparent 45%),radial-gradient(circle at 10% 90%,rgba(214,178,110,.12),transparent 40%),var(--bg)}
+.hero .in{display:grid;gap:36px;align-items:center}
+@media(min-width:900px){.hero .in{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0;padding:0;list-style:none}
+.facts li{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;background:var(--bg2)}
+.pic{position:relative;aspect-ratio:4/5;max-height:560px;border-radius:200px 200px 28px 28px;border:1px solid #5a3e3a;background:linear-gradient(160deg,#3a2526,#1d1415 70%);display:grid;place-items:center;text-align:center;padding:28px;overflow:hidden}
+.pic::before{content:"";position:absolute;inset:14px;border-radius:190px 190px 20px 20px;border:1px solid rgba(226,169,143,.35)}
+.pic p{position:relative;margin:14px 0 0;color:var(--mute);font-size:14px}
+.ph{background:color-mix(in srgb,var(--ph) 16%,transparent);color:var(--ph);border:1px dashed var(--ph);border-radius:6px;padding:0 6px;font-weight:600;white-space:normal}
+.cream .ph{background:#fff4c7;color:#7a5a00;border-color:#c9a300}
+.perks{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin-top:10px}
+.perk{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--bg2)}
+.perk b{font-weight:600}
+/* price */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin-top:24px;scrollbar-width:thin}
+.tab{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:600 15px Manrope,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:linear-gradient(135deg,var(--roseh),var(--rose));color:#2a1416;border-color:transparent}
+.price{background:var(--cream);color:var(--dark);border-radius:26px;padding:clamp(18px,3vw,32px);margin-top:12px;box-shadow:0 20px 50px -30px rgba(226,169,143,.5)}
+.price h3{display:inline-block;margin:0 0 14px;padding:6px 20px;border-radius:999px;background:var(--cream2);font:700 22px "Cormorant Garamond",serif;letter-spacing:.08em;text-transform:uppercase}
+.list{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:40px}
+.list li{break-inside:avoid}
+.item{width:100%;display:flex;align-items:baseline;gap:8px;padding:10px 8px;border:0;border-bottom:1px solid #e6d3c9;background:transparent;color:inherit;font:15px/1.35 Manrope,sans-serif;text-align:left;cursor:pointer;border-radius:8px}
+.item:hover{background:#f1dfd5}
+.item .n{flex:1 1 auto}
+.item .dots{flex:1 1 20px;border-bottom:1px dotted #b79a8f;transform:translateY(-4px);min-width:12px}
+.item .p{flex:none;font-weight:700;white-space:nowrap}
+.item .p small{font-weight:600;color:#8a6b62}
+.item[aria-pressed=true]{background:#2a1a1c;color:var(--cream)}
+.item[aria-pressed=true] .dots{border-color:#7a5c55}
+.item[aria-pressed=true] .p small{color:var(--rose)}
+.note{color:#7d625b;font-size:13px;margin:14px 0 0}
+.pick{margin-top:16px;color:var(--mute);font-size:14px}
+/* booking */
+.book{background:var(--bg2);border-block:1px solid var(--line)}
+.bk{display:grid;gap:28px;margin-top:24px}
+@media(min-width:900px){.bk{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}}
+.lbl{font-weight:700;font-size:14px;color:var(--mute);margin:22px 0 10px}
+.lbl:first-child{margin-top:0}
+.sel{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 6px 0 14px;border-radius:999px;background:var(--bg);border:1px solid var(--rose);font-size:14px}
+.tag button{width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--rose);font-size:18px;cursor:pointer}
+.empty{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Manrope,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--rose);color:#2a1416;border-color:var(--rose)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.day{flex:none;width:66px;min-height:70px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 18px Manrope,sans-serif;cursor:pointer;display:grid;place-items:center;line-height:1.15}
+.day small{font-size:12px;font-weight:600;color:var(--mute)}
+.day[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#2a1416}
+.day[aria-pressed=true] small{color:#5a2f28}
+input[type=text],input[type=tel]{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Manrope,sans-serif;padding:0 14px}
+.two{display:grid;gap:10px}
+@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
+.sum{background:var(--cream);color:var(--dark);border-radius:22px;padding:22px;position:sticky;top:86px}
+.sum h3{margin:0 0 14px;font:700 24px "Cormorant Garamond",serif}
+.sum dl{margin:0 0 18px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px}
+.sum dt{color:#8a6b62}
+.sum dd{margin:0;font-weight:600}
+.sum .btn{width:100%}
+.hint{color:var(--mute);font-size:13px;margin:12px 0 0}
+.sum .hint{color:#8a6b62}
+.contacts{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));margin-top:24px}
+.card{display:block;text-decoration:none;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card:hover{border-color:var(--rose)}
+.card h3{margin:0 0 6px;font:700 22px "Cormorant Garamond",serif;color:var(--rose)}
+.card p{margin:0;color:var(--ink)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;text-align:center}
+footer .script{font-size:30px;margin:0 0 8px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:6;width:56px;height:56px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+</style></head>
+<body>
+
+<div class="demo" role="note">Демо-версия сайта для салона «Хилал». Услуги и цены взяты из прайса салона. Жёлтые поля в рамке заполняются реальными данными.</div>
+
+<nav><div class="in">
+  <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2A9 9 0 1 0 20.8 15 7.2 7.2 0 0 1 15.5 3.2Z" fill="#e2a98f"/></svg>ХИЛАЛ</a>
+  <div class="links"><a href="#price">Прайс</a><a href="#book">Запись</a><a href="#contacts">Контакты</a></div>
+  <a class="btn sm" href="#book">Записаться</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="in">
+  <div>
+    <p class="kicker">Салон красоты · Тараз</p>
+    <h1>ХИЛАЛ</h1>
+    <p class="script">Красота в деталях</p>
+    <p class="lead">Дамский и мужской зал, make-up, nails, шугаринг и косметология. Выберите услугу в прайсе, и заявка уйдёт администратору в WhatsApp.</p>
+    <div class="row">
+      <a class="btn" href="#price">Смотреть прайс</a>
+      <a class="btn ghost" href="#book">Записаться</a>
+    </div>
+    <ul class="facts">
+      <li>Адрес: <span class="ph">[заполнить]</span></li>
+      <li>Часы работы: <span class="ph">[заполнить]</span></li>
+      <li>WhatsApp: +7 747 247 64 01</li>
+    </ul>
+  </div>
+  <div class="pic" role="img" aria-label="Место для фото салона">
+    <div>
+      <svg width="74" height="74" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2A9 9 0 1 0 20.8 15 7.2 7.2 0 0 1 15.5 3.2Z" fill="none" stroke="#e2a98f" stroke-width="1"/><path d="M17.5 2.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6Z" fill="#d6b26e"/></svg>
+      <p><span class="ph">[фото салона или работ мастеров: заменить на своё]</span></p>
+    </div>
+  </div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="perks">
+    <div class="perk"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e2a98f" stroke-width="1.6" aria-hidden="true"><path d="M6 3h12l3 6-9 12L3 9Z"/><path d="M3 9h18M9 3l3 18M15 3l-3 18"/></svg><b>Профессиональный подход</b></div>
+    <div class="perk"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e2a98f" stroke-width="1.6" aria-hidden="true"><path d="M12 20s-8-4.6-8-10.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.4 12 20 12 20Z"/></svg><b>Качество и стиль</b></div>
+    <div class="perk"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e2a98f" stroke-width="1.6" aria-hidden="true"><path d="M12 20c-4 0-8-3-8-7 3 0 6 2 8 5 2-3 5-5 8-5 0 4-4 7-8 7Z"/><path d="M12 18c-2-3-2-8 0-12 2 4 2 9 0 12Z"/></svg><b>Забота о вашей красоте</b></div>
+  </div>
+</div></section>
+
+<section class="band" id="price" style="padding-top:0"><div class="in">
+  <h2>Прайс</h2>
+  <p class="sub">Цены в тенге, как в прайсе салона. Нажмите на услугу, чтобы добавить её в запись. Можно выбрать несколько.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="price cream" id="panel" role="tabpanel"></div>
+  <p class="pick" id="pickInfo">Пока ничего не выбрано.</p>
+</div></section>
+
+<section class="band book" id="book"><div class="in">
+  <h2>Онлайн-запись</h2>
+  <p class="sub">Выберите услуги, день и время. В конце откроется WhatsApp с готовым сообщением, его останется только отправить.</p>
+  <div class="bk">
+    <div>
+      <p class="lbl">1. Услуги</p>
+      <div class="sel" id="sel"><span class="empty">Выберите услуги в <a href="#price">прайсе</a> выше.</span></div>
+      <p class="lbl">2. Когда удобно прийти?</p>
+      <div class="days" id="days"></div>
+      <div class="chips" data-group="time" style="margin-top:10px">
+        <button class="chip" aria-pressed="false">Утром</button>
+        <button class="chip" aria-pressed="false">Днём</button>
+        <button class="chip" aria-pressed="false">Вечером</button>
+      </div>
+      <p class="hint">Точное время администратор подтвердит в ответ. Сетка свободных окон появится, когда будут известны часы работы мастеров.</p>
+      <p class="lbl">3. Как к вам обращаться?</p>
+      <div class="two">
+        <input type="text" id="name" placeholder="Имя" autocomplete="given-name" aria-label="Имя">
+        <input type="tel" id="phone" placeholder="Телефон (по желанию)" autocomplete="tel" aria-label="Телефон">
+      </div>
+    </div>
+    <aside class="sum" aria-live="polite">
+      <h3>Ваша запись</h3>
+      <dl>
+        <dt>Услуги</dt><dd id="sSvc">не выбраны</dd>
+        <dt>День</dt><dd id="sDay">не выбран</dd>
+        <dt>Время</dt><dd id="sTime">не выбрано</dd>
+        <dt>Имя</dt><dd id="sName">не указано</dd>
+      </dl>
+      <button class="btn wa" id="send" disabled>Отправить в WhatsApp</button>
+      <p class="hint" id="need">Нужно выбрать хотя бы одну услугу, день и указать имя.</p>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band" id="contacts"><div class="in">
+  <h2>Контакты</h2>
+  <div class="contacts">
+    <div class="card"><h3>Адрес</h3><p>Тараз, <span class="ph">[адрес и ориентир: заполнить]</span></p></div>
+    <div class="card"><h3>Часы работы</h3><p><span class="ph">[будни / выходные: заполнить]</span></p></div>
+    <a class="card" href="https://wa.me/77472476401" target="_blank" rel="noopener"><h3>WhatsApp</h3><p>+7 747 247 64 01</p></a>
+    <div class="card"><h3>Instagram</h3><p><span class="ph">[@ник: заполнить]</span></p></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="in">
+  <p class="script">Будем рады видеть вас!</p>
+  Салон красоты «Хилал», Тараз. Демо-страница: услуги и цены из прайса салона; адрес, часы, Instagram и фото добавляются после согласования.
+</div></footer>
+
+<a class="fab" href="https://wa.me/77472476401" target="_blank" rel="noopener" aria-label="Написать в WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z"/></svg></a>
+
+<script>
+const WA='77472476401';
+/* Прайс перенесён дословно с картинки салона. [*] = цифра в прайсе выглядит необычно, уточнить у салона. */
+const PRICE=[
+ ['Дамский зал',[
+  ['Стрижка','3500 / 4000 выше'],['Челка','1000'],['Укладка от 3500 выше, на брашинг','5500 / 6000'],['Укладка локоны','3500 / 4000'],
+  ['Окрашивание волос (только работа)','3000 / 3500'],['Полировка волос','от 5000'],['Мытье головы и сушка','1500'],['Свадебные причёски','от 7000'],
+  ['Сложное окрашивание','от 25.000'],['Химка','12.000 / 20.000'],['Био завивка корейская','от 15.000'],['Кератиновое выпрямление','от 30.000'],
+  ['Ботокс','от 25.000'],['Spa уход','от 8000'],['Spa процедура плазма','от 10.000'],['Пилинг кожи головы','от 15.000'],
+  ['Детская стрижка','2000 / 2500'],['Брейды дреды','от 4500']]],
+ ['Мужской зал',[
+  ['Взрослая стрижка','2500 / 3000'],['Подростковая стрижка','2000 / 2500'],['Детская стрижка','от 1500'],['Окантовка бороды','1500 / 2000'],
+  ['Бритье лезвием','1500'],['Креативная стрижка','3000–3500'],['Рисунок','500 / 1000'],['Маска 2ступенчатая','2000'],['Воск: уши нос','2500'],
+  ['Оконтовка','1000'],['Стрижка под 0','500'],['Укладка','1000'],['Мытье','500'],['Хим завивка волос','12.000–15.000']]],
+ ['Make-up',[
+  ['Легкий макияж','5000'],['Дневной макияж','6000'],['Вечерний макияж','от 6000 / 7000'],['Пучковые ресницы','3000'],
+  ['Коррекция бровей','2000'],['Коррекция с покраской','4000'],['Прокол ушей','4000'],['Усики','1000']]],
+ ['Nails',[
+  ['Классический маникюр','2000'],['Классический педикюр','от 4000'],['Гелевое покрытие','от 4000'],['Гелевое покрытие педикюр','от 5000'],
+  ['Наращивание ногтей','от 7000'],['Наращивание ногтей (на типсы)','от 7000'],['Снятие геля','1000'],['Снятие наращивание','2000']]],
+ ['Шугаринг',[
+  ['Лицо','от 3000'],['Усики','1000'],['Подмышки','2000'],['Руки до локтя','4000'],['Руки полностью','4500'],
+  ['Ноги не полностью','4500'],['Ноги полностью','5/6000'],['Бикини','от 5000']]],
+ ['Косметология',[
+  ['Чистка лица','15.000'],['Пилинг','10.000'],['Карбоновый пилинг','10.000'],['Перманент бровей','15.000'],['Перманент губ','15.000 / 18.000'],
+  ['Коррекция бровей','1500'],['Коррекция + покраска','30.000 [*]'],['Коррекция перманент','13.000'],['Алмазная чистка','10.000'],
+  ['Био татуаж','25.000'],['Ламинирование ресниц','6000'],['Ламинирование бровей','6000'],['Мусульманская коррекция','3500']]]
+];
+const $=id=>document.getElementById(id);
+const st={svc:[],time:'',day:null};
+let cur=0;
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtP=p=>esc(p).replace('[*]','<span class="ph" title="Уточнить у салона">[уточнить]</span>')+' <small>₸</small>';
+const key=(s,n)=>PRICE[s][0]+': '+n;
+
+PRICE.forEach(([t],i)=>{
+  const b=document.createElement('button');b.className='tab';b.role='tab';b.textContent=t;
+  b.setAttribute('aria-selected',i===0);b.onclick=()=>{cur=i;render()};
+  $('tabs').appendChild(b);
+});
+function render(){
+  [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-selected',i===cur));
+  const [t,items]=PRICE[cur];
+  $('panel').innerHTML=`<h3>${esc(t)}</h3><ul class="list">${items.map(([n,p],j)=>
+    `<li><button class="item" data-j="${j}" aria-pressed="${st.svc.some(s=>s.k===key(cur,n))}"><span class="n">${esc(n)}</span><span class="dots"></span><span class="p">${fmtP(p)}</span></button></li>`).join('')}</ul>
+    ${cur===5?'<p class="note">Строку с пометкой «уточнить» нужно сверить с салоном: в прайсе указана необычная сумма.</p>':''}`;
+}
+$('panel').addEventListener('click',e=>{
+  const b=e.target.closest('.item');if(!b)return;
+  const [n,p]=PRICE[cur][1][+b.dataset.j];const k=key(cur,n);
+  const i=st.svc.findIndex(s=>s.k===k);
+  if(i>=0)st.svc.splice(i,1);else st.svc.push({k,n,p:p.replace(' [*]','')});
+  b.setAttribute('aria-pressed',i<0);upd();
+});
+render();
+
+document.querySelectorAll('.chips[data-group]').forEach(g=>{
+  g.addEventListener('click',e=>{
+    const b=e.target.closest('.chip');if(!b)return;
+    const on=b.getAttribute('aria-pressed')!=='true';
+    g.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed',on);st[g.dataset.group]=on?b.textContent:'';upd();
+  });
+});
+const wd=['вс','пн','вт','ср','чт','пт','сб'];
+const mn=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+for(let i=0;i<10;i++){
+  const d=new Date();d.setDate(d.getDate()+i);
+  const b=document.createElement('button');b.className='day';b.setAttribute('aria-pressed','false');
+  b.innerHTML=`${d.getDate()}<small>${i===0?'сегодня':i===1?'завтра':wd[d.getDay()]}</small>`;
+  b.onclick=()=>{$('days').querySelectorAll('.day').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');st.day=d;upd()};
+  $('days').appendChild(b);
+}
+const dayTxt=d=>`${d.getDate()} ${mn[d.getMonth()]} (${wd[d.getDay()]})`;
+['name','phone'].forEach(id=>$(id).addEventListener('input',upd));
+$('sel').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');if(!b)return;
+  st.svc=st.svc.filter(s=>s.k!==b.dataset.k);render();upd();
+});
+function upd(){
+  const n=st.svc.length;
+  $('sel').innerHTML=n?st.svc.map(s=>`<span class="tag">${esc(s.n)}<button data-k="${esc(s.k)}" aria-label="Убрать ${esc(s.n)}">×</button></span>`).join('')
+    :'<span class="empty">Выберите услуги в <a href="#price">прайсе</a> выше.</span>';
+  $('pickInfo').innerHTML=n?`Выбрано: ${n}. <a href="#book">Перейти к записи</a>`:'Пока ничего не выбрано.';
+  $('sSvc').textContent=n?st.svc.map(s=>s.n).join(', '):'не выбраны';
+  $('sDay').textContent=st.day?dayTxt(st.day):'не выбран';
+  $('sTime').textContent=st.time||'не выбрано';
+  $('sName').textContent=$('name').value.trim()||'не указано';
+  const ok=!!(n&&st.day&&$('name').value.trim());$('send').disabled=!ok;$('need').hidden=ok;
+}
+$('send').onclick=()=>{
+  const name=$('name').value.trim(),ph=$('phone').value.trim();
+  const lines=['Сәлеметсіз бе! Хочу записаться в салон «Хилал».','',
+    'Услуги:',...st.svc.map(s=>`• ${s.k}`),'',
+    `День: ${dayTxt(st.day)}${st.time?', '+st.time.toLowerCase():''}`,`Имя: ${name}`];
+  if(ph)lines.push(`Телефон: ${ph}`);
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}`,'_blank','noopener');
+};
+</script>
+</body></html>

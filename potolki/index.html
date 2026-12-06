@@ -73,7 +73,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .mk svg.i{width:14px;height:14px}
 .mk.no{background:var(--soft);color:#9aa4ab;border:1px dashed var(--line)}
 .st{font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
-.st.new{background:var(--panel)1d6;color:#8a5200}.st.ready{background:#e4eef8;color:#1d4f7a}.st.measure{background:#ece4f8;color:#5a2f99}.st.done{background:#e0f2f1;color:#0d6b63}.st.deal{background:#e3f5ea;color:#145c35}.st.lost{background:#f2f2f2;color:#666}
+.st.new{background:#fff1d6;color:#8a5200}.st.ready{background:#e4eef8;color:#1d4f7a}.st.measure{background:#ece4f8;color:#5a2f99}.st.done{background:#e0f2f1;color:#0d6b63}.st.deal{background:#e3f5ea;color:#145c35}.st.lost{background:#f2f2f2;color:#666}
 .hot{color:var(--red);font-weight:800;font-size:12.5px}
 .empty{padding:40px 20px;text-align:center;color:var(--mute)}
 /* detail */
@@ -192,8 +192,8 @@ ol.howto{margin:8px 0;padding-left:22px}
 @media(max-width:820px){
  .app{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
  .top{padding:0 14px}
- .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--top);margin:0!important;flex-basis:auto!important;display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #333;overflow:visible}
- .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;font-size:11px;border-bottom:0;border-top:3px solid transparent;min-height:58px}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--top);margin:0!important;flex-basis:auto!important;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #333;overflow:visible}
+ .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 1px 7px;font-size:10.5px;border-bottom:0;border-top:3px solid transparent;min-height:58px}
  .tabs button.on{border-top-color:var(--red)}
  .tic{display:block;width:22px;height:22px}
  .brand{padding:12px 0}
@@ -203,6 +203,62 @@ ol.howto{margin:8px 0;padding-left:22px}
 }
 [data-theme=dark] .mk{background:#1d3a2b;color:#8fe0b0}[data-theme=dark] .cc{border-color:#2f6b4a}[data-theme=dark] .st{filter:brightness(.95)}
 .box>h2{margin-bottom:6px}
+/* premium layer */
+:root{--sh:0 1px 2px rgba(16,24,40,.05),0 6px 20px rgba(16,24,40,.06);--grad:linear-gradient(120deg,var(--top) 0%,color-mix(in srgb,var(--top) 72%,var(--red)) 100%)}
+[data-theme=dark]{--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3)}
+.box,.kpi,.card,.side{box-shadow:var(--sh)}
+.box,.kpi{border-radius:18px;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.box{padding:18px}
+.top{background:var(--grad);box-shadow:0 2px 12px rgba(0,0,0,.18);position:relative;z-index:5}
+.brand .logo{background:linear-gradient(135deg,var(--red),color-mix(in srgb,var(--red) 60%,#000));box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.brand small{display:block;font:500 11.5px Inter,sans-serif;opacity:.65;letter-spacing:.02em}
+.brand>span{line-height:1.15}
+@media(min-width:821px){.tabs button{padding:10px 14px;margin:8px 0;border-radius:10px;border-bottom:0;opacity:.72}.tabs button.on{background:rgba(255,255,255,.16);opacity:1}.tabs button:hover{opacity:1;background:rgba(255,255,255,.1)}}
+.hbtn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:99px;min-width:40px;min-height:40px;font-weight:800;display:grid;place-items:center;padding:0 12px}
+.kpi{border-top:0;position:relative;overflow:clip;padding:16px 18px}
+.kpi::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c,var(--slate))}
+.kpi .kic{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.kpi span{padding-right:44px}
+.hero{background:var(--grad);color:#fff;border-radius:22px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;box-shadow:0 10px 30px color-mix(in srgb,var(--top) 35%,transparent);position:relative;overflow:clip}
+.hero::after{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%);pointer-events:none}
+.hero h1{font-size:28px}
+.hero p{margin:6px 0 0;opacity:.82}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.chip i{width:8px;height:8px;border-radius:50%;background:#5ee39a;box-shadow:0 0 0 3px rgba(94,227,154,.25)}
+.chip.off i{background:#c9d1d6;box-shadow:none}
+.hero .acts{display:grid;gap:8px;position:relative;z-index:1}
+.hero .btn{background:rgba(255,255,255,.95);color:#121212;border:0}
+.hero .btn.ghost{background:rgba(255,255,255,.14);color:#fff}
+@media(max-width:820px){.hero .acts .btn:last-child{grid-column:1/-1}.tabs button span{letter-spacing:-.3px}.hero{grid-template-columns:minmax(0,1fr);padding:18px}.hero .acts{grid-template-columns:1fr 1fr}.hero h1{font-size:23px}}
+/* login hero */
+.login{background:var(--bg)}
+.lwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);width:min(980px,100%);background:var(--panel);border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(16,24,40,.18)}
+.lside{background:var(--grad);color:#fff;padding:40px;display:grid;gap:18px;align-content:center;position:relative;overflow:hidden}
+.lside::after{content:"";position:absolute;right:-90px;bottom:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.15),transparent 70%)}
+.lside h2{font-size:30px}
+.lside ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lside li{display:flex;gap:12px;align-items:flex-start}
+.lside li svg.i{background:rgba(255,255,255,.16);border-radius:10px;padding:7px;width:34px;height:34px;flex:none}
+.login form{border:0;border-radius:0;padding:40px;width:auto;align-content:center}
+@media(max-width:820px){.lwrap{grid-template-columns:minmax(0,1fr)}.lside{padding:26px}.lside h2{font-size:24px}.login form{padding:26px}}
+/* tour */
+.tour{position:fixed;inset:0;z-index:90;pointer-events:none}
+.tour .tc{pointer-events:auto;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,92vw);background:var(--panel);color:var(--ink);border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.tour .tc h3{font-size:20px;margin:6px 0 8px}
+.tour .tc p{margin:0;color:var(--mute)}
+.tour .dots{display:flex;gap:6px}.tour .dots i{width:7px;height:7px;border-radius:9px;background:var(--line)}.tour .dots i.on{background:var(--red);width:20px}
+.tour .tb2{display:flex;justify-content:space-between;gap:10px;margin-top:18px;align-items:center}
+.tour.dim{background:rgba(10,15,20,.55);pointer-events:auto}
+.spot{position:relative;z-index:95!important;box-shadow:0 0 0 4px var(--red),0 0 0 9999px rgba(10,15,20,.55)!important;border-radius:12px;opacity:1!important;background:var(--top)!important}
+/* pay */
+.bill{display:grid;gap:0;margin-top:8px}
+.bill div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.bill div:first-child{border-top:0}
+.bill div.total{border-top:2px solid var(--ink);font:800 20px Manrope,sans-serif}
+.req{white-space:pre-wrap;background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:15px;margin:10px 0}
+.xl{color:#1d6f42}
+.staff .own{display:none!important}
 </style>
 </head>
 <body>
@@ -220,10 +276,16 @@ ol.howto{margin:8px 0;padding-left:22px}
  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></symbol>
  <symbol id="i-fin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></symbol>
  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+ <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+ <symbol id="i-xl" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l4 5M13 13l-4 5"/></symbol>
+ <symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
  <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></symbol>
 </svg>
 
 <div id="login" class="login hidden">
+ <div class="lwrap">
+ <div class="lside"><div class="logo" style="background:rgba(255,255,255,.18)"><svg class="i"><use href="#i-chat"/></svg></div><h2>ИИ-менеджер и CRM для натяжных потолков</h2>
+  <ul><li><svg class="i"><use href="#i-bot"/></svg><span>Бот отвечает клиентам в Telegram и WhatsApp круглосуточно</span></li><li><svg class="i"><use href="#i-area"/></svg><span>Узнаёт сроки, площадь и стадию ремонта, отдаёт заявку сметчику</span></li><li><svg class="i"><use href="#i-fin"/></svg><span>Воронка, финансы и выгрузка в Excel в одном месте</span></li></ul></div>
  <form id="loginForm">
   <div class="logo"><svg class="i"><use href="#i-chat"/></svg></div>
   <h1 style="font-size:26px">CRM натяжных потолков</h1>
@@ -232,20 +294,23 @@ ol.howto{margin:8px 0;padding-left:22px}
   <button class="btn red">Войти</button>
   <div class="err" id="loginErr"></div>
  </form>
+ </div>
 </div>
 
 <div id="app" class="app hidden">
  <header class="top">
-  <div class="brand"><div class="logo"><svg class="i"><use href="#i-chat"/></svg></div><span id="company">CRM</span></div>
+  <div class="brand"><div class="logo"><svg class="i"><use href="#i-chat"/></svg></div><span><span id="company">CRM</span><small>CRM · ИИ-менеджер</small></span></div>
   <nav class="tabs">
    <button data-t="dash" class="on"><svg class="i tic"><use href="#i-dash"/></svg><span>Обзор</span></button>
    <button data-t="board"><svg class="i tic"><use href="#i-board"/></svg><span>Воронка</span></button>
    <button data-t="leads"><svg class="i tic"><use href="#i-chat"/></svg><span>Заявки</span></button>
-   <button data-t="fin"><svg class="i tic"><use href="#i-fin"/></svg><span>Финансы</span></button>
+   <button data-t="fin" class="own"><svg class="i tic"><use href="#i-fin"/></svg><span>Финансы</span></button>
    <button data-t="test"><svg class="i tic"><use href="#i-bot"/></svg><span>Бот</span></button>
-   <button data-t="settings"><svg class="i tic"><use href="#i-set"/></svg><span>Настройки</span></button>
+   <button data-t="pay" class="own"><svg class="i tic"><use href="#i-card"/></svg><span>Оплата</span></button>
+   <button data-t="settings" class="own"><svg class="i tic"><use href="#i-set"/></svg><span>Настройки</span></button>
   </nav>
   <span class="upd" id="upd"></span>
+  <button class="hbtn" id="help" aria-label="Подсказка по CRM" title="Подсказка">?</button>
   <div class="theme" id="theme"><button aria-label="Сменить тему" aria-haspopup="true"><span class="sw3"></span><span>Тема</span></button><div class="menu" role="menu">
    <button data-th="light"><i style="background:#fff"></i>Светлая</button><button data-th="dark"><i style="background:#182025"></i>Тёмная</button><button data-th="blue"><i style="background:#1f6feb"></i>Синяя</button><button data-th="green"><i style="background:#1d8a4e"></i>Зелёная</button><button data-th="warm"><i style="background:#c2410c"></i>Тёплая</button></div></div>
  </header>
@@ -275,6 +340,7 @@ ol.howto{margin:8px 0;padding-left:22px}
     <div class="box" id="tgBox"></div>
    </div>
   </div></section>
+  <section id="t-pay" class="hidden" style="height:100%"><div class="wrap" id="pay"></div></section>
   <section id="t-settings" class="hidden" style="height:100%"><div class="wrap" id="settings"></div></section>
  </div>
 </div>
@@ -288,7 +354,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ic=(n,c='i')=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
 const ST={new:'Бот ведёт диалог',ready:'У сметчика',measure:'Замер назначен',done:'Замер проведён',deal:'Договор',lost:'Отказ'};
 const COLORS=['#2e6f8e','#c0392b','#6d4c9f','#1d8a4e','#b86b00','#0d6b63','#8e2e6f'];
-let CODE=null,LEADS=[],EST=[],INFO={},filter='all',openId=null,lastLeadSig='',testId=null,lastUpd=0;
+let ROLE='owner',CODE=null,LEADS=[],EST=[],INFO={},filter='all',openId=null,lastLeadSig='',testId=null,lastUpd=0;
 try{CODE=localStorage.getItem('potolki_code')}catch(e){}
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
 
@@ -319,10 +385,10 @@ const area=l=>l.area_m2?`${+l.area_m2} м²`:(l.area_text||'');
 const marks=l=>[[ 'cal',l.when_text,'Когда'],['area',area(l),'Площадь'],['stage',l.stage,'Ремонт']].map(([i,v,t])=>v?`<span class="mk" title="${t}">${ic(i)}${esc(v)}</span>`:`<span class="mk no" title="${t}: ещё не знаем">${ic(i)}?</span>`).join('');
 
 /* list */
-async function loadList(){const j=await api('list');LEADS=j.leads;EST=j.estimators||[];INFO=j;lastUpd=Date.now();$('#company').textContent=j.company||'CRM';renderList();if(!$('#t-dash').classList.contains('hidden'))renderDash();if(!$('#t-board').classList.contains('hidden')&&!document.activeElement?.matches?.('select'))renderBoard()}
+async function loadList(){const j=await api('list');LEADS=j.leads;EST=j.estimators||[];INFO=j;lastUpd=Date.now();if(j.role&&j.role!==ROLE){ROLE=j.role;$('#app').classList.toggle('staff',ROLE==='staff')}$('#app').classList.toggle('staff',ROLE==='staff');$('#company').textContent=j.company||'CRM';renderList();if(!$('#t-dash').classList.contains('hidden'))renderDash();if(!$('#t-board').classList.contains('hidden')&&!document.activeElement?.matches?.('select'))renderBoard()}
 function renderList(){
  const cnt=k=>k==='all'?LEADS.length:LEADS.filter(l=>l.status===k).length;
- $('#filters').innerHTML=[['all','Все'],['new','Бот ведёт'],['ready','У сметчика'],['measure','Замер'],['deal','Договор'],['lost','Отказ']].map(([k,t])=>`<button data-f="${k}" class="${filter===k?'on':''}">${t}<b>${cnt(k)}</b></button>`).join('');
+ $('#filters').innerHTML=[['all','Все'],['new','Бот ведёт'],['ready','У сметчика'],['measure','Замер'],['deal','Договор'],['lost','Отказ']].map(([k,t])=>`<button data-f="${k}" class="${filter===k?'on':''}">${t}<b>${cnt(k)}</b></button>`).join('')+`<button data-x="1" title="Выгрузить в Excel">${ic('xl','i xl')}Excel</button>`;
  const L=LEADS.filter(l=>filter==='all'||l.status===filter);
  $('#list').innerHTML=L.length?L.map(l=>{const m=l.last;const by=m?({client:'Клиент',bot:'Бот',manager:'Вы'}[m.role]||''):'';
   return`<button class="row${l.id===openId?' on':''}" data-id="${l.id}"><span class="av" style="background:${color(l)}">${esc(ini(l))}</span><span>
@@ -330,7 +396,7 @@ function renderList(){
   <div class="snip">${m?`<em>${by}:</em> ${esc(m.text)}`:'Нет сообщений'}</div>
   <span class="marks"><span class="st ${l.status}">${ST[l.status]}</span>${l.priority==='hot'?'<span class="hot">Срочно</span>':''}${marks(l)}</span></span></button>`}).join(''):`<div class="empty">Пока нет заявок.<br>Напишите боту в Telegram или на вкладке «Проверить бота».</div>`;
 }
-$('#filters').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;renderList()}};
+$('#filters').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.x)return exportLeads();if(b){filter=b.dataset.f;renderList()}};
 $('#list').onclick=e=>{const b=e.target.closest('.row');if(b)openLead(+b.dataset.id)};
 
 /* detail */
@@ -397,7 +463,9 @@ async function renderSettings(){const s=await api('settings');INFO.s=s;
   ${s.estimators.filter(e=>e.active).map(e=>`<div class="estrow"><input class="inp" data-n="${e.id}" value="${esc(e.name)}" aria-label="Имя"><input class="inp" data-d="${e.id}" value="${esc(e.districts.join(', '))}" aria-label="Районы"><div style="display:flex;gap:6px;flex-wrap:wrap">${e.tg_chat_id?'<span class="ok">Telegram ✓</span>':e.link?`<a class="btn" href="${e.link}" target="_blank" rel="noopener">Ссылка</a><button class="btn" data-copy="${e.link}">Копировать</button>`:''}<button class="btn" data-sv="${e.id}">Сохранить</button><button class="btn" data-del="${e.id}">Убрать</button></div></div>`).join('')}
   <div class="estrow"><input class="inp" id="nN" placeholder="Имя нового сметчика"><input class="inp" id="nD" placeholder="Районы через запятую"><button class="btn red" id="nAdd">Добавить</button></div></div>
  <div class="box"><h2>Уведомления руководителю</h2><p class="note">Откройте ссылку в своём Telegram: сюда будут приходить копии всех заявок и просьбы позвать менеджера. Подключено: ${s.owners}.</p>${s.owner_link?`<a class="btn" href="${s.owner_link}" target="_blank" rel="noopener">${ic('tg')}Получать уведомления</a>`:'<p class="note">Сначала подключите бота.</p>'}</div>
- <div class="box"><h2>Код доступа</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="inp" id="sCode" inputmode="numeric" placeholder="Новый код, 6–12 цифр" style="flex:1;min-width:200px"><button class="btn" id="sCodeBtn">Сменить код</button><button class="btn" id="sOut">Выйти</button></div></div>`;
+ <div class="box"><h2>Доступ сотрудников</h2><p class="note">Дайте менеджеру или сметчику отдельный код. С ним видны заявки, воронка и бот. Финансы, оплата и настройки скрыты.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="inp" id="sStaff" inputmode="numeric" placeholder="Код сотрудника, 6–12 цифр" value="${esc(s.staff_code||'')}" style="flex:1;min-width:200px"><button class="btn red" id="sStaffBtn">Сохранить код</button>${s.staff_code?'<button class="btn" id="sStaffOff">Отключить</button>':''}</div></div>
+ <div class="box"><h2>Резервная копия</h2><p class="note">Скачайте все заявки, договоры и расходы одним файлом Excel. Удобно делать раз в неделю.</p><button class="btn" id="sBackup" style="margin-top:8px">${ic('xl','i xl')}Скачать всё в Excel</button></div>
+ <div class="box"><h2>Код доступа владельца</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="inp" id="sCode" inputmode="numeric" placeholder="Новый код, 6–12 цифр" style="flex:1;min-width:200px"><button class="btn" id="sCodeBtn">Сменить код</button><button class="btn" id="sOut">Выйти</button></div></div>`;
  const run=async(f,msg)=>{try{await f();toast(msg);renderSettings();loadList()}catch(e){toast(e.message)}};
  $('#sConn').onclick=()=>run(()=>api('connect',{token:$('#sTok').value}),'Бот подключён');
  $('#aSave').onclick=()=>run(()=>api('save_settings',{tone:$('#aTone').value,greeting:$('#aGreet').value,ai_rules:$('#aRules').value}),'Правила сохранены');
@@ -405,6 +473,9 @@ async function renderSettings(){const s=await api('settings');INFO.s=s;
  $('#nAdd').onclick=()=>run(()=>api('estimator_save',{name:$('#nN').value,districts:$('#nD').value.split(',')}),'Сметчик добавлен');
  $('#sCodeBtn').onclick=()=>run(async()=>{const c=$('#sCode').value.trim();await api('save_settings',{new_code:c});CODE=c;try{localStorage.setItem('potolki_code',c)}catch(e){}},'Код изменён');
  $('#sOut').onclick=logout;
+ $('#sStaffBtn').onclick=()=>{const c=$('#sStaff').value.trim();if(!/^\d{6,12}$/.test(c))return toast('Код сотрудника — от 6 до 12 цифр');run(()=>api('save_settings',{staff_code:c}),'Код сотрудника сохранён')};
+ if($('#sStaffOff'))$('#sStaffOff').onclick=()=>run(()=>api('save_settings',{staff_code:''}),'Доступ сотрудников отключён');
+ $('#sBackup').onclick=exportAll;
  renderWa(s);
  $('#settings').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.sv){const id=b.dataset.sv;run(()=>api('estimator_save',{id:+id,name:$(`[data-n="${id}"]`).value,districts:$(`[data-d="${id}"]`).value.split(',')}),'Сохранено')}
@@ -419,16 +490,20 @@ const real=()=>LEADS.filter(l=>l.tg_username!=='test_crm');
 function renderDash(){const L=real(),n=k=>L.filter(l=>l.status===k).length,today=L.filter(l=>new Date(l.created_at).toDateString()===new Date().toDateString()).length;
  const done=n('done')+n('deal'),conv=L.length?Math.round(n('deal')/L.length*100):0,mx=Math.max(1,...FUN.map(f=>n(f[0])));
  const attn=L.filter(l=>l.status==='ready'||(l.status==='new'&&l.priority==='hot')||(l.last&&l.last.role==='client'&&!l.bot_on)).slice(0,6);
- const K=(c,t,v,s)=>`<div class="kpi" style="--c:${c}"><span>${t}</span><b>${v}</b><small>${s}</small></div>`;
- $('#dash').innerHTML=`<div><h1 style="font-size:28px">Обзор</h1><p class="note">Что происходит с заявками прямо сейчас. Бот отвечает клиентам и собирает данные, сметчики едут на замер.</p></div>
- <div class="kpis">${K('#b86b00','Новых сегодня',today,'клиентов написало боту')+K('#2e6f8e','У сметчиков',n('ready')+n('measure'),'ждут замера')+K('#0d6b63','Замеров проведено',n('done')+n('deal'),'из '+L.length+' заявок')+K('#1d8a4e','Договоров',n('deal'),'конверсия '+conv+'%')}</div>
+ const K=(c,t,v,s,i)=>`<div class="kpi" style="--c:${c}"><span class="kic">${ic(i)}</span><span>${t}</span><b>${v}</b><small>${s}</small></div>`;
+ const h=new Date().getHours(),hi=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер',S=INFO.s||{};
+ const ch=(on,t)=>`<span class="chip${on?'':' off'}"><i></i>${t}</span>`;
+ $('#dash').innerHTML=`<div class="hero"><div style="position:relative;z-index:1"><h1>${hi}!</h1><p>${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})} · ИИ-менеджер отвечает клиентам и передаёт заявки сметчикам.</p>
+  <div class="chips">${ch(!!INFO.bot_username,INFO.bot_username?'Telegram: работает':'Telegram: не подключён')}${ROLE==='owner'?ch(!!S.wa_id,S.wa_id?'WhatsApp: подключён':'WhatsApp: не подключён'):''}${ch(true,'Заявок всего: '+L.length)}</div></div>
+  <div class="acts"><button class="btn" data-go="leads">${ic('chat')}Открыть заявки</button><button class="btn ghost" data-go="test">${ic('bot')}Проверить бота</button><button class="btn ghost" data-xl="leads">${ic('xl')}Заявки в Excel</button></div></div>
+ <div class="kpis">${K('#b86b00','Новых сегодня',today,'клиентов написало боту','user')+K('#2e6f8e','У сметчиков',n('ready')+n('measure'),'ждут замера','pin')+K('#6d4c9f','Замеров проведено',n('done')+n('deal'),'из '+L.length+' заявок','area')+K('#1d8a4e','Договоров',n('deal'),'конверсия '+conv+'%','ok')}</div>
  <div class="dgrid"><div class="box"><h2>Воронка заявок</h2><div class="fun">${FUN.map(([k,t,c])=>`<div style="--c:${c}"><span>${t}</span><i style="width:${Math.max(2,n(k)/mx*100)}%"></i><b>${n(k)}</b></div>`).join('')}</div></div>
  <div class="box"><h2>Требует внимания</h2><div class="todo">${attn.length?attn.map(l=>`<button data-id="${l.id}"><span class="av" style="background:${color(l)};width:38px;height:38px;font-size:16px">${esc(ini(l))}</span><span><b>${esc(who(l))}</b><em>${l.status==='ready'?'Ждёт, пока сметчик свяжется':l.priority==='hot'?'Срочная заявка':'Клиент ждёт ответа менеджера'} · ${ago(l.last_at)}</em></span></button>`).join(''):'<div class="nocards">Всё спокойно, срочного нет 👌</div>'}</div></div></div>
  <div class="box"><h2>Последние сообщения</h2><div class="todo">${L.filter(l=>l.last).slice(0,6).map(l=>`<button data-id="${l.id}"><span class="av" style="background:${color(l)};width:38px;height:38px;font-size:16px">${esc(ini(l))}</span><span style="min-width:0"><b>${esc(who(l))}</b><em style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${({client:'Клиент',bot:'Бот',manager:'Вы'}[l.last.role]||'')}: ${esc(l.last.text)} · ${ago(l.last_at)}</em></span></button>`).join('')||'<div class="nocards">Сообщений пока нет</div>'}</div></div>`}
 function renderBoard(){const L=real();
  $('#board').innerHTML=FUN.filter(f=>f[0]!=='lost').map(([k,t,c])=>{const A=L.filter(l=>l.status===k);
   return`<div class="col" style="--c:${c}"><h3><span>${t}</span><span>${A.length}</span></h3><div class="cards">${A.length?A.map(l=>`<div class="card" data-id="${l.id}"><b><span>${esc(who(l))}</span>${l.priority==='hot'?'<span class="hot">Срочно</span>':''}</b><span class="marks">${marks(l)}</span><small class="note">${l.district?esc(l.district)+' · ':''}${ago(l.last_at)}</small><select class="mv" data-mv="${l.id}" aria-label="Перенести"><option>Перенести в…</option>${FUN.filter(f=>f[0]!==k).map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('')}</select></div>`).join(''):'<div class="nocards">Пусто</div>'}</div></div>`}).join('')}
-$('#dash').onclick=e=>{const b=e.target.closest('button[data-id]');if(b){goTab('leads');openLead(+b.dataset.id)}};
+$('#dash').onclick=e=>{const g=e.target.closest('[data-go]');if(g)return goTab(g.dataset.go);if(e.target.closest('[data-xl]'))return exportLeads();const b=e.target.closest('button[data-id]');if(b){goTab('leads');openLead(+b.dataset.id)}};
 $('#board').onclick=e=>{if(e.target.closest('select'))return;const c=e.target.closest('.card');if(c){goTab('leads');openLead(+c.dataset.id)}};
 $('#board').onchange=async e=>{const s=e.target.closest('select[data-mv]');if(!s||!FUN.some(f=>f[0]===s.value))return;try{await api('update',{id:+s.dataset.mv,patch:{status:s.value}});toast('Перенесено: '+ST[s.value]);await loadList()}catch(err){toast(err.message)}};
 
@@ -445,11 +520,11 @@ function drawFin(){
  const ex=EXP.filter(e=>inPeriod(e.spent_on)),deals=real().filter(l=>l.status==='deal'),inc=deals.filter(l=>l.amount&&inPeriod(l.updated_at||l.created_at)).reduce((s,l)=>s+ +l.amount,0);
  const tot=ex.reduce((s,e)=>s+ +e.amount,0),by=CATS.map(([c,col])=>[c,col,ex.filter(e=>(CATS.some(x=>x[0]===e.category)?e.category:'Прочее')===c).reduce((s,e)=>s+ +e.amount,0)]).filter(x=>x[2]>0);
  let acc=0;const grad=by.length?by.map(([c,col,v])=>{const a=acc/tot*100;acc+=v;return`${col} ${a}% ${acc/tot*100}%`}).join(','):'#e3e9ed 0 100%';
- const K=(c,t,v,s)=>`<div class="kpi" style="--c:${c}"><span>${t}</span><b style="font-size:26px">${v}</b><small>${s}</small></div>`;
+ const K=(c,t,v,s,i)=>`<div class="kpi" style="--c:${c}"><span class="kic">${ic(i)}</span><span>${t}</span><b style="font-size:26px">${v}</b><small>${s}</small></div>`;
  const profit=inc-tot;
  $('#fin').innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:end"><div><h1 style="font-size:28px">Финансы</h1><p class="note">Доходы по договорам и расходы компании, включая зарплаты сотрудников.</p></div>
- <div class="filters" style="border:0;padding:0"><button data-p="month" class="${finPeriod==='month'?'on':''}">Этот месяц</button><button data-p="all" class="${finPeriod==='all'?'on':''}">Всё время</button></div></div>
- <div class="kpis">${K('#1d8a4e','Доход (договоры)',money(inc),deals.length+' договоров')+K('#c0392b','Расходы',money(tot),ex.length+' записей')+K(profit>=0?'#1d8a4e':'#c0392b','Прибыль',money(profit),'доход минус расходы')}</div>
+ <div class="filters" style="border:0;padding:0"><button data-xlf="1">${ic('xl','i xl')}Excel</button><button data-p="month" class="${finPeriod==='month'?'on':''}">Этот месяц</button><button data-p="all" class="${finPeriod==='all'?'on':''}">Всё время</button></div></div>
+ <div class="kpis">${K('#1d8a4e','Доход (договоры)',money(inc),deals.length+' договоров','ok')+K('#c0392b','Расходы',money(tot),ex.length+' записей','card')+K(profit>=0?'#1d8a4e':'#c0392b','Прибыль',money(profit),'доход минус расходы','fin')}</div>
  <div class="dgrid"><div class="box"><h2>Куда уходят деньги</h2><div class="donutwrap"><div class="donut" style="background:conic-gradient(${grad})"><div><span><b>${money(tot)}</b>расходы</span></div></div>
   <div class="leg">${by.length?by.map(([c,col,v])=>`<div style="--c:${col}"><i></i><span>${c}</span><b>${Math.round(v/tot*100)}% · ${money(v)}</b></div>`).join(''):'<span class="note">Пока нет расходов. Добавьте первый справа.</span>'}</div></div></div>
  <div class="box"><h2>Добавить расход</h2><form class="frm" id="exForm"><label>Категория<select class="inp" id="exCat">${CATS.map(c=>`<option>${c[0]}</option>`).join('')}</select></label><label>Что или кому<input class="inp" id="exTitle" placeholder="Например: зарплата Ерлан" autocomplete="off"></label><label>Сумма, ₸<input class="inp" id="exAmt" type="number" inputmode="numeric" min="1" required></label><label>Дата<input class="inp" id="exDate" type="date" value="${new Date().toISOString().slice(0,10)}"></label><button class="btn red">Добавить</button></form></div></div>
@@ -458,11 +533,58 @@ function drawFin(){
  $('#exForm').onsubmit=async e=>{e.preventDefault();try{await fapi('expense_add',{category:$('#exCat').value,title:$('#exTitle').value,amount:$('#exAmt').value,spent_on:$('#exDate').value});toast('Расход добавлен');renderFin()}catch(err){toast(err.message)}}}
 $('#fin').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.p){finPeriod=b.dataset.p;drawFin()}
+ if(b.dataset.xlf)exportFin();
  if(b.dataset.del&&confirm('Удалить расход?')){try{await fapi('expense_delete',{id:+b.dataset.del});renderFin()}catch(err){toast(err.message)}}
  if(b.dataset.sv){try{await fapi('deal_amount',{id:+b.dataset.sv,amount:$(`[data-am="${b.dataset.sv}"]`).value});toast('Сумма сохранена');await loadList();renderFin()}catch(err){toast(err.message)}}};
 function goTab(t){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
- ['dash','board','leads','fin','test','settings'].forEach(x=>$('#t-'+x).classList.toggle('hidden',x!==t));
- if(t==='settings'||t==='test')renderSettings().catch(e=>toast(e.message));if(t==='dash')renderDash();if(t==='fin')renderFin();if(t==='board')renderBoard()}
+ if(ROLE==='staff'&&['fin','settings','pay'].includes(t))t='dash';
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+ ['dash','board','leads','fin','test','pay','settings'].forEach(x=>$('#t-'+x).classList.toggle('hidden',x!==t));
+ if(t==='pay')renderPay();
+ if(ROLE==='staff'&&t==='test')renderStaffTest();else if(t==='settings'||t==='test')renderSettings().catch(e=>toast(e.message));if(t==='dash')renderDash();if(t==='fin')renderFin();if(t==='board')renderBoard()}
+
+/* excel */
+let XLSXP=null;
+const loadX=()=>XLSXP||(XLSXP=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const sc=document.createElement('script');sc.src='xlsx.mini.min.js';sc.onload=()=>ok(window.XLSX);sc.onerror=()=>{XLSXP=null;no(new Error('Не удалось загрузить модуль Excel'))};document.head.appendChild(sc)}));
+const dt=v=>v?new Date(v).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const leadRows=()=>real().map(l=>({'№':l.id,'Дата':dt(l.created_at),'Клиент':who(l),'Телефон':l.phone||'','Канал':l.wa_chat?'WhatsApp':'Telegram','Район':l.district||'','Адрес':l.address||'','Когда монтаж':l.when_text||'','Площадь, м²':l.area_m2?+l.area_m2:(l.area_text||''),'Стадия ремонта':l.stage||'','Статус':ST[l.status]||l.status,'Срочно':l.priority==='hot'?'да':'','Сметчик':(EST.find(e=>e.id===l.estimator_id)||{}).name||'','Замер':dt(l.measure_at),'Сумма договора, ₸':l.amount?+l.amount:''}));
+const expRows=()=>EXP.map(e=>({'Дата':new Date(e.spent_on).toLocaleDateString('ru-RU'),'Категория':e.category,'Описание':e.title||'','Сумма, ₸':+e.amount}));
+async function xlsx(file,sheets){try{const X=await loadX(),wb=X.utils.book_new();
+ for(const[n,rows]of sheets){const ws=X.utils.json_to_sheet(rows.length?rows:[{'Нет данных':''}]);ws['!cols']=Object.keys(rows[0]||{a:1}).map(k=>({wch:Math.max(8,Math.min(40,Math.max(k.length+2,...rows.map(r=>String(r[k]??'').length+2))))}));X.utils.book_append_sheet(wb,ws,n)}
+ X.writeFile(wb,file);toast('Файл скачан: '+file)}catch(e){toast(e.message)}}
+const stamp=()=>new Date().toISOString().slice(0,10);
+const exportLeads=()=>xlsx(`Заявки ${stamp()}.xlsx`,[['Заявки',leadRows()]]);
+async function exportFin(){await xlsx(`Финансы ${stamp()}.xlsx`,[['Расходы',expRows()],['Договоры',leadRows().filter(r=>r['Статус']===ST.deal)]])}
+async function exportAll(){try{EXP=(await fapi('fin_list')).expenses}catch(e){}await xlsx(`Резервная копия CRM ${stamp()}.xlsx`,[['Заявки',leadRows()],['Расходы',expRows()],['Сметчики',EST.map(e=>({'Имя':e.name,'Районы':(e.districts||[]).join(', ')}))]])}
+
+/* staff bot tab */
+function renderStaffTest(){$('#tgBox').innerHTML=INFO.bot_username?`<h2>Бот в Telegram</h2><p>Напишите боту как клиент: <a href="https://t.me/${esc(INFO.bot_username)}" target="_blank" rel="noopener">@${esc(INFO.bot_username)}</a></p>`:'<h2>Проверка бота</h2><p class="note">Напишите слева, как клиент.</p>';if(INFO.company)$('#tName').textContent=INFO.company}
+
+/* pay */
+async function renderPay(){const el=$('#pay');el.innerHTML='<p class="note">Загрузка…</p>';let b;try{b=await api('billing')}catch(e){el.innerHTML='<p class="note">'+esc(e.message)+'</p>';return}
+ const mon=new Date(b.from).toLocaleDateString('ru-RU',{month:'long',year:'numeric',timeZone:'Asia/Almaty'}),num=n=>Math.round(n).toLocaleString('ru-RU');
+ const K=(c,t,v,s,i)=>`<div class="kpi" style="--c:${c}"><span class="kic">${ic(i)}</span><span>${t}</span><b style="font-size:26px">${v}</b><small>${s}</small></div>`;
+ el.innerHTML=`<div><h1 style="font-size:28px">Оплата сервисов</h1><p class="note">Расходы за ${mon}: ответы ИИ-менеджера и WhatsApp. Оплата идёт напрямую на реквизиты ниже.</p></div>
+ <div class="kpis">${K('#6d4c9f','Ответов ИИ',num(b.calls),num(b.input_tokens+b.output_tokens)+' токенов','bot')+K('#2e6f8e','ИИ-менеджер',money(b.ai_kzt),'по фактическому расходу','chat')+K('#1d8a4e','WhatsApp',b.wa_connected?money(b.wa_kzt):'—',b.wa_connected?'фиксировано в месяц':'не подключён','tg')+K('#c0392b','К оплате',money(b.total_kzt),'за '+mon,'card')}</div>
+ <div class="dgrid"><div class="box"><h2>Счёт за ${mon}</h2><div class="bill">
+  <div><span>ИИ-менеджер: ${num(b.calls)} ответов<br><small class="note">${num(b.input_tokens)} токенов на вход × $${b.rates.ai_in_usd}/млн, ${num(b.output_tokens)} на выход × $${b.rates.ai_out_usd}/млн, курс ${b.rates.usd_kzt} ₸</small></span><b>${money(b.ai_kzt)}</b></div>
+  <div><span>WhatsApp (подключение номера)<br><small class="note">${b.wa_connected?'фиксированная плата в месяц':'не подключён, не оплачивается'}</small></span><b>${money(b.wa_kzt)}</b></div>
+  <div class="total"><span>Итого к оплате</span><span>${money(b.total_kzt)}</span></div></div></div>
+ <div class="box"><h2>Куда платить</h2>${b.pay_details?`<div class="req" id="req">${esc(b.pay_details)}</div><button class="btn red" id="reqCopy">Скопировать реквизиты</button>`:'<div class="req">Реквизиты для оплаты появятся здесь. Их добавляет разработчик CRM.</div>'}
+  <p class="note" style="margin-top:10px">Счёт пересчитывается автоматически каждый раз, когда бот отвечает клиенту. В начале месяца начинается новый период.</p></div></div>`;
+ if($('#reqCopy'))$('#reqCopy').onclick=()=>navigator.clipboard.writeText(b.pay_details).then(()=>toast('Реквизиты скопированы'),()=>toast('Не удалось скопировать'))}
+
+/* tour */
+const TOUR=[['dash','Обзор','Главное за день: новые клиенты, кто у сметчиков, договоры. Отсюда же быстрые кнопки.'],['leads','Заявки','Переписка бота с клиентом и всё, что он узнал: когда монтаж, площадь, стадия ремонта. Можно ответить самому, тогда бот замолчит.'],['board','Воронка','Все клиенты по этапам. Переносите карточку дальше, когда сметчик съездил на замер или подписан договор.'],['test','Бот','Проверьте ИИ-менеджера сами, написав ему как клиент.'],['fin','Финансы','Доходы по договорам и расходы, включая зарплаты. Есть выгрузка в Excel.'],['pay','Оплата','Сколько израсходовано на ИИ и WhatsApp в этом месяце и куда платить.'],['settings','Настройки','Telegram и WhatsApp, сметчики, правила для ИИ и код для сотрудников.']];
+function tour(){const steps=TOUR.filter(t=>ROLE==='owner'||!['fin','pay','settings'].includes(t[0]));let i=0;
+ let box=document.createElement('div');box.className='tour';document.body.appendChild(box);
+ const end=()=>{document.querySelectorAll('.spot').forEach(x=>x.classList.remove('spot'));box.remove();try{localStorage.setItem('potolki_tour_done','1')}catch(e){}goTab('dash')};
+ const show=()=>{document.querySelectorAll('.spot').forEach(x=>x.classList.remove('spot'));const[t,h,p]=steps[i];goTab(t);
+  const btn=document.querySelector(`.tabs button[data-t="${t}"]`);if(btn){btn.classList.add('spot');btn.scrollIntoView?.({inline:'center',block:'nearest'})}
+  box.innerHTML=`<div class="tc" role="dialog" aria-label="Подсказка"><div class="dots">${steps.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><h3>${i+1}. ${h}</h3><p>${p}</p><div class="tb2"><button class="btn" id="tSkip">${i?'Назад':'Пропустить'}</button><button class="btn red" id="tNext">${i===steps.length-1?'Понятно, начать':'Дальше'}</button></div></div>`;
+  $('#tNext').onclick=()=>{if(++i>=steps.length)end();else show()};$('#tSkip').onclick=()=>{if(i){i--;show()}else end()}};
+ show()}
+$('#help').onclick=tour;
 
 /* whatsapp */
 let waTimer=null;
@@ -489,7 +611,8 @@ document.addEventListener('click',()=>$('#theme').classList.remove('open'));
 /* tabs + polling */
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)goTab(b.dataset.t)};
 setInterval(()=>{if(!lastUpd)return;const s=Math.round((Date.now()-lastUpd)/1000);$('#upd').textContent=s<5?'Обновлено только что':`Обновлено ${s} сек назад`},1000);
-function start(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');tReset();renderSettings().catch(()=>{});
+function start(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');tReset();if(ROLE==='owner')renderSettings().then(()=>{if(!$('#t-dash').classList.contains('hidden'))renderDash()}).catch(()=>{});else renderStaffTest();renderDash();
+ let done=false;try{done=localStorage.getItem('potolki_tour_done')==='1'}catch(e){}if(!done)setTimeout(tour,600);
  setInterval(async()=>{if(!CODE||document.hidden)return;try{await loadList();if(openId)await openLead(openId,true)}catch(e){}},5000)}
 if(CODE)loadList().then(start).catch(()=>logout());else logout();
 }

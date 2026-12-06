@@ -17,7 +17,7 @@ const cors = {
 };
 const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
-type Settings = { company: string; price_from: number; access_code: string; webhook_secret: string; tg_token: string | null; bot_username: string | null; owner_chat_ids: number[]; ai_rules?: string | null; greeting?: string | null; tone?: string | null; wa_id?: string | null; wa_token?: string | null; wa_keywords?: string | null; wa_api?: string | null };
+type Settings = { company: string; price_from: number; access_code: string; webhook_secret: string; tg_token: string | null; bot_username: string | null; owner_chat_ids: number[]; ai_rules?: string | null; greeting?: string | null; tone?: string | null; wa_id?: string | null; wa_token?: string | null; wa_keywords?: string | null; wa_api?: string | null; staff_code?: string | null; ai_in_usd?: number; ai_out_usd?: number; usd_kzt?: number; wa_fee_kzt?: number; pay_details?: string | null };
 type Lead = Record<string, any>;
 
 async function settings(): Promise<Settings> {
@@ -216,6 +216,7 @@ async function runAgent(s: Settings, leadId: number): Promise<string> {
   for (let round = 0; round < 6; round++) {
     const { data: lead } = await sb.from("potolki_leads").select("*").eq("id", leadId).single();
     const j = await callAi(ai.api_key, ai.model, { max_tokens: 600, system: systemPrompt(s, lead), tools: TOOLS, messages });
+    await sb.from("potolki_usage").insert({ lead_id: leadId, input_tokens: j.usage?.input_tokens || 0, output_tokens: j.usage?.output_tokens || 0 });
     const uses = (j.content || []).filter((c: any) => c.type === "tool_use");
     const text = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
     if (!uses.length) return text || "Подскажите, пожалуйста, чуть подробнее?";
@@ -351,8 +352,23 @@ async function handleUpdate(s: Settings, u: any) {
 const EDITABLE = ["status", "estimator_id", "measure_at", "note", "bot_on", "name", "phone", "district", "address", "when_text", "area_m2", "stage", "priority"];
 const ST: Record<string, string> = { new: "Бот ведёт диалог", ready: "Передано сметчику", measure: "Замер назначен", done: "Замер проведён", deal: "Договор", lost: "Отказ" };
 
-async function crm(s: Settings, b: any) {
+const STAFF_OPS = ["list", "lead", "update", "reply", "test"];
+async function crm(s: Settings, b: any, role: string) {
+  if (role !== "owner" && !STAFF_OPS.includes(b.op)) throw new Error("Нет доступа: этот раздел только для владельца");
   switch (b.op) {
+    case "billing": {
+      const now = new Date(Date.now() + 5 * 3600_000);
+      const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) - 5 * 3600_000).toISOString();
+      let tin = 0, tout = 0, calls = 0;
+      for (let page = 0; page < 50; page++) {
+        const { data } = await sb.from("potolki_usage").select("input_tokens,output_tokens").gte("created_at", from).range(page * 1000, page * 1000 + 999);
+        for (const r of data || []) { tin += r.input_tokens; tout += r.output_tokens; calls++; }
+        if (!data || data.length < 1000) break;
+      }
+      const rin = Number(s.ai_in_usd ?? 0.1), rout = Number(s.ai_out_usd ?? 0.5), kzt = Number(s.usd_kzt ?? 500), wa = s.wa_id ? Number(s.wa_fee_kzt ?? 4900) : 0;
+      const usd = tin / 1e6 * rin + tout / 1e6 * rout;
+      return { from, calls, input_tokens: tin, output_tokens: tout, ai_usd: usd, ai_kzt: Math.round(usd * kzt), wa_kzt: wa, wa_connected: !!s.wa_id, total_kzt: Math.round(usd * kzt) + wa, rates: { ai_in_usd: rin, ai_out_usd: rout, usd_kzt: kzt, wa_fee_kzt: wa }, pay_details: s.pay_details || "" };
+    }
     case "list": {
       const { data: leads } = await sb.from("potolki_leads").select("*").order("last_at", { ascending: false }).limit(300);
       const ids = (leads || []).map((l: any) => l.id);
@@ -362,7 +378,7 @@ async function crm(s: Settings, b: any) {
         for (const m of ms || []) if (!last[m.lead_id]) last[m.lead_id] = m;
       }
       const { data: est } = await sb.from("potolki_estimators").select("id,name").order("id");
-      return { leads: (leads || []).map((l: any) => ({ ...l, last: last[l.id] || null })), estimators: est, company: s.company, bot_username: s.bot_username };
+      return { role, leads: (leads || []).map((l: any) => ({ ...l, last: last[l.id] || null })), estimators: est, company: s.company, bot_username: s.bot_username };
     }
     case "lead": {
       const { data: lead } = await sb.from("potolki_leads").select("*").eq("id", b.id).single();
@@ -404,7 +420,7 @@ async function crm(s: Settings, b: any) {
     case "settings": {
       const { data: est } = await sb.from("potolki_estimators").select("*").order("id");
       return {
-        company: s.company, price_from: s.price_from, ai_rules: s.ai_rules || "", greeting: s.greeting || "", tone: s.tone || "friendly", bot_username: s.bot_username, connected: !!s.tg_token, wa_id: s.wa_id || null, wa_keywords: s.wa_keywords || "",
+        company: s.company, price_from: s.price_from, ai_rules: s.ai_rules || "", greeting: s.greeting || "", tone: s.tone || "friendly", bot_username: s.bot_username, connected: !!s.tg_token, wa_id: s.wa_id || null, wa_keywords: s.wa_keywords || "", staff_code: s.staff_code || "",
         owner_link: s.bot_username ? `https://t.me/${s.bot_username}?start=own_${s.webhook_secret.slice(0, 10)}` : null,
         owners: (s.owner_chat_ids || []).length,
         estimators: (est || []).map((e: any) => ({ ...e, link: s.bot_username ? `https://t.me/${s.bot_username}?start=est_${e.id}` : null })),
@@ -418,7 +434,9 @@ async function crm(s: Settings, b: any) {
       if (typeof b.ai_rules === "string") patch.ai_rules = b.ai_rules.slice(0, 2000);
       if (typeof b.greeting === "string") patch.greeting = b.greeting.slice(0, 500);
       if (["friendly", "formal", "short"].includes(b.tone)) patch.tone = b.tone;
-      if (b.new_code) { if (!/^\d{6,12}$/.test(b.new_code)) throw new Error("Код — от 6 до 12 цифр"); patch.access_code = b.new_code; }
+      if (typeof b.staff_code === "string") { const c = b.staff_code.trim(); if (c && (!/^\d{6,12}$/.test(c) || c === s.access_code)) throw new Error("Код сотрудника — 6–12 цифр и не такой, как у владельца"); patch.staff_code = c || null; }
+      // тарифы и реквизиты оплаты задаёт только разработчик CRM (напрямую в базе), владелец их не меняет
+      if (b.new_code) { if (!/^\d{6,12}$/.test(b.new_code)) throw new Error("Код — от 6 до 12 цифр"); if (b.new_code === s.staff_code) throw new Error("Этот код уже у сотрудника"); patch.access_code = b.new_code; }
       await sb.from("potolki_settings").update(patch).eq("id", 1);
       return { ok: true };
     }
@@ -513,12 +531,14 @@ Deno.serve(async (req) => {
     const ip = req.headers.get("x-forwarded-for") || "?";
     const f = fails.get(ip);
     if (f && f.n >= 8 && Date.now() - f.t < 10 * 60_000) return json({ error: "Слишком много попыток, подождите 10 минут" }, 429);
-    if (String(b.code || "") !== s.access_code) {
+    const code = String(b.code || "");
+    const role = code && code === s.access_code ? "owner" : (s.staff_code && code === s.staff_code ? "staff" : "");
+    if (!role) {
       fails.set(ip, { n: (f && Date.now() - f.t < 10 * 60_000 ? f.n : 0) + 1, t: Date.now() });
       return json({ error: "Неверный код" }, 401);
     }
     fails.delete(ip);
-    return json(await crm(s, b));
+    return json(await crm(s, b, role));
   } catch (e) {
     console.error(e);
     return json({ error: e instanceof Error ? e.message : String(e) }, 400);

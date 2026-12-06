@@ -17,7 +17,7 @@ const cors = {
 };
 const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
-type Settings = { company: string; price_from: number; access_code: string; webhook_secret: string; tg_token: string | null; bot_username: string | null; owner_chat_ids: number[]; ai_rules?: string | null; greeting?: string | null; tone?: string | null };
+type Settings = { company: string; price_from: number; access_code: string; webhook_secret: string; tg_token: string | null; bot_username: string | null; owner_chat_ids: number[]; ai_rules?: string | null; greeting?: string | null; tone?: string | null; wa_id?: string | null; wa_token?: string | null; wa_keywords?: string | null };
 type Lead = Record<string, any>;
 
 async function settings(): Promise<Settings> {
@@ -45,6 +45,59 @@ const fmtArea = (l: Lead) => l.area_m2 ? `${Number(l.area_m2)} м²${l.area_text
 const leadCard = (l: Lead) =>
   `Заявка №${l.id}\nКлиент: ${l.name || "—"}${l.phone ? `, ${l.phone}` : ""}${l.tg_username ? ` (@${l.tg_username})` : ""}\nРайон: ${[l.district, l.address].filter(Boolean).join(", ") || "—"}\nКогда монтаж: ${l.when_text || "—"}\nПлощадь: ${fmtArea(l)}\nСтадия ремонта: ${l.stage || "—"}`;
 
+// ---------- WhatsApp (Green API) ----------
+const waBase = (id: string) => `https://${id.slice(0, 4)}.api.greenapi.com/waInstance${id}`;
+async function waCall(s: Settings, method: string, body?: unknown, get = false) {
+  if (!s.wa_id || !s.wa_token) throw new Error("WhatsApp не подключён");
+  const r = await fetch(`${waBase(s.wa_id)}/${method}/${s.wa_token}`, get ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Green API ${r.status}: ${JSON.stringify(j).slice(0, 150)}`);
+  return j;
+}
+const waSend = (s: Settings, chatId: string, text: string) => waCall(s, "sendMessage", { chatId, message: text.slice(0, 4000) });
+const seenWa = new Set<string>();
+
+async function handleWa(s: Settings, u: any) {
+  const chatId: string = u?.senderData?.chatId || "";
+  if (!chatId.endsWith("@c.us")) return; // группы и каналы не трогаем
+  if (u.typeWebhook === "outgoingMessageReceived") {
+    // владелец сам написал клиенту с телефона: бот в этом чате замолкает
+    const { data: ol } = await sb.from("potolki_leads").select("id").eq("wa_chat", chatId).order("created_at", { ascending: false }).limit(1);
+    if (ol?.[0]) {
+      const m = u.messageData; const tx = m?.textMessageData?.textMessage || m?.extendedTextMessageData?.text || "";
+      if (tx) await addMsg(ol[0].id, "manager", tx);
+      await sb.from("potolki_leads").update({ bot_on: false }).eq("id", ol[0].id);
+    }
+    return;
+  }
+  if (u.typeWebhook !== "incomingMessageReceived") return;
+  if (u.idMessage) { if (seenWa.has(u.idMessage)) return; seenWa.add(u.idMessage); if (seenWa.size > 500) seenWa.clear(); }
+  const m = u.messageData || {};
+  const text: string = String(m.textMessageData?.textMessage || m.extendedTextMessageData?.text || "").trim();
+  const { data: ex } = await sb.from("potolki_leads").select("*").eq("wa_chat", chatId).order("created_at", { ascending: false }).limit(1);
+  let l = ex?.[0];
+  if (!l || ["deal", "lost"].includes(l.status)) {
+    // личные чаты владельца не трогаем: диалог начинается только по ключевому слову
+    const kws = String(s.wa_keywords || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+    if (!text || !kws.some((k) => text.toLowerCase().includes(k))) return;
+    const digits = chatId.replace("@c.us", "");
+    const { data: nl } = await sb.from("potolki_leads").insert({ tg_chat_id: 0, wa_chat: chatId, phone: "+" + digits }).select("*").single();
+    l = nl;
+  }
+  await addMsg(l.id, "client", text || (m.typeMessage === "audioMessage" ? "[голосовое сообщение]" : "[сообщение]"));
+  if (!l.bot_on) return;
+  let reply: string;
+  try {
+    reply = !text ? "Пока не могу прослушать голосовое или открыть файл \ud83d\ude4f Напишите, пожалуйста, текстом." : await runAgent(s, l.id);
+  } catch (e) {
+    console.error(e);
+    reply = "Извините, сейчас не получается ответить. Я передал ваш вопрос менеджеру, он ответит здесь же.";
+    await addMsg(l.id, "system", "Ошибка ИИ, вопрос передан менеджеру");
+  }
+  await addMsg(l.id, "bot", reply);
+  await waSend(s, chatId, reply);
+}
+
 // ---------- ИИ-агент ----------
 const MISSING = (l: Lead) => [
   !l.when_text && "когда нужен монтаж",
@@ -55,7 +108,7 @@ const MISSING = (l: Lead) => [
 ].filter(Boolean) as string[];
 
 function systemPrompt(s: Settings, l: Lead) {
-  return `Ты — ИИ-менеджер компании «${s.company}» (натяжные потолки, Алматы) в Telegram. Пишешь клиентам от имени компании.
+  return `Ты — ИИ-менеджер компании «${s.company}» (натяжные потолки, Алматы) в мессенджере (Telegram или WhatsApp). Пишешь клиентам от имени компании.
 
 # Цель
 Вежливо и быстро узнать 3 главных вещи и передать заявку сметчику на бесплатный замер:
@@ -335,7 +388,12 @@ async function crm(s: Settings, b: any) {
       return { lead: l };
     }
     case "reply": {
-      const { data: l } = await sb.from("potolki_leads").select("tg_chat_id").eq("id", b.id).single();
+      const { data: l } = await sb.from("potolki_leads").select("tg_chat_id,wa_chat").eq("id", b.id).single();
+      if (l.wa_chat) {
+        await waSend(s, l.wa_chat, String(b.text || "").trim());
+        await addMsg(b.id, "manager", String(b.text).trim());
+        return { ok: true };
+      }
       if (!l.tg_chat_id) { await addMsg(b.id, "manager", String(b.text).trim()); return { ok: true, test: true }; }
       if (!s.tg_token) throw new Error("Telegram-бот не подключён");
       const r = await send(s.tg_token, l.tg_chat_id, String(b.text || "").trim());
@@ -346,7 +404,7 @@ async function crm(s: Settings, b: any) {
     case "settings": {
       const { data: est } = await sb.from("potolki_estimators").select("*").order("id");
       return {
-        company: s.company, price_from: s.price_from, ai_rules: s.ai_rules || "", greeting: s.greeting || "", tone: s.tone || "friendly", bot_username: s.bot_username, connected: !!s.tg_token,
+        company: s.company, price_from: s.price_from, ai_rules: s.ai_rules || "", greeting: s.greeting || "", tone: s.tone || "friendly", bot_username: s.bot_username, connected: !!s.tg_token, wa_id: s.wa_id || null, wa_keywords: s.wa_keywords || "",
         owner_link: s.bot_username ? `https://t.me/${s.bot_username}?start=own_${s.webhook_secret.slice(0, 10)}` : null,
         owners: (s.owner_chat_ids || []).length,
         estimators: (est || []).map((e: any) => ({ ...e, link: s.bot_username ? `https://t.me/${s.bot_username}?start=est_${e.id}` : null })),
@@ -356,6 +414,7 @@ async function crm(s: Settings, b: any) {
       const patch: Lead = { updated_at: new Date().toISOString() };
       if (b.company) patch.company = String(b.company).slice(0, 80);
       if (b.price_from) patch.price_from = Math.max(0, Math.round(+b.price_from));
+      if (typeof b.wa_keywords === "string") patch.wa_keywords = b.wa_keywords.slice(0, 500);
       if (typeof b.ai_rules === "string") patch.ai_rules = b.ai_rules.slice(0, 2000);
       if (typeof b.greeting === "string") patch.greeting = b.greeting.slice(0, 500);
       if (["friendly", "formal", "short"].includes(b.tone)) patch.tone = b.tone;
@@ -372,6 +431,27 @@ async function crm(s: Settings, b: any) {
       if (!wh.ok) throw new Error("Не удалось подключить webhook: " + wh.description);
       await sb.from("potolki_settings").update({ tg_token: token, bot_username: me.result.username }).eq("id", 1);
       return { ok: true, bot_username: me.result.username };
+    }
+    case "wa_connect": {
+      const id = String(b.id || "").trim(), token = String(b.token || "").trim();
+      if (!/^\d{8,12}$/.test(id) || token.length < 20) throw new Error("Проверьте ID экземпляра (цифры) и токен");
+      const cand = { ...s, wa_id: id, wa_token: token } as Settings;
+      const st = await waCall(cand, "getStateInstance", undefined, true);
+      await waCall(cand, "setSettings", {
+        webhookUrl: `${SUPABASE_URL}/functions/v1/potolki-bot?wa=1`, webhookUrlToken: s.webhook_secret,
+        incomingWebhook: "yes", outgoingMessageWebhook: "yes", outgoingAPIMessageWebhook: "no", outgoingWebhook: "no",
+        stateWebhook: "no", deviceWebhook: "no", incomingCallWebhook: "no", markIncomingMessagesReaded: "no",
+      });
+      await sb.from("potolki_settings").update({ wa_id: id, wa_token: token }).eq("id", 1);
+      return { ok: true, state: st.stateInstance };
+    }
+    case "wa_status": {
+      if (!s.wa_id) return { connected: false, state: "none" };
+      const st = await waCall(s, "getStateInstance", undefined, true);
+      if (st.stateInstance === "authorized") return { connected: true, state: "authorized" };
+      let qr: string | null = null;
+      if (st.stateInstance === "notAuthorized") { const q = await waCall(s, "qr", undefined, true).catch(() => null); if (q?.type === "qrCode") qr = q.message; }
+      return { connected: false, state: st.stateInstance, qr };
     }
     case "estimator_save": {
       const row = { name: String(b.name || "").trim().slice(0, 60), districts: (b.districts || []).map((x: string) => String(x).trim()).filter(Boolean), phone: b.phone || null };
@@ -414,6 +494,13 @@ Deno.serve(async (req) => {
       if (req.headers.get("x-telegram-bot-api-secret-token") !== s.webhook_secret || !s.tg_token) return json({ ok: false }, 401);
       const u = await req.json();
       try { await handleUpdate(s, u); } catch (e) { console.error("update", e); }
+      return json({ ok: true });
+    }
+    if (url.searchParams.get("wa")) {
+      const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (auth !== s.webhook_secret || !s.wa_id) return json({ ok: false }, 401);
+      const u = await req.json();
+      try { await handleWa(s, u); } catch (e) { console.error("wa", e); }
       return json({ ok: true });
     }
     const b = await req.json();

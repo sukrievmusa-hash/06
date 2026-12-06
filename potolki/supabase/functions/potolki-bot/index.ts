@@ -155,6 +155,7 @@ function systemPrompt(s: Settings, l: Lead) {
 # Стиль
 ${s.tone === "formal" ? "Официальный, на «вы», без эмодзи." : s.tone === "short" ? "Максимально коротко: одно-два предложения, без лишних слов." : "Дружелюбный и простой, на «вы», допустим 1 эмодзи."}
 ${s.ai_rules && s.ai_rules.trim() ? `\n# Правила от владельца компании (приоритетнее остального, кроме честности про цены)\n${s.ai_rules.trim()}\n` : ""}
+${(s as any)._gal?.length ? `\n# Фото работ\nВ галерее компании есть фото с подписями: ${(s as any)._gal.join(", ")}. Если клиент просит примеры, фото, спрашивает как выглядит потолок или цвет — вызови show_photos (type — подпись или тип потолка) и скажи одну фразу про фото. Фото из выдумки не обещай, показывай только из галереи.\n` : ""}
 # Сейчас
 ${nowLocal()} (Алматы).
 Что уже известно по заявке №${l.id}:
@@ -193,6 +194,12 @@ const TOOLS = [
   },
 ];
 
+const SHOW_PHOTOS = {
+  name: "show_photos",
+  description: "Отправить клиенту фото готовых работ из галереи компании по типу потолка (глянец, матовый, парящий и т.д.). Вызывай, когда клиент просит примеры, фото или хочет посмотреть работы.",
+  input_schema: { type: "object", properties: { type: { type: "string", description: "Тип или подпись фото, например «глянец»; пусто — любые" } } },
+};
+
 async function callAi(key: string, model: string, body: Record<string, unknown>) {
   const deepseek = /^deepseek/i.test(model);
   const r = await fetch(deepseek ? "https://api.deepseek.com/anthropic/v1/messages" : "https://api.anthropic.com/v1/messages", {
@@ -227,6 +234,9 @@ async function notifyEstimator(s: Settings, l: Lead, e: any) {
 async function runAgent(s: Settings, leadId: number): Promise<string> {
   const { data: ai } = await sb.rpc("potolki_ai");
   if (!ai?.api_key) throw new Error("no ai key");
+  const { data: gal } = await sb.from("potolki_gallery").select("title").limit(300);
+  const galTitles = Array.from(new Set((gal || []).map((g: any) => String(g.title))));
+  (s as any)._gal = galTitles;
   const { data: msgs } = await sb.from("potolki_messages").select("role,text").eq("lead_id", leadId).neq("role", "system").order("id", { ascending: false }).limit(30);
   const hist: any[] = [];
   for (const m of (msgs || []).reverse()) {
@@ -241,7 +251,7 @@ async function runAgent(s: Settings, leadId: number): Promise<string> {
   const messages: any[] = hist.map((h) => ({ role: h.role, content: h.content }));
   for (let round = 0; round < 6; round++) {
     const { data: lead } = await sb.from("potolki_leads").select("*").eq("id", leadId).single();
-    const j = await callAi(ai.api_key, ai.model, { max_tokens: 600, system: systemPrompt(s, lead), tools: TOOLS, messages });
+    const j = await callAi(ai.api_key, ai.model, { max_tokens: 600, system: systemPrompt(s, lead), tools: galTitles.length ? [...TOOLS, SHOW_PHOTOS] : TOOLS, messages });
     await sb.from("potolki_usage").insert({ lead_id: leadId, input_tokens: j.usage?.input_tokens || 0, output_tokens: j.usage?.output_tokens || 0 });
     const uses = (j.content || []).filter((c: any) => c.type === "tool_use");
     const text = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
@@ -283,6 +293,24 @@ async function runTool(s: Settings, leadId: number, name: string, input: any) {
     await addMsg(leadId, "system", `Бот собрал данные и передал заявку сметчику: ${e?.name || "не назначен"}`);
     await notifyEstimator(s, nl, e);
     return { ok: true, estimator: e?.name || "наш сметчик", promise: "свяжется в течение 30 минут в рабочее время" };
+  }
+  if (name === "show_photos") {
+    const { data: all } = await sb.from("potolki_gallery").select("*").order("id", { ascending: false }).limit(300);
+    const q = String(input.type || "").toLowerCase().replace(/[^a-zа-яё0-9 ]/gi, " ").split(/\s+/).filter((w) => w.length >= 3).map((w) => w.slice(0, 5));
+    let pick = (all || []).filter((g: any) => { const t = String(g.title).toLowerCase(); return q.length && q.some((w) => t.includes(w)); });
+    if (!pick.length) pick = (all || []).slice(0, 12);
+    pick = pick.sort(() => Math.random() - 0.5).slice(0, 3);
+    if (!pick.length) return { ok: false, error: "в галерее нет фото" };
+    const sent: string[] = [];
+    for (const g of pick) {
+      try {
+        if (l.wa_chat) await waCall(s, "sendFileByUrl", { chatId: l.wa_chat, urlFile: g.url, fileName: "photo.jpg", caption: g.title });
+        else if (l.tg_chat_id && s.tg_token) { const r = await tg(s.tg_token, "sendPhoto", { chat_id: l.tg_chat_id, photo: g.url, caption: g.title }); if (!r.ok) throw new Error(r.description); }
+        await addMsg(leadId, "bot", `📷 Фото: ${g.title}`);
+        sent.push(g.title);
+      } catch (e) { console.error("photo", e); }
+    }
+    return sent.length ? { ok: true, sent } : { ok: false, error: "не удалось отправить фото" };
   }
   if (name === "call_manager") {
     await addMsg(leadId, "system", `Бот позвал менеджера: ${input.reason || ""}`);
@@ -536,6 +564,32 @@ async function crm(s: Settings, b: any, role: string) {
       try { reply = await runAgent(s, id); } catch (e) { console.error(e); reply = "Извините, сейчас не получается ответить."; }
       await addMsg(id, "bot", reply);
       return { id, reply };
+    }
+    case "gallery_list": {
+      const { data } = await sb.from("potolki_gallery").select("id,title,url,created_at").order("id", { ascending: false }).limit(300);
+      return { items: data || [] };
+    }
+    case "gallery_add": {
+      const title = String(b.title || "").trim().slice(0, 80);
+      if (!title) throw new Error("Впишите подпись, например «Глянец»");
+      const m = String(b.image || "").match(/^data:image\/(jpeg|png|webp);base64,(.+)$/);
+      if (!m) throw new Error("Нужно фото в формате JPG, PNG или WebP");
+      const bin = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+      if (bin.length > 3 * 1024 * 1024) throw new Error("Фото слишком большое (больше 3 МБ)");
+      const { count } = await sb.from("potolki_gallery").select("id", { count: "exact", head: true });
+      if ((count || 0) >= 300) throw new Error("В галерее уже 300 фото");
+      const ext = m[1] === "jpeg" ? "jpg" : m[1];
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const up = await sb.storage.from("potolki-gallery").upload(path, bin, { contentType: `image/${m[1]}`, upsert: false });
+      if (up.error) throw new Error("Не удалось сохранить фото: " + up.error.message);
+      const url = `${SUPABASE_URL}/storage/v1/object/public/potolki-gallery/${path}`;
+      const { data } = await sb.from("potolki_gallery").insert({ title, path, url }).select("id,title,url").single();
+      return { item: data };
+    }
+    case "gallery_delete": {
+      const { data: g } = await sb.from("potolki_gallery").select("path").eq("id", b.id).maybeSingle();
+      if (g) { await sb.storage.from("potolki-gallery").remove([g.path]); await sb.from("potolki_gallery").delete().eq("id", b.id); }
+      return { ok: true };
     }
     case "estimator_delete": {
       await sb.from("potolki_estimators").update({ active: false }).eq("id", b.id);

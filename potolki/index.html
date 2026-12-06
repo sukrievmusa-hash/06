@@ -265,6 +265,11 @@ ol.howto{margin:8px 0;padding-left:22px}
 .bill div.total{border-top:2px solid var(--ink);font:800 20px Manrope,sans-serif}
 .req{white-space:pre-wrap;background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:15px;margin:10px 0}
 .xl{color:#1d6f42}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.gal figure{margin:0;position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.gal figcaption{padding:6px 8px;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gal button{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1}
 .staff .own{display:none!important}
 .hbtn.inst{gap:6px;display:flex;align-items:center;font-weight:600}
 @media(max-width:820px){.hbtn.inst span{display:none}}
@@ -475,6 +480,10 @@ async function renderSettings(){const s=await api('settings');INFO.s=s;
  <div class="box"><h2>Компания</h2><div class="ctrl" style="margin-top:10px"><label>Название (бот представляется им)<input class="inp" id="sName" value="${esc(s.company)}"></label><label>Цена от, ₸ за м²<input class="inp" id="sPrice" type="number" value="${s.price_from}"></label><button class="btn red" id="sSave">Сохранить</button></div></div>
  <div class="box"><h2>🎤 Голосовые сообщения</h2>${s.stt_set?'<p><span class="ok">Подключено.</span> Бот понимает голосовые клиентов в Telegram и WhatsApp.</p>':'<ol class="howto"><li>Откройте <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> (вход через Google, карта не нужна).</li><li>Нажмите «Create API Key» и скопируйте ключ, он начинается с gsk_.</li><li>Вставьте его сюда и нажмите «Сохранить».</li></ol>'}
   <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="sStt" placeholder="${s.stt_set?'Новый ключ (если нужно заменить)':'Ключ gsk_…'}" style="flex:1;min-width:220px" autocomplete="off"><button class="btn red" id="sSttBtn">Сохранить</button>${s.stt_set?'<button class="btn" id="sSttOff">Отключить</button>':''}</div></div>
+ <div class="box" id="galBox"><h2>📷 Галерея работ</h2><p class="note">Загрузите фото готовых потолков и подпишите, например «Глянец», «Парящий», «Спальня, матовый». Когда клиент просит примеры, бот сам отправит подходящие фото по подписи.</p>
+  <div class="ctrl" style="margin-top:10px"><label>Подпись<input class="inp" id="gTitle" list="gTypes" placeholder="Например: Глянец" autocomplete="off"><datalist id="gTypes"><option>Глянец</option><option>Матовый</option><option>Сатин</option><option>Парящий</option><option>Световые линии</option><option>Споты</option><option>Двухуровневый</option><option>Тканевый</option></datalist></label>
+  <label>Фото (можно несколько)<input class="inp" id="gFile" type="file" accept="image/*" multiple></label><button class="btn red" id="gAdd">Загрузить</button></div>
+  <div class="gal" id="gal"><span class="note">Загрузка…</span></div></div>
  <div class="box"><h2>Сметчики</h2><p class="note">Каждый сметчик открывает свою ссылку в Telegram и нажимает «Старт». После этого заявки его районов приходят ему сразу.</p>
   ${s.estimators.filter(e=>e.active).map(e=>`<div class="estrow"><input class="inp" data-n="${e.id}" value="${esc(e.name)}" aria-label="Имя"><input class="inp" data-d="${e.id}" value="${esc(e.districts.join(', '))}" aria-label="Районы"><div style="display:flex;gap:6px;flex-wrap:wrap">${e.tg_chat_id?'<span class="ok">Telegram ✓</span>':e.link?`<a class="btn" href="${e.link}" target="_blank" rel="noopener">Ссылка</a><button class="btn" data-copy="${e.link}">Копировать</button>`:''}<button class="btn" data-sv="${e.id}">Сохранить</button><button class="btn" data-del="${e.id}">Убрать</button></div></div>`).join('')}
   <div class="estrow"><input class="inp" id="nN" placeholder="Имя нового сметчика"><input class="inp" id="nD" placeholder="Районы через запятую"><button class="btn red" id="nAdd">Добавить</button></div></div>
@@ -489,6 +498,7 @@ async function renderSettings(){const s=await api('settings');INFO.s=s;
  $('#nAdd').onclick=()=>run(()=>api('estimator_save',{name:$('#nN').value,districts:$('#nD').value.split(',')}),'Сметчик добавлен');
  $('#sCodeBtn').onclick=()=>run(async()=>{const c=$('#sCode').value.trim();await api('save_settings',{new_code:c});CODE=c;try{localStorage.setItem('potolki_code',c)}catch(e){}},'Код изменён');
  $('#sOut').onclick=logout;
+ loadGal();$('#gAdd').onclick=addGal;
  $('#sSttBtn').onclick=()=>{const k=$('#sStt').value.trim();if(!k)return toast('Вставьте ключ');run(()=>api('save_settings',{stt_key:k}),'Голосовые подключены')};
  if($('#sSttOff'))$('#sSttOff').onclick=()=>run(()=>api('save_settings',{stt_key:''}),'Голосовые отключены');
  $('#sStaffBtn').onclick=()=>{const c=$('#sStaff').value.trim();if(!/^\d{6,12}$/.test(c))return toast('Код сотрудника — от 6 до 12 цифр');run(()=>api('save_settings',{staff_code:c}),'Код сотрудника сохранён')};
@@ -564,6 +574,14 @@ function goTab(t){document.querySelectorAll('.tabs button').forEach(x=>x.classLi
  ['dash','board','leads','fin','test','pay','settings'].forEach(x=>$('#t-'+x).classList.toggle('hidden',x!==t));
  if(t==='pay')renderPay();
  if(ROLE==='staff'&&t==='test')renderStaffTest();else if(t==='settings'||t==='test')renderSettings().catch(e=>toast(e.message));if(t==='dash')renderDash();if(t==='fin')renderFin();if(t==='board')renderBoard()}
+
+/* gallery */
+async function loadGal(){const el=$('#gal');if(!el)return;try{const j=await api('gallery_list');
+ el.innerHTML=j.items.length?j.items.map(g=>`<figure><img src="${esc(g.url)}" alt="${esc(g.title)}" loading="lazy"><figcaption title="${esc(g.title)}">${esc(g.title)}</figcaption><button data-gdel="${g.id}" aria-label="Удалить фото">✕</button></figure>`).join(''):'<span class="note">Фото пока нет. Загрузите первое выше.</span>';
+ el.onclick=async e=>{const b=e.target.closest('[data-gdel]');if(b&&confirm('Удалить это фото?')){try{await api('gallery_delete',{id:+b.dataset.gdel});loadGal()}catch(err){toast(err.message)}}}}catch(e){el.innerHTML='<span class="note">'+esc(e.message)+'</span>'}}
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Не удалось открыть файл: '+file.name))};im.src=u})}
+async function addGal(){const t=$('#gTitle').value.trim(),fs=[...$('#gFile').files];if(!t)return toast('Впишите подпись, например «Глянец»');if(!fs.length)return toast('Выберите фото');
+ const b=$('#gAdd');b.disabled=true;let n=0;try{for(const f of fs){b.textContent=`Загрузка ${n+1} из ${fs.length}…`;await api('gallery_add',{title:t,image:await shrink(f)});n++}toast(`Загружено фото: ${n}`);$('#gFile').value=''}catch(e){toast(e.message)}b.disabled=false;b.textContent='Загрузить';loadGal()}
 
 /* excel */
 let XLSXP=null;

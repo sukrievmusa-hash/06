@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atmos Fit, фитнес-зал в Таразе (демо)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: бодро, коротко, без обещаний, которых зал не давал
+   IDEA: запись на пробное в три нажатия + показ, как бот отвечает в WhatsApp
+   COLOUR: графит #121413, текст #eef2ea, акцент лайм #c8f53b
+   TYPE: Unbounded для заголовков, Manrope для текста */
+:root{--bg:#121413;--panel:#1b1e1c;--line:#2f3430;--ink:#eef2ea;--mute:#9aa39b;--lime:#c8f53b;--limeh:#d8ff5c;--wa:#25d366;--ph:#ffd34d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.demo{background:var(--ph);color:#1a1a1a;text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
+.band{padding:clamp(32px,6vw,72px) max(5vw,16px)}
+.in{max-width:1160px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px)}
+.logo{font:800 20px/1 Unbounded,sans-serif;letter-spacing:.04em;text-decoration:none;white-space:nowrap}
+.logo b{color:var(--lime)}
+nav .links{display:flex;gap:20px;font-size:15px}
+nav .links a{text-decoration:none;color:var(--mute)}
+nav .links a:hover{color:var(--ink)}
+@media(max-width:640px){nav .links{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:14px;background:var(--lime);color:#121413;font:700 16px Manrope,sans-serif;border:0;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--limeh)}
+.btn.sm{min-height:42px;padding:0 16px;font-size:15px}
+.btn.wa{background:var(--wa);color:#08260f}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+h1{font:800 clamp(34px,6vw,64px)/1.02 Unbounded,sans-serif;margin:0 0 16px;letter-spacing:-.02em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--lime)}
+h2{font:800 clamp(24px,3.6vw,38px)/1.1 Unbounded,sans-serif;margin:0 0 10px;text-wrap:balance}
+.lead{color:var(--mute);font-size:18px;max-width:48ch;margin:0 0 24px}
+.sub{color:var(--mute);max-width:60ch;margin:0}
+.hero{display:grid;gap:32px;align-items:center}
+@media(min-width:880px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0;padding:0;list-style:none}
+.facts li{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.fig{border-radius:22px;background:radial-gradient(circle at 70% 30%,#2a3320,#161917 70%);border:1px solid var(--line);aspect-ratio:5/4;overflow:hidden}
+.fig svg{display:block;width:100%;height:100%}
+.ph{background:color-mix(in srgb,var(--ph) 16%,transparent);color:var(--ph);border:1px dashed var(--ph);border-radius:6px;padding:0 6px;font-weight:600;white-space:normal}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));margin-top:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h3{margin:0 0 8px;font:600 17px Unbounded,sans-serif}
+.card p{margin:0;color:var(--mute)}
+.ic{width:42px;height:42px;border-radius:12px;background:#253014;display:grid;place-items:center;margin-bottom:14px}
+.book{background:var(--panel);border-block:1px solid var(--line)}
+.bk{display:grid;gap:28px;margin-top:24px}
+@media(min-width:900px){.bk{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}}
+.lbl{font-weight:700;font-size:14px;color:var(--mute);margin:22px 0 10px}
+.lbl:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Manrope,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--lime);color:#121413;border-color:var(--lime)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.day{flex:none;width:66px;min-height:70px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 18px Manrope,sans-serif;cursor:pointer;display:grid;place-items:center;line-height:1.15}
+.day small{font-size:12px;font-weight:600;color:var(--mute)}
+.day[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#121413}
+.day[aria-pressed=true] small{color:#3a4a10}
+input[type=text],input[type=tel]{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Manrope,sans-serif;padding:0 14px}
+.two{display:grid;gap:10px}
+@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
+.sum{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px;position:sticky;top:84px}
+.sum h3{margin:0 0 14px;font:600 18px Unbounded,sans-serif}
+.sum dl{margin:0 0 18px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px}
+.sum dt{color:var(--mute)}
+.sum dd{margin:0;font-weight:600}
+.sum .btn{width:100%}
+.hint{color:var(--mute);font-size:13px;margin:12px 0 0}
+.chat{max-width:520px;background:#0b141a;border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-top:24px}
+.chat .top{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#1f2c33}
+.av{width:38px;height:38px;border-radius:50%;background:var(--lime);color:#121413;display:grid;place-items:center;font:800 13px Unbounded,sans-serif}
+.chat .top b{display:block;font-size:15px}
+.chat .top span{font-size:12px;color:#8fa0a8}
+.msgs{padding:16px;display:flex;flex-direction:column;gap:8px;min-height:240px;max-height:420px;overflow-y:auto}
+.m{max-width:85%;padding:8px 12px;border-radius:12px;font-size:15px;line-height:1.45;white-space:pre-line}
+.m.in{background:#202c33;align-self:flex-start;border-top-left-radius:4px}
+.m.out{background:#005c4b;align-self:flex-end;border-top-right-radius:4px}
+.qs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 16px;border-top:1px solid #1f2c33}
+.q{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2f4a40;background:#11211c;color:#cfe9dd;font:600 14px Manrope,sans-serif;cursor:pointer}
+.q:hover{border-color:var(--wa)}
+.contacts{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));margin-top:24px}
+.contacts a{text-decoration:none}
+.contacts .card:hover{border-color:var(--lime)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+</style></head>
+<body>
+
+<div class="demo" role="note">Демо-версия сайта для Atmos Fit. Жёлтые поля в рамке заменяются реальными данными зала.</div>
+
+<nav><div class="in">
+  <a class="logo" href="#top">ATMOS <b>FIT</b></a>
+  <div class="links"><a href="#zal">Зал</a><a href="#trial">Пробное</a><a href="#bot">Вопросы</a><a href="#contacts">Контакты</a></div>
+  <a class="btn sm" href="#trial">Записаться</a>
+</div></nav>
+
+<header class="band" id="top"><div class="in hero">
+  <div>
+    <h1>Сәлем! Приходите на <em>пробное</em> занятие</h1>
+    <p class="lead">Фитнес-зал Atmos Fit в Таразе. Выберите день и удобное время, и заявка уйдёт администратору в WhatsApp.</p>
+    <div class="row">
+      <a class="btn" href="#trial">Записаться на пробное</a>
+      <a class="btn ghost" href="#bot">Задать вопрос</a>
+    </div>
+    <ul class="facts">
+      <li>ул. Жунисалиева, 5</li>
+      <li>Часы работы: <span class="ph">[заполнить]</span></li>
+      <li>Пробное: <span class="ph">[условия заполнить]</span></li>
+    </ul>
+  </div>
+  <div class="fig" aria-hidden="true">
+    <svg viewBox="0 0 500 400" fill="none">
+      <circle cx="330" cy="150" r="120" stroke="#c8f53b" stroke-opacity=".18" stroke-width="2"/>
+      <circle cx="330" cy="150" r="80" stroke="#c8f53b" stroke-opacity=".28" stroke-width="2"/>
+      <rect x="60" y="232" width="380" height="14" rx="7" fill="#d7ddd4"/>
+      <rect x="92" y="180" width="26" height="118" rx="8" fill="#c8f53b"/>
+      <rect x="122" y="196" width="20" height="86" rx="7" fill="#9fc72a"/>
+      <rect x="382" y="180" width="26" height="118" rx="8" fill="#c8f53b"/>
+      <rect x="358" y="196" width="20" height="86" rx="7" fill="#9fc72a"/>
+      <rect x="40" y="226" width="20" height="26" rx="5" fill="#8a9388"/>
+      <rect x="440" y="226" width="20" height="26" rx="5" fill="#8a9388"/>
+      <path d="M60 340h380" stroke="#2f3430" stroke-width="2"/>
+      <text x="250" y="378" text-anchor="middle" fill="#9aa39b" font-family="Manrope" font-size="14">здесь будет фото зала</text>
+    </svg>
+  </div>
+</div></header>
+
+<section class="band" id="zal"><div class="in">
+  <h2>Что есть в зале</h2>
+  <p class="sub">Блок заполняется вместе с залом: только то, что есть на самом деле.</p>
+  <div class="cards">
+    <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8f53b" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></div>
+      <h3>Направления</h3><p><span class="ph">[тренажёрный зал, групповые, кардио и т.д.: заполнить]</span></p></div>
+    <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8f53b" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div>
+      <h3>Тренеры</h3><p><span class="ph">[имена, опыт, фото: заполнить]</span></p></div>
+    <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8f53b" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></div>
+      <h3>Абонементы</h3><p>Цена по запросу. <span class="ph">[виды и цены: заполнить]</span></p></div>
+    <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8f53b" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <h3>Часы работы</h3><p><span class="ph">[будни / выходные: заполнить]</span></p></div>
+  </div>
+</div></section>
+
+<section class="band book" id="trial"><div class="in">
+  <h2>Запись на пробное</h2>
+  <p class="sub">Три шага. В конце откроется WhatsApp с готовым сообщением, его останется только отправить.</p>
+  <div class="bk">
+    <div>
+      <p class="lbl">1. Какая цель?</p>
+      <div class="chips" data-group="goal">
+        <button class="chip" aria-pressed="false">Похудеть</button>
+        <button class="chip" aria-pressed="false">Набрать форму</button>
+        <button class="chip" aria-pressed="false">Быть в тонусе</button>
+        <button class="chip" aria-pressed="false">Пока не знаю</button>
+      </div>
+      <p class="lbl">2. Когда удобно прийти?</p>
+      <div class="days" id="days"></div>
+      <div class="chips" data-group="time" style="margin-top:10px">
+        <button class="chip" aria-pressed="false">Утром</button>
+        <button class="chip" aria-pressed="false">Днём</button>
+        <button class="chip" aria-pressed="false">Вечером</button>
+      </div>
+      <p class="hint">Точное время администратор подтвердит в ответ. Сетка слотов появится, когда будут известны часы работы и расписание.</p>
+      <p class="lbl">3. Как к вам обращаться?</p>
+      <div class="two">
+        <input type="text" id="name" placeholder="Имя" autocomplete="given-name" aria-label="Имя">
+        <input type="tel" id="phone" placeholder="Телефон (по желанию)" autocomplete="tel" aria-label="Телефон">
+      </div>
+    </div>
+    <aside class="sum" aria-live="polite">
+      <h3>Ваша заявка</h3>
+      <dl>
+        <dt>Цель</dt><dd id="sGoal">не выбрана</dd>
+        <dt>День</dt><dd id="sDay">не выбран</dd>
+        <dt>Время</dt><dd id="sTime">не выбрано</dd>
+        <dt>Имя</dt><dd id="sName">не указано</dd>
+      </dl>
+      <button class="btn wa" id="send" disabled>Отправить в WhatsApp</button>
+      <p class="hint" id="need">Нужно выбрать день и указать имя.</p>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band" id="bot"><div class="in">
+  <h2>Быстрые ответы в WhatsApp</h2>
+  <p class="sub">Так бот отвечает на частые вопросы, пока администратор занят. Нажмите на вопрос.</p>
+  <div class="chat">
+    <div class="top"><div class="av">AF</div><div><b>Atmos Fit</b><span>демо бота</span></div></div>
+    <div class="msgs" id="msgs"><div class="m in">Сәлеметсіз бе! Это Atmos Fit. Выберите вопрос ниже или напишите свой, администратор ответит.</div></div>
+    <div class="qs" id="qs"></div>
+  </div>
+</div></section>
+
+<section class="band" id="contacts"><div class="in">
+  <h2>Контакты</h2>
+  <div class="contacts">
+    <a class="card" href="https://www.google.com/maps/search/?api=1&query=%D0%A2%D0%B0%D1%80%D0%B0%D0%B7%2C+%D1%83%D0%BB%D0%B8%D1%86%D0%B0+%D0%96%D1%83%D0%BD%D0%B8%D1%81%D0%B0%D0%BB%D0%B8%D0%B5%D0%B2%D0%B0%2C+5" target="_blank" rel="noopener"><h3>Адрес</h3><p>Тараз, ул. Жунисалиева, 5</p></a>
+    <a class="card" href="https://wa.me/77766000652" target="_blank" rel="noopener"><h3>WhatsApp</h3><p>+7 776 600 06 52</p></a>
+    <a class="card" href="https://instagram.com/atmosfitness_trz" target="_blank" rel="noopener"><h3>Instagram</h3><p>@atmosfitness_trz</p></a>
+  </div>
+</div></section>
+
+<footer class="band"><div class="in">Atmos Fit, Тараз. Демо-страница: цены, расписание, тренеры и фото будут добавлены после согласования с залом.</div></footer>
+
+<script>
+const WA='77766000652';
+const st={goal:'',time:'',day:null};
+const $=id=>document.getElementById(id);
+
+document.querySelectorAll('.chips[data-group]').forEach(g=>{
+  g.addEventListener('click',e=>{
+    const b=e.target.closest('.chip');if(!b)return;
+    const on=b.getAttribute('aria-pressed')!=='true';
+    g.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed',on);
+    st[g.dataset.group]=on?b.textContent:'';
+    upd();
+  });
+});
+
+const wd=['вс','пн','вт','ср','чт','пт','сб'];
+const mn=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const days=$('days');
+for(let i=0;i<10;i++){
+  const d=new Date();d.setDate(d.getDate()+i);
+  const b=document.createElement('button');
+  b.className='day';b.setAttribute('aria-pressed','false');
+  b.innerHTML=`${d.getDate()}<small>${i===0?'сегодня':i===1?'завтра':wd[d.getDay()]}</small>`;
+  b.onclick=()=>{
+    days.querySelectorAll('.day').forEach(x=>x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');st.day=d;upd();
+  };
+  days.appendChild(b);
+}
+const dayTxt=d=>`${d.getDate()} ${mn[d.getMonth()]} (${wd[d.getDay()]})`;
+
+['name','phone'].forEach(id=>$(id).addEventListener('input',upd));
+function upd(){
+  $('sGoal').textContent=st.goal||'не выбрана';
+  $('sDay').textContent=st.day?dayTxt(st.day):'не выбран';
+  $('sTime').textContent=st.time||'не выбрано';
+  $('sName').textContent=$('name').value.trim()||'не указано';
+  const ok=!!(st.day&&$('name').value.trim());$('send').disabled=!ok;$('need').hidden=ok;
+}
+$('send').onclick=()=>{
+  const name=$('name').value.trim(),ph=$('phone').value.trim();
+  const lines=['Сәлеметсіз бе! Хочу записаться на пробное занятие в Atmos Fit.',
+    `Имя: ${name}`,
+    `День: ${dayTxt(st.day)}${st.time?', '+st.time.toLowerCase():''}`];
+  if(st.goal)lines.push(`Цель: ${st.goal.toLowerCase()}`);
+  if(ph)lines.push(`Телефон: ${ph}`);
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}`,'_blank','noopener');
+};
+
+const faq=[
+  ['Сколько стоит абонемент?','Цены на абонементы: [заполнить]. Подскажите, как часто планируете ходить, и администратор подберёт вариант.'],
+  ['Часы работы','Мы работаем: [заполнить часы, будни и выходные].'],
+  ['Где вы находитесь?','Тараз, ул. Жунисалиева, 5. [ориентир или вход: заполнить]'],
+  ['Есть пробное занятие?','Пробное занятие: [условия заполнить]. Записаться можно прямо на сайте, кнопка «Записаться».'],
+  ['Есть тренер?','Тренеры и персональные тренировки: [заполнить].'],
+  ['Позвать администратора','Хорошо, передаю администратору. Он ответит в рабочее время.']
+];
+const msgs=$('msgs'),qs=$('qs');
+faq.forEach(([q,a])=>{
+  const b=document.createElement('button');b.className='q';b.textContent=q;
+  b.onclick=()=>{
+    add(q,'out');
+    setTimeout(()=>{add(a,'in')},450);
+  };
+  qs.appendChild(b);
+});
+function add(t,cls){
+  const m=document.createElement('div');m.className='m '+cls;
+  m.innerHTML=t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\[([^\]]+)\]/g,'<span class="ph">[$1]</span>');
+  msgs.appendChild(m);msgs.scrollTop=msgs.scrollHeight;
+}
+</script>
+</body></html>

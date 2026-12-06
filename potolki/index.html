@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM натяжных потолков</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d4231a'/%3E%3Cpath d='M7 11h18M9 11l2 12h10l2-12' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f3;--panel:#fff;--ink:#121212;--mute:#5b6670;--line:#dde3e7;--soft:#f5f7f8;--red:#d4231a;--slate:#2e6f8e;--ok:#1d8a4e;--warn:#b86b00;--bot:#e6f0f6;--man:#e3f5ea}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.hidden{display:none!important}
+.inp{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:16px;min-height:46px;width:100%}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;min-height:46px;font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none;color:inherit}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* login */
+.login{min-height:100%;display:grid;place-items:center;padding:20px}
+.login form{background:#fff;border-radius:18px;padding:28px;width:min(380px,100%);display:grid;gap:14px;border:1px solid var(--line)}
+.logo{width:48px;height:48px;border-radius:12px;background:var(--red);display:grid;place-items:center;color:#fff}
+.err{color:var(--red);font-weight:600;min-height:1.4em}
+/* app */
+.app{height:100%;display:flex;flex-direction:column}
+.top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:0 max(14px,2vw);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 17px Manrope,sans-serif;padding:12px 0}
+.brand .logo{width:30px;height:30px;border-radius:8px}
+.tabs{display:flex;gap:2px;overflow-x:auto;flex:1}
+.tabs button{flex:none;background:none;border:0;color:#fff;opacity:.65;padding:16px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{opacity:1;border-color:var(--red)}
+.upd{font-size:13px;opacity:.6;white-space:nowrap}
+.page{flex:1;min-height:0}
+/* leads */
+.leads{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);height:100%}
+.side{border-right:1px solid var(--line);background:#fff;display:flex;flex-direction:column;min-height:0}
+.filters{display:flex;gap:6px;padding:12px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.filters button{flex:none;border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:8px 12px;font-weight:600;white-space:nowrap;font-size:14px;min-height:40px}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.filters b{margin-left:4px;opacity:.7}
+.list{overflow-y:auto;flex:1}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;background:#fff;width:100%;text-align:left;border-left:0;border-right:0;border-top:0}
+.row:hover{background:var(--soft)}
+.row.on{background:#e9f1f5}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+.r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.r1 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r1 time{font-size:13px;color:var(--mute);white-space:nowrap}
+.snip{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 6px}
+.snip em{font-style:normal;font-weight:600;color:var(--ink)}
+.marks{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.mk{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:2px 8px;border-radius:7px;background:#e8f5ee;color:#145c35;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mk svg.i{width:14px;height:14px}
+.mk.no{background:var(--soft);color:#9aa4ab;border:1px dashed var(--line)}
+.st{font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.st.new{background:#fff1d6;color:#8a5200}.st.ready{background:#e4eef8;color:#1d4f7a}.st.measure{background:#ece4f8;color:#5a2f99}.st.done{background:#e0f2f1;color:#0d6b63}.st.deal{background:#e3f5ea;color:#145c35}.st.lost{background:#f2f2f2;color:#666}
+.hot{color:var(--red);font-weight:800;font-size:12.5px}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+/* detail */
+.main{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.dhead{background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.back{display:none}
+.dhead h2{font-size:20px}
+.dhead .sub{color:var(--mute);font-size:14px}
+.dbody{flex:1;min-height:0;padding:16px 16px 0;display:flex;flex-direction:column;gap:12px}
+.chatwrap{flex:1;min-height:0;overflow-y:auto;padding-bottom:12px}
+.crit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cc{background:#fff;border:2px solid #bfe3cc;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center}
+.cc .ic{width:36px;height:36px;border-radius:10px;background:#e3f5ea;color:var(--ok);display:grid;place-items:center}
+.cc span{font-size:13px;color:var(--mute);display:block}
+.cc b{font-size:16px;display:block;overflow-wrap:anywhere}
+.cc.no{border:2px dashed var(--line)}
+.cc.no .ic{background:var(--soft);color:#9aa4ab}
+.cc.no b{color:#9aa4ab;font-weight:500}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end}
+.ctrl label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.steps button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;font-weight:600;min-height:44px}
+.steps button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.sw input{width:22px;height:22px;accent-color:var(--ok)}
+.chat{display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.msg small{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin-bottom:3px;font-weight:600}
+.msg small svg.i{width:14px;height:14px}
+.msg.client{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.bot{background:var(--bot);align-self:flex-end;border-bottom-right-radius:4px}
+.msg.manager{background:var(--man);align-self:flex-end;border-bottom-right-radius:4px}
+.msg.system{align-self:center;background:transparent;color:var(--mute);font-size:13px;text-align:center;padding:2px 8px}
+.day{align-self:center;font-size:12px;color:var(--mute);background:#fff;border-radius:99px;padding:2px 10px}
+.send{display:flex;gap:8px;padding:10px 16px;background:#fff;border-top:1px solid var(--line)}
+.send input{flex:1}
+.nothing{display:grid;place-items:center;height:100%;color:var(--mute);text-align:center;padding:20px}
+.nothing svg.i{width:56px;height:56px;stroke-width:1.4;margin-bottom:8px}
+/* test + settings */
+.wrap{max-width:1100px;margin:0 auto;padding:20px max(14px,2vw);display:grid;gap:16px;height:100%;overflow-y:auto;align-content:start}
+.testgrid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+.phone{background:#111;border-radius:30px;padding:9px}
+.scr{background:#dfe8ef;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;height:min(600px,70svh)}
+.ph{background:#517da2;color:#fff;padding:12px 14px;font-weight:700}
+.ph small{display:block;font-weight:400;opacity:.8}
+.tmsgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+.tb{max-width:85%;padding:8px 11px;border-radius:12px;background:#fff;white-space:pre-wrap;font-size:15px;align-self:flex-start}
+.tb.me{background:#effdde;align-self:flex-end}
+.tin{display:flex;gap:6px;padding:8px;background:#fff}
+.tin button{width:46px;height:46px;border-radius:50%;border:0;background:#517da2;color:#fff;flex:none;display:grid;place-items:center}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.quick button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font-size:14px;min-height:40px}
+.qr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.qr #qr{background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line)}
+.estrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.estrow:first-of-type{border-top:0}
+.ok{color:var(--ok);font-weight:700}
+.note{color:var(--mute);font-size:14px}
+ol.howto{margin:8px 0;padding-left:22px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw}
+.toast.on{opacity:1}
+@media(max-width:820px){
+ .leads{grid-template-columns:minmax(0,1fr)}
+ .leads.open .side{display:none}.leads:not(.open) .main{display:none}
+ .back{display:inline-flex}
+ .dhead>.av,.dhead>.st{display:none}
+ .dhead h2{font-size:18px}
+ .tabs{flex-basis:100%;margin:0 -12px}
+ .dbody{overflow-y:auto;display:block}.dbody>*{margin-bottom:12px}.chatwrap{overflow:visible}
+ .brand{padding:10px 0 0}
+ .crit{grid-template-columns:minmax(0,1fr)}
+ .testgrid{grid-template-columns:minmax(0,1fr)}
+ .estrow{grid-template-columns:minmax(0,1fr)}
+ .msg{max-width:90%}
+ .upd{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+ <symbol id="i-area" viewBox="0 0 24 24"><path d="M3 21V3h18v18z"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/></symbol>
+ <symbol id="i-stage" viewBox="0 0 24 24"><path d="M4 20h16M6 20V10l6-5 6 5v10"/><path d="M10 20v-5h4v5"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+ <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+ <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></symbol>
+</svg>
+
+<div id="login" class="login hidden">
+ <form id="loginForm">
+  <div class="logo"><svg class="i"><use href="#i-chat"/></svg></div>
+  <h1 style="font-size:26px">CRM натяжных потолков</h1>
+  <p class="note" style="margin:0">Введите код доступа, его выдаёт администратор.</p>
+  <input class="inp" id="codeIn" inputmode="numeric" autocomplete="one-time-code" placeholder="Код доступа" aria-label="Код доступа">
+  <button class="btn red">Войти</button>
+  <div class="err" id="loginErr"></div>
+ </form>
+</div>
+
+<div id="app" class="app hidden">
+ <header class="top">
+  <div class="brand"><div class="logo"><svg class="i"><use href="#i-chat"/></svg></div><span id="company">CRM</span></div>
+  <nav class="tabs">
+   <button data-t="leads" class="on">Заявки</button>
+   <button data-t="test">Проверить бота</button>
+   <button data-t="settings">Настройки</button>
+  </nav>
+  <span class="upd" id="upd"></span>
+ </header>
+ <div class="page">
+  <section id="t-leads" class="leads">
+   <aside class="side">
+    <div class="filters" id="filters"></div>
+    <div class="list" id="list"></div>
+   </aside>
+   <div class="main" id="main"><div class="nothing"><div><svg class="i"><use href="#i-chat"/></svg><div>Выберите заявку слева</div></div></div></div>
+  </section>
+  <section id="t-test" class="hidden" style="height:100%"><div class="wrap">
+   <div><h1 style="font-size:28px">Проверьте бота сами</h1><p class="note">Напишите как клиент. Это тот же ИИ-менеджер, что отвечает в Telegram. Тестовая заявка появится в списке заявок.</p></div>
+   <div class="testgrid">
+    <div>
+     <div class="phone"><div class="scr">
+      <div class="ph"><span id="tName">ИИ-менеджер</span><small id="tStatus">бот</small></div>
+      <div class="tmsgs" id="tmsgs"></div>
+      <form class="tin" id="tForm"><input class="inp" id="tIn" placeholder="Сообщение" autocomplete="off" aria-label="Сообщение"><button aria-label="Отправить"><svg class="i"><use href="#i-send"/></svg></button></form>
+     </div></div>
+     <div class="quick" id="tQuick"></div>
+     <button class="btn" id="tNew" style="margin-top:10px">Начать заново</button>
+    </div>
+    <div class="box" id="tgBox"></div>
+   </div>
+  </div></section>
+  <section id="t-settings" class="hidden" style="height:100%"><div class="wrap" id="settings"></div></section>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const API='https://qvguiecmgleynqorexcs.supabase.co/functions/v1/potolki-bot';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,c='i')=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
+const ST={new:'Бот ведёт диалог',ready:'У сметчика',measure:'Замер назначен',done:'Замер проведён',deal:'Договор',lost:'Отказ'};
+const COLORS=['#2e6f8e','#c0392b','#6d4c9f','#1d8a4e','#b86b00','#0d6b63','#8e2e6f'];
+let CODE=null,LEADS=[],EST=[],INFO={},filter='all',openId=null,lastLeadSig='',testId=null,lastUpd=0;
+try{CODE=localStorage.getItem('potolki_code')}catch(e){}
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
+
+async function api(op,body={}){
+ const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:CODE,op,...body})});
+ const j=await r.json().catch(()=>({error:'Нет связи с сервером'}));
+ if(r.status===401){logout();throw new Error(j.error)}
+ if(!r.ok||j.error)throw new Error(j.error||'Ошибка');
+ return j;
+}
+function logout(){CODE=null;try{localStorage.removeItem('potolki_code')}catch(e){}$('#app').classList.add('hidden');$('#login').classList.remove('hidden')}
+$('#loginForm').onsubmit=async e=>{e.preventDefault();CODE=$('#codeIn').value.trim();$('#loginErr').textContent='';
+ try{await loadList();try{localStorage.setItem('potolki_code',CODE)}catch(e){}start()}catch(err){$('#loginErr').textContent=err.message||'Неверный код'}};
+
+/* time */
+const pad=n=>String(n).padStart(2,'0');
+const tm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function ago(iso){const d=new Date(iso),n=new Date(),s=(n-d)/1000;
+ if(s<60)return'сейчас';if(s<3600)return Math.floor(s/60)+' мин назад';
+ if(d.toDateString()===n.toDateString())return tm(d);
+ const y=new Date();y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return'вчера '+tm(d);
+ return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+' '+tm(d)}
+const dayLabel=d=>{const n=new Date();if(d.toDateString()===n.toDateString())return'Сегодня';const y=new Date();y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return'Вчера';return d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})};
+const ini=l=>(l.name||l.tg_username||'К').replace(/^@/,'')[0].toUpperCase();
+const who=l=>l.name||(l.tg_username?'@'+l.tg_username:'Клиент №'+l.id);
+const color=l=>COLORS[l.id%COLORS.length];
+const area=l=>l.area_m2?`${+l.area_m2} м²`:(l.area_text||'');
+const marks=l=>[[ 'cal',l.when_text,'Когда'],['area',area(l),'Площадь'],['stage',l.stage,'Ремонт']].map(([i,v,t])=>v?`<span class="mk" title="${t}">${ic(i)}${esc(v)}</span>`:`<span class="mk no" title="${t}: ещё не знаем">${ic(i)}?</span>`).join('');
+
+/* list */
+async function loadList(){const j=await api('list');LEADS=j.leads;EST=j.estimators||[];INFO=j;lastUpd=Date.now();$('#company').textContent=j.company||'CRM';renderList()}
+function renderList(){
+ const cnt=k=>k==='all'?LEADS.length:LEADS.filter(l=>l.status===k).length;
+ $('#filters').innerHTML=[['all','Все'],['new','Бот ведёт'],['ready','У сметчика'],['measure','Замер'],['deal','Договор'],['lost','Отказ']].map(([k,t])=>`<button data-f="${k}" class="${filter===k?'on':''}">${t}<b>${cnt(k)}</b></button>`).join('');
+ const L=LEADS.filter(l=>filter==='all'||l.status===filter);
+ $('#list').innerHTML=L.length?L.map(l=>{const m=l.last;const by=m?({client:'Клиент',bot:'Бот',manager:'Вы'}[m.role]||''):'';
+  return`<button class="row${l.id===openId?' on':''}" data-id="${l.id}"><span class="av" style="background:${color(l)}">${esc(ini(l))}</span><span>
+  <span class="r1"><b>${esc(who(l))}</b><time>${ago(l.last_at)}</time></span>
+  <div class="snip">${m?`<em>${by}:</em> ${esc(m.text)}`:'Нет сообщений'}</div>
+  <span class="marks"><span class="st ${l.status}">${ST[l.status]}</span>${l.priority==='hot'?'<span class="hot">Срочно</span>':''}${marks(l)}</span></span></button>`}).join(''):`<div class="empty">Пока нет заявок.<br>Напишите боту в Telegram или на вкладке «Проверить бота».</div>`;
+}
+$('#filters').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;renderList()}};
+$('#list').onclick=e=>{const b=e.target.closest('.row');if(b)openLead(+b.dataset.id)};
+
+/* detail */
+async function openLead(id,keep){openId=id;$('#t-leads').classList.add('open');renderList();
+ const j=await api('lead',{id});const sig=JSON.stringify(j);if(keep&&sig===lastLeadSig)return;lastLeadSig=sig;
+ const l=j.lead,draft=keep?($('#replyIn')?.value||''):'';
+ const crit=[['cal','Когда монтаж',l.when_text],['area','Площадь',area(l)+(l.area_m2&&l.area_text?` (${l.area_text})`:'')],['stage','Стадия ремонта',l.stage]];
+ let lastDay='';
+ const chat=j.messages.filter(m=>m.text!=='/start').map(m=>{const d=new Date(m.created_at);let h='';const dl=dayLabel(d);if(dl!==lastDay){lastDay=dl;h=`<div class="day">${dl}</div>`}
+  if(m.role==='system')return h+`<div class="msg system">${esc(m.text)} · ${tm(d)}</div>`;
+  const lab={client:[ic('user'),who(l)],bot:[ic('bot'),'Бот ответил'],manager:[ic('user'),'Менеджер']}[m.role];
+  return h+`<div class="msg ${m.role}"><small>${lab[0]}${esc(lab[1])} · ${tm(d)}</small>${esc(m.text)}</div>`}).join('');
+ const mAt=l.measure_at?(()=>{const d=new Date(l.measure_at);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${tm(d)}`})():'';
+ $('#main').innerHTML=`<div class="dhead"><button class="btn back" id="back">${ic('back')}Назад</button><span class="av" style="background:${color(l)}">${esc(ini(l))}</span>
+ <div style="flex:1"><h2>${esc(who(l))}</h2><div class="sub">Заявка №${l.id} · ${l.phone?esc(l.phone)+' · ':''}${l.tg_username&&l.tg_username!=='test_crm'?`<a href="https://t.me/${esc(l.tg_username)}" target="_blank" rel="noopener">написать в Telegram</a> · `:''}${l.tg_chat_id==0?'тест из CRM · ':''}${ic('pin','i')} ${esc([l.district,l.address].filter(Boolean).join(', ')||'адрес не указан')}</div></div>
+ <span class="st ${l.status}" style="font-size:14px;padding:5px 12px">${ST[l.status]}</span></div>
+ <div class="dbody">
+  <div class="crit">${crit.map(([i,t,v])=>`<div class="cc ${v?'':'no'}"><div class="ic">${ic(i)}</div><div><span>${t}</span><b>${esc(v||'бот ещё спрашивает')}</b></div></div>`).join('')}</div>
+  <div class="box">
+   <div class="ctrl">
+    <label>Сметчик<select class="inp" id="dEst"><option value="">Не назначен</option>${EST.map(e=>`<option value="${e.id}"${e.id===l.estimator_id?' selected':''}>${esc(e.name)}</option>`).join('')}</select></label>
+    <label>Дата и время замера<input class="inp" type="datetime-local" id="dAt" value="${mAt}"></label>
+    <label class="sw"><input type="checkbox" id="dBot" ${l.bot_on?'checked':''}> Бот отвечает сам</label>
+   </div>
+   <div class="steps" id="dSteps">${Object.entries(ST).map(([k,t])=>`<button data-s="${k}" class="${k===l.status?'on':''}">${t}</button>`).join('')}</div>
+  </div>
+  <div class="chatwrap" id="chatwrap"><div class="chat" id="chat">${chat||'<div class="empty">Сообщений пока нет</div>'}</div></div>
+ </div>
+ <form class="send" id="replyForm"><input class="inp" id="replyIn" placeholder="Написать клиенту от себя" autocomplete="off" aria-label="Ответ клиенту"><button class="btn red" aria-label="Отправить">${ic('send')}</button></form>`;
+ $('#replyIn').value=draft;
+ const cw=$('#chatwrap');cw.scrollTop=cw.scrollHeight;
+ $('#back').onclick=()=>{openId=null;$('#t-leads').classList.remove('open');renderList()};
+ const upd=async patch=>{try{await api('update',{id,patch});lastLeadSig='';await loadList();await openLead(id)}catch(e){toast(e.message)}};
+ $('#dEst').onchange=e=>{upd({estimator_id:e.target.value?+e.target.value:null});toast('Сметчику отправлено сообщение в Telegram')};
+ $('#dAt').onchange=e=>{const v=e.target.value;upd(v?{measure_at:new Date(v).toISOString(),status:l.status==='new'||l.status==='ready'?'measure':l.status}:{measure_at:null})};
+ $('#dBot').onchange=e=>{upd({bot_on:e.target.checked});toast(e.target.checked?'Бот снова отвечает':'Бот молчит, отвечаете вы')};
+ $('#dSteps').onclick=e=>{const b=e.target.closest('button');if(b)upd({status:b.dataset.s})};
+ $('#replyForm').onsubmit=async e=>{e.preventDefault();const t=$('#replyIn').value.trim();if(!t)return;$('#replyIn').value='';try{await api('reply',{id,text:t});lastLeadSig='';await openLead(id)}catch(err){toast(err.message);$('#replyIn').value=t}};
+}
+
+/* test chat */
+const TQ=['Здравствуйте, сколько стоит натяжной потолок?','Хотим на этой неделе','Зал 20, спальня 14, кухня 9','Стены выровняли, скоро красим','Асель, Орбита-3'];
+function tReset(){testId=null;$('#tmsgs').innerHTML='<div class="tb">Напишите что-нибудь, как будто вы клиент 👋</div>';$('#tQuick').innerHTML=TQ.map(t=>`<button type="button">${esc(t)}</button>`).join('')}
+function tPush(t,me){const d=document.createElement('div');d.className='tb'+(me?' me':'');d.textContent=t;$('#tmsgs').appendChild(d);$('#tmsgs').scrollTop=1e6}
+async function tSend(t){t=t.trim();if(!t)return;tPush(t,true);$('#tStatus').textContent='печатает…';
+ try{const j=await api('test',{id:testId,text:t});testId=j.id;tPush(j.reply)}catch(e){tPush('Ошибка: '+e.message)}$('#tStatus').textContent='бот';loadList()}
+$('#tForm').onsubmit=e=>{e.preventDefault();const v=$('#tIn').value;$('#tIn').value='';tSend(v)};
+$('#tQuick').onclick=e=>{const b=e.target.closest('button');if(b)tSend(b.textContent)};
+$('#tNew').onclick=tReset;
+
+/* settings */
+async function renderSettings(){const s=await api('settings');INFO.s=s;
+ const link=s.bot_username?`https://t.me/${s.bot_username}`:null;
+ $('#tgBox').innerHTML=link?`<h2>Бот в Telegram работает</h2><div class="qr" style="margin-top:12px"><div id="qr"></div><div><p style="margin:0 0 10px">Наведите камеру телефона на код или откройте ссылку и напишите боту как клиент.</p><a class="btn red" href="${link}" target="_blank" rel="noopener">${ic('tg')}@${esc(s.bot_username)}</a></div></div>`:`<h2>Telegram ещё не подключён</h2><p class="note">Подключите бота во вкладке «Настройки». А пока проверьте ИИ-менеджера здесь, слева.</p>`;
+ if(link&&window.QRCode){new QRCode($('#qr'),{text:link,width:150,height:150})}
+ $('#tName').textContent=s.company;
+ $('#settings').innerHTML=`<h1 style="font-size:28px">Настройки</h1>
+ <div class="box"><h2>Telegram-бот</h2>${s.connected?`<p><span class="ok">Подключён:</span> <a href="${link}" target="_blank" rel="noopener">@${esc(s.bot_username)}</a></p>`:`<ol class="howto"><li>Откройте в Telegram <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> и отправьте /newbot</li><li>Придумайте имя и адрес бота</li><li>Скопируйте токен и вставьте сюда</li></ol>`}
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="sTok" placeholder="Токен от @BotFather" style="flex:1;min-width:220px" autocomplete="off"><button class="btn red" id="sConn">${s.connected?'Подключить другой':'Подключить'}</button></div></div>
+ <div class="box"><h2>Компания</h2><div class="ctrl" style="margin-top:10px"><label>Название (бот представляется им)<input class="inp" id="sName" value="${esc(s.company)}"></label><label>Цена от, ₸ за м²<input class="inp" id="sPrice" type="number" value="${s.price_from}"></label><button class="btn red" id="sSave">Сохранить</button></div></div>
+ <div class="box"><h2>Сметчики</h2><p class="note">Каждый сметчик открывает свою ссылку в Telegram и нажимает «Старт». После этого заявки его районов приходят ему сразу.</p>
+  ${s.estimators.filter(e=>e.active).map(e=>`<div class="estrow"><input class="inp" data-n="${e.id}" value="${esc(e.name)}" aria-label="Имя"><input class="inp" data-d="${e.id}" value="${esc(e.districts.join(', '))}" aria-label="Районы"><div style="display:flex;gap:6px;flex-wrap:wrap">${e.tg_chat_id?'<span class="ok">Telegram ✓</span>':e.link?`<a class="btn" href="${e.link}" target="_blank" rel="noopener">Ссылка</a><button class="btn" data-copy="${e.link}">Копировать</button>`:''}<button class="btn" data-sv="${e.id}">Сохранить</button><button class="btn" data-del="${e.id}">Убрать</button></div></div>`).join('')}
+  <div class="estrow"><input class="inp" id="nN" placeholder="Имя нового сметчика"><input class="inp" id="nD" placeholder="Районы через запятую"><button class="btn red" id="nAdd">Добавить</button></div></div>
+ <div class="box"><h2>Уведомления руководителю</h2><p class="note">Откройте ссылку в своём Telegram: сюда будут приходить копии всех заявок и просьбы позвать менеджера. Подключено: ${s.owners}.</p>${s.owner_link?`<a class="btn" href="${s.owner_link}" target="_blank" rel="noopener">${ic('tg')}Получать уведомления</a>`:'<p class="note">Сначала подключите бота.</p>'}</div>
+ <div class="box"><h2>Код доступа</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="inp" id="sCode" inputmode="numeric" placeholder="Новый код, 6–12 цифр" style="flex:1;min-width:200px"><button class="btn" id="sCodeBtn">Сменить код</button><button class="btn" id="sOut">Выйти</button></div></div>`;
+ const run=async(f,msg)=>{try{await f();toast(msg);renderSettings();loadList()}catch(e){toast(e.message)}};
+ $('#sConn').onclick=()=>run(()=>api('connect',{token:$('#sTok').value}),'Бот подключён');
+ $('#sSave').onclick=()=>run(()=>api('save_settings',{company:$('#sName').value,price_from:$('#sPrice').value}),'Сохранено');
+ $('#nAdd').onclick=()=>run(()=>api('estimator_save',{name:$('#nN').value,districts:$('#nD').value.split(',')}),'Сметчик добавлен');
+ $('#sCodeBtn').onclick=()=>run(async()=>{const c=$('#sCode').value.trim();await api('save_settings',{new_code:c});CODE=c;try{localStorage.setItem('potolki_code',c)}catch(e){}},'Код изменён');
+ $('#sOut').onclick=logout;
+ $('#settings').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sv){const id=b.dataset.sv;run(()=>api('estimator_save',{id:+id,name:$(`[data-n="${id}"]`).value,districts:$(`[data-d="${id}"]`).value.split(',')}),'Сохранено')}
+  if(b.dataset.del)run(()=>api('estimator_delete',{id:+b.dataset.del}),'Сметчик убран');
+  if(b.dataset.copy)navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('Ссылка скопирована'),()=>toast(b.dataset.copy))};
+}
+
+/* tabs + polling */
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['leads','test','settings'].forEach(t=>$('#t-'+t).classList.toggle('hidden',t!==b.dataset.t));
+ if(b.dataset.t!=='leads')renderSettings().catch(e=>toast(e.message))};
+setInterval(()=>{if(!lastUpd)return;const s=Math.round((Date.now()-lastUpd)/1000);$('#upd').textContent=s<5?'Обновлено только что':`Обновлено ${s} сек назад`},1000);
+function start(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');tReset();renderSettings().catch(()=>{});
+ setInterval(async()=>{if(!CODE||document.hidden)return;try{await loadList();if(openId)await openLead(openId,true)}catch(e){}},5000)}
+if(CODE)loadList().then(start).catch(()=>logout());else logout();
+}
+</script>
+</body>
+</html>

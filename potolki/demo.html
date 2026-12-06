@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM натяжных потолков</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shipped CRM product, calm and dense, one sharp accent
+   IDEA the company's dispatch board: WhatsApp in, three questions, a card on the estimator's route
+   PICTURE the live board itself: funnel, lead cards with the three criteria, a phone running the bot
+   COLOUR white panels on a cool grey ground, ink, brick red for action, slate support, WhatsApp green only inside the chat
+   TYPE Manrope 800 display + Inter text
+   LAYOUT top bar with tabs; laptop: content grid up to 1240px; phone: single column, tabs scroll */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f3,#0f171c);--panel:light-dark(#ffffff,#172229);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5b6670,#9fb0bb);
+--line:light-dark(#dde3e7,#26353f);--red:light-dark(#d4231a,#ff5a4f);--slate:light-dark(#2e6f8e,#6cb3d6);--soft:light-dark(#f5f7f8,#1c2a32);
+--ok:light-dark(#1d8a4e,#4cc78a);--warn:light-dark(#b86b00,#f0a83a);--wa:#075e54;--wabg:light-dark(#efeae2,#0b141a);--wame:light-dark(#d9fdd3,#005c4b);--wathem:light-dark(#ffffff,#202c33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.1}
+h1{font-size:clamp(26px,3.4vw,36px);font-weight:800;text-wrap:balance}
+h2{font-size:19px;font-weight:800}
+h3{font-size:15px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.top{background:var(--ink);color:var(--bg);position:sticky;top:0;z-index:20}
+.topin{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:0 max(16px,3vw)}
+.brand{display:flex;align-items:center;gap:10px;font:800 17px Manrope,sans-serif;white-space:nowrap;padding:12px 0}
+.brand i{width:28px;height:28px;border-radius:7px;background:var(--red);display:grid;place-items:center;font-style:normal;color:#fff;font-size:15px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav a{flex:none;color:inherit;opacity:.7;text-decoration:none;padding:16px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav a:hover{opacity:1}
+nav a.on{opacity:1;border-color:var(--red)}
+.badge{background:var(--red);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:5px}
+main{max-width:1240px;margin:0 auto;padding:24px max(16px,3vw) 60px}
+.view{display:none}.view.on{display:block}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.sub{color:var(--mute);margin:6px 0 0;max-width:70ch}
+.sample{font-size:13px;color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi b{display:block;font:800 clamp(26px,3vw,34px) Manrope,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.kpi span{color:var(--mute);font-size:13px}
+.kpi em{font-style:normal;font-size:13px;color:var(--ok);font-weight:600;margin-left:6px}
+.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);margin-top:16px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.funnel .row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:10px 0}
+.funnel .bar{height:30px;border-radius:6px;background:var(--slate);position:relative}
+.funnel .row:last-child .bar{background:var(--red)}
+.funnel .n{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.funnel .lbl{font-size:14px}
+.funnel small{color:var(--mute);display:block;font-size:12px}
+.cols{display:flex;align-items:end;gap:6px;height:170px;margin-top:14px;border-bottom:1px solid var(--line)}
+.cols div{flex:1;background:color-mix(in srgb,var(--slate) 75%,transparent);border-radius:4px 4px 0 0;position:relative}
+.cols div.today{background:var(--red)}
+.cols div span{position:absolute;top:-19px;left:0;right:0;text-align:center;font-size:12px;color:var(--mute)}
+.days{display:flex;gap:6px;font-size:12px;color:var(--mute);margin-top:4px}
+.days span{flex:1;text-align:center;white-space:nowrap;overflow:hidden}
+@media(max-width:520px){.days span:nth-child(even){visibility:hidden}}
+.sched{list-style:none;margin:10px 0 0;padding:0}
+.sched li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.sched li:first-child{border-top:0}
+.sched time{font:800 20px Manrope,sans-serif;white-space:nowrap}
+.sched p{margin:0;font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);padding:14px 0}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.col{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;scroll-snap-align:start;min-height:300px}
+.col>h3{display:flex;justify-content:space-between;padding:4px 4px 10px}
+.col>h3 span{color:var(--mute);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;cursor:pointer;display:block;width:100%;text-align:left}
+.card:hover{border-color:var(--slate)}
+.card.fresh{animation:pop 1.4s ease}
+@keyframes pop{0%{box-shadow:0 0 0 3px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.card.fresh{animation:none}.typing i{animation:none!important}}
+.card .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.card .m{font-size:13px;color:var(--mute);margin:2px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:12px;border-radius:6px;padding:2px 7px;background:var(--soft);border:1px solid var(--line);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.miss{border-style:dashed;color:var(--mute)}
+.pri{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.pri.hot{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.pri.warm{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.pri.cold{background:var(--soft);color:var(--mute)}
+.est{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:8px;color:var(--mute)}
+.av{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:11px;font-weight:700;flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inp{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 12px;font-size:16px;min-height:44px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 14px;min-height:44px;font-weight:600}
+.btn.pri-b{background:var(--red);border-color:var(--red);color:#fff}
+.btn:hover{border-color:var(--slate)}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);z-index:41;overflow-y:auto;transform:translateX(105%);transition:transform .25s ease;padding:20px}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.x{border:0;background:var(--panel);border-radius:8px;width:44px;height:44px;font-size:22px;flex:none}
+.crit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+@media(max-width:480px){.crit{grid-template-columns:minmax(0,1fr)}}
+.crit div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.crit span{font-size:12px;color:var(--mute);display:block}
+.crit b{font-size:15px}
+.crit .miss b{color:var(--mute);font-weight:500}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+@media(max-width:480px){.form{grid-template-columns:minmax(0,1fr)}}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.steps button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 12px;font-size:13px;min-height:38px}
+.steps button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.log{font-size:13px;color:var(--mute);margin:6px 0 0;padding-left:18px}
+.transcript{background:var(--wabg);border-radius:10px;padding:10px;max-height:300px;overflow-y:auto}
+/* WhatsApp */
+.sim{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+.phone{background:#111;border-radius:34px;padding:10px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.scr{border-radius:26px;overflow:hidden;display:flex;flex-direction:column;height:min(640px,78svh);background:var(--wabg)}
+.wah{background:var(--wa);color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.wah .av{width:36px;height:36px;font-size:14px;background:#128c7e}
+.wah small{display:block;opacity:.8;font-size:12px}
+.msgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:6px}
+.b{max-width:84%;padding:7px 10px 18px;border-radius:9px;font-size:14.5px;line-height:1.4;position:relative;white-space:pre-line;background:var(--wathem);align-self:flex-start;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.b.me{background:var(--wame);align-self:flex-end}
+.b time{position:absolute;right:8px;bottom:3px;font-size:11px;color:var(--mute)}
+.sys{align-self:center;font-size:12px;background:color-mix(in srgb,var(--wathem) 85%,transparent);border-radius:7px;padding:3px 10px;color:var(--mute)}
+.typing{align-self:flex-start;background:var(--wathem);border-radius:9px;padding:10px 12px;display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.25}}
+.wain{display:flex;gap:6px;padding:8px;background:color-mix(in srgb,var(--wabg) 70%,#888 6%)}
+.wain input{flex:1;border:0;border-radius:22px;padding:10px 14px;font-size:16px;background:var(--wathem);min-height:44px}
+.wain button{width:44px;height:44px;border-radius:50%;border:0;background:#00a884;color:#fff;font-size:18px;flex:none}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.quick button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 12px;font-size:13.5px;min-height:40px;text-align:left}
+.live .slot{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.live .slot:first-of-type{border-top:0}
+.live .num{width:2.2em;height:2.2em;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--line);color:var(--mute)}
+.live .slot.ok .num{background:var(--ok);border-color:var(--ok);color:#fff}
+.live .slot.cur .num{border-color:var(--red);color:var(--red)}
+.live .slot span{font-size:12px;color:var(--mute);display:block}
+.live .slot b{font-size:16px}
+.notif{margin-top:14px;border-radius:10px;background:var(--wabg);padding:12px}
+.notif .b{max-width:100%}
+.done-box{border:2px solid var(--ok);border-radius:12px;padding:14px;margin-top:14px}
+.team{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.load{height:8px;background:var(--soft);border-radius:99px;margin:8px 0 4px;overflow:hidden}
+.load i{display:block;height:100%;background:var(--slate)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:8px 0 4px;counter-reset:s}
+.flow div{padding:14px 12px 14px 0;border-top:4px solid var(--slate);position:relative}
+.flow div:last-child{border-color:var(--red)}
+.flow div::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;left:0;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;display:grid;place-items:center;font-weight:700}
+.flow b{display:block;margin-top:6px}
+.flow p{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
+@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.flow div{border-top:0;border-left:4px solid var(--slate);padding:6px 0 14px 22px}.flow div::before{left:-14px;top:4px}}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+.tbl th{font-weight:600;color:var(--mute);border-top:0}
+.nw{white-space:nowrap}
+.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+@media(max-width:600px){.topin{flex-wrap:wrap;gap:0}.brand{padding:10px 0 0}nav{flex-basis:100%;margin:0 -12px}nav a{padding:12px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis>:last-child{grid-column:1/-1}.funnel .row{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3em}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw}
+.toast.on{opacity:1}
+@media(max-width:600px){main{padding-top:16px}.panel{padding:14px}.tbl{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:12px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+  <div class="brand"><i>П</i><span id="brandName">Потолки CRM</span></div>
+  <nav id="nav">
+    <a href="#obzor">Обзор</a>
+    <a href="#zayavki">Заявки<span class="badge" id="newBadge" hidden></span></a>
+    <a href="#bot">WhatsApp-бот</a>
+    <a href="#smetchiki">Сметчики</a>
+    <a href="#podkluchenie">Подключение</a>
+  </nav>
+</div></header>
+
+<main>
+<section class="view" id="v-obzor">
+  <div class="head">
+    <div><h1>Бот отвечает за секунды, сметчик едет только к готовым клиентам</h1>
+    <p class="sub">Каждое обращение из WhatsApp бот доводит до трёх ответов: когда монтаж, какая площадь, на какой стадии ремонт. Готовая заявка сразу уходит сметчику на замер.</p></div>
+    <span class="sample">Пример данных за 14 дней</span>
+  </div>
+  <div class="grid kpis" id="kpis"></div>
+  <div class="grid two">
+    <div class="panel funnel"><h2>Воронка: от сообщения до договора</h2><div id="funnel"></div></div>
+    <div class="panel"><h2>Замеры сегодня и завтра</h2><ul class="sched" id="sched"></ul></div>
+  </div>
+  <div class="grid two">
+    <div class="panel"><h2>Обращения в WhatsApp по дням</h2><div class="cols" id="cols"></div><div class="days" id="days"></div></div>
+    <div class="panel"><h2>Откуда экономия</h2>
+      <table class="tbl"><thead><tr><th>Было</th><th>Стало</th></tr></thead><tbody>
+      <tr><td>Менеджер отвечает через 20–60 минут, клиент уходит к конкуренту</td><td>Бот отвечает за 5–10 секунд, днём и ночью</td></tr>
+      <tr><td>Сметчик едет и узнаёт, что ремонт ещё не начат</td><td>Стадия ремонта известна до выезда</td></tr>
+      <tr><td>Заявки в личном WhatsApp, теряются</td><td>Каждая заявка в карточке, с перепиской и статусом</td></tr>
+      <tr><td>Непонятно, сколько замеров стало договорами</td><td>Воронка и конверсия по каждому сметчику</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<section class="view" id="v-zayavki">
+  <div class="head">
+    <div><h1>Заявки</h1><p class="sub">Нажмите на карточку, чтобы открыть переписку, назначить сметчика и время замера.</p></div>
+    <div class="tools">
+      <input class="inp" id="q" type="search" placeholder="Поиск: имя, район, телефон" aria-label="Поиск">
+      <select class="inp" id="fEst" aria-label="Сметчик"></select>
+    </div>
+  </div>
+  <div class="board" id="board"></div>
+</section>
+
+<section class="view" id="v-bot">
+  <div class="head">
+    <div><h1>Напишите боту как клиент</h1><p class="sub">Пишите своими словами или нажимайте готовые ответы. Справа видно, как CRM заполняет заявку в реальном времени.</p></div>
+    <button class="btn" id="simReset">Начать новый диалог</button>
+  </div>
+  <div class="sim">
+    <div>
+      <div class="phone"><div class="scr">
+        <div class="wah"><span class="av">П</span><div><b id="waName">Потолки</b><small id="waStatus">онлайн</small></div></div>
+        <div class="msgs" id="msgs"></div>
+        <form class="wain" id="waForm"><input id="waIn" autocomplete="off" placeholder="Сообщение" aria-label="Сообщение клиента"><button aria-label="Отправить">➤</button></form>
+      </div></div>
+      <div class="quick" id="quick"></div>
+    </div>
+    <div class="panel live">
+      <h2>Что видит CRM</h2>
+      <p class="sub" id="liveSub">Ждём первое сообщение клиента.</p>
+      <div id="slots"></div>
+      <div id="liveDone"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-smetchiki">
+  <div class="head"><div><h1>Сметчики и замеры</h1><p class="sub">Заявки распределяются по районам автоматически. Если сметчик перегружен, заявка уходит свободному.</p></div><span class="sample">Пример команды</span></div>
+  <div class="grid team" id="team"></div>
+</section>
+
+<section class="view" id="v-podkluchenie">
+  <div class="head"><div><h1>Как это подключается к настоящему WhatsApp</h1><p class="sub">Демо работает на симуляторе. В рабочей версии бот подключается к номеру компании, и клиенты пишут как обычно.</p></div></div>
+  <div class="panel">
+    <div class="flow">
+      <div><b>Клиент пишет в WhatsApp</b><p>На номер компании из Instagram, 2ГИС, Kaspi-объявления или сайта.</p></div>
+      <div><b>Шлюз WhatsApp</b><p>Green API, Wazzup или официальный WhatsApp Cloud API передаёт сообщение боту.</p></div>
+      <div><b>Бот задаёт 3 вопроса</b><p>Понимает свободный текст, при сложном вопросе зовёт менеджера.</p></div>
+      <div><b>Заявка в CRM</b><p>Карточка с перепиской, критериями и приоритетом.</p></div>
+      <div><b>Сметчику на телефон</b><p>Сообщение с адресом и деталями, сметчик звонит и едет на замер.</p></div>
+    </div>
+  </div>
+  <div class="grid two">
+    <div class="panel"><h2>Варианты подключения</h2>
+      <div class="scroll"><table class="tbl stack"><thead><tr><th>Способ</th><th>Абонплата</th><th>Особенности</th></tr></thead><tbody>
+      <tr><td data-l="Способ"><b>Green API</b></td><td data-l="Абонплата" class="nw">≈ 4 900 ₸/мес</td><td data-l="Особенности">Подключается к текущему номеру за день, без модерации Meta</td></tr>
+      <tr><td data-l="Способ"><b>Wazzup</b></td><td data-l="Абонплата" class="nw">от ≈ 1 000 ₽/мес</td><td data-l="Особенности">Готовый чат для менеджеров, интеграции с amoCRM и Битрикс24</td></tr>
+      <tr><td data-l="Способ"><b>WhatsApp Cloud API</b></td><td data-l="Абонплата" class="nw">оплата за диалоги</td><td data-l="Особенности">Официально от Meta, зелёная галочка возможна, нужна верификация компании</td></tr>
+      </tbody></table></div>
+      <p class="sample">Цены с сайтов сервисов на декабрь 2026, могут меняться.</p>
+    </div>
+    <div class="panel"><h2>Настройки демо</h2>
+      <p class="sub">Впишите название компании перед показом, бот будет представляться им.</p>
+      <div class="form" style="margin-top:12px">
+        <label>Название компании<input class="inp" id="setName"></label>
+        <label>Цена от, ₸ за м²<input class="inp" id="setPrice" type="number" min="0" step="100"></label>
+      </div>
+      <div class="tools" style="margin-top:12px"><button class="btn" id="resetAll">Сбросить демо-данные</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Карточка заявки"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const now=()=>new Date();
+const day=(o,h=10,m=0)=>{const d=new Date();d.setDate(d.getDate()+o);d.setHours(h,m,0,0);return d};
+const hm=d=>d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const sameDay=(a,b)=>a.toDateString()===b.toDateString();
+const dlabel=d=>{const t=new Date();if(sameDay(d,t))return'сегодня';const y=new Date();y.setDate(t.getDate()+1);if(sameDay(d,y))return'завтра';const z=new Date();z.setDate(t.getDate()-1);if(sameDay(d,z))return'вчера';return d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})};
+
+const EST=[
+ {id:'e1',name:'Ерлан Сейткали',short:'Ерлан',c:'#2e6f8e',districts:['Бостандыкский','Алмалинский']},
+ {id:'e2',name:'Айгерим Нурланова',short:'Айгерим',c:'#c0392b',districts:['Медеуский','Ауэзовский']},
+ {id:'e3',name:'Дмитрий Ким',short:'Дмитрий',c:'#6d4c9f',districts:['Наурызбайский','Алатауский','Жетысуский','Турксибский']}];
+const estBy=id=>EST.find(e=>e.id===id);
+const ST=[
+ {id:'bot',t:'Бот ведёт диалог'},{id:'assigned',t:'Передано сметчику'},{id:'sched',t:'Замер назначен'},
+ {id:'done',t:'Замер проведён'},{id:'deal',t:'Договор'},{id:'lost',t:'Отказ'}];
+const stT=id=>ST.find(s=>s.id===id).t;
+
+const seed=()=>{let n=1040;const L=(o)=>Object.assign({id:++n,source:'WhatsApp',log:[],note:''},o);
+ const ch=(a)=>a.map(([f,t])=>({f,t}));
+ return [
+ L({name:'Асель',phone:'+7 701 234 56 18',district:'Бостандыкский',addr:'мкр Орбита-3, 14',when:'На этой неделе',pri:'hot',area:48,stage:'Стены выровнены, под покраску',status:'sched',est:'e1',measure:day(0,11,0).getTime(),created:day(-1,21,40).getTime(),
+  chat:ch([['c','Добрый вечер! Сколько стоит натяжной потолок?'],['b','Здравствуйте! Матовый белый от 3 500 ₸ за м² с монтажом. Точную сумму сметчик посчитает на бесплатном замере. Подскажите, когда планируете монтаж?'],['c','Хотелось бы на этой неделе'],['b','Понял. Какая примерно площадь? Можно по комнатам.'],['c','Зал 20, спальня 16, детская 12'],['b','Итого около 48 м². На какой стадии ремонт?'],['c','Стены выровняли, скоро красим'],['b','Отлично, самое время. Как к вам обращаться и в каком районе объект?'],['c','Асель, Орбита-3']])}),
+ L({name:'Бауыржан',phone:'+7 777 410 22 90',district:'Медеуский',addr:'Самал-2, 58',when:'Завтра',pri:'hot',area:95,stage:'Новостройка, без ремонта',status:'sched',est:'e2',measure:day(0,14,30).getTime(),created:day(-1,10,5).getTime(),chat:ch([['c','Салем, нужен потолок в новую квартиру'],['b','Здравствуйте! Когда планируете монтаж?'],['c','Как можно скорее, хоть завтра'],['b','Какая площадь?'],['c','95 квадратов'],['b','На какой стадии ремонт?'],['c','Коробка от застройщика']])}),
+ L({name:'Наталья',phone:'+7 705 118 73 41',district:'Ауэзовский',addr:'мкр Аксай-4, 21',when:'Через 2 недели',pri:'warm',area:62,stage:'Черновой ремонт, штукатурка',status:'sched',est:'e2',measure:day(1,10,0).getTime(),created:day(-2,13,12).getTime(),chat:[]}),
+ L({name:'Ержан',phone:'+7 747 902 15 63',district:'Наурызбайский',addr:'мкр Шугыла, 340',when:'В январе',pri:'warm',area:140,stage:'Частный дом, черновая отделка',status:'sched',est:'e3',measure:day(1,16,0).getTime(),created:day(-2,18,30).getTime(),chat:[]}),
+ L({name:'Ольга',phone:'+7 702 556 01 77',district:'Алмалинский',addr:'ул. Жибек Жолы, 115',when:'Срочно',pri:'hot',area:18,stage:'Жилая, замена старого потолка',status:'assigned',est:'e1',measure:null,created:day(0,8,15).getTime(),chat:[]}),
+ L({name:'Тимур',phone:'+7 708 333 48 20',district:'Турксибский',addr:'мкр Жулдыз-1',when:'Через месяц',pri:'cold',area:56,stage:'Черновой ремонт',status:'assigned',est:'e3',measure:null,created:day(0,9,2).getTime(),chat:[]}),
+ L({name:'Динара',phone:'+7 771 640 92 14',district:'Бостандыкский',addr:'ЖК Хан Тенгри',when:'На следующей неделе',pri:'hot',area:74,stage:'Стены готовы под обои',status:'assigned',est:'e1',measure:null,created:day(-1,19,48).getTime(),chat:[]}),
+ L({name:'Клиент +7 776…',phone:'+7 776 210 54 88',district:'',addr:'',when:'В феврале',pri:'cold',area:null,stage:'',status:'bot',est:null,measure:null,created:day(0,9,40).getTime(),chat:ch([['c','Здравствуйте, натяжные делаете?'],['b','Здравствуйте! Да, делаем и монтируем. Когда планируете монтаж?'],['c','В феврале наверно'],['b','Какая примерно площадь?']])}),
+ L({name:'Самат',phone:'+7 700 870 11 05',district:'Ауэзовский',addr:'мкр Мамыр-4',when:'На этой неделе',pri:'hot',area:33,stage:'Стены выровнены',status:'done',est:'e2',measure:day(-1,12,0).getTime(),created:day(-3,11,0).getTime(),sum:148000,chat:[]}),
+ L({name:'Елена',phone:'+7 705 999 27 30',district:'Медеуский',addr:'ул. Достык, 202',when:'Через неделю',pri:'hot',area:81,stage:'Под покраску',status:'done',est:'e2',measure:day(-1,17,0).getTime(),created:day(-4,15,30).getTime(),sum:412000,chat:[]}),
+ L({name:'Арман',phone:'+7 701 305 66 14',district:'Алатауский',addr:'мкр Акбулак',when:'Срочно',pri:'hot',area:44,stage:'Чистовая, без потолков',status:'deal',est:'e3',measure:day(-3,10,0).getTime(),created:day(-5,9,20).getTime(),sum:198000,chat:[]}),
+ L({name:'Жанна',phone:'+7 747 118 02 50',district:'Бостандыкский',addr:'мкр Коктем-2',when:'На этой неделе',pri:'hot',area:67,stage:'Под обои',status:'deal',est:'e1',measure:day(-4,15,0).getTime(),created:day(-6,12,0).getTime(),sum:325000,chat:[]}),
+ L({name:'Руслан',phone:'+7 777 222 81 39',district:'Жетысуский',addr:'ул. Райымбека, 251',when:'В марте',pri:'cold',area:120,stage:'Новостройка',status:'lost',est:'e3',measure:null,created:day(-6,17,10).getTime(),chat:[],note:'Выбрал гипсокартон'})];
+};
+
+const KEY='potolki-crm-v1';
+let S;
+const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.leads)return r}catch(e){}return{leads:seed(),company:'Потолки Алматы',price:3500,seen:0}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+S=load();
+
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+const priT={hot:'Горячий',warm:'Тёплый',cold:'Холодный'};
+const avatar=e=>e?`<span class="av" style="background:${e.c}">${esc(e.short[0])}</span>`:'';
+const areaT=l=>l.area?`${fmt(l.area)} м²`:(l.areaRaw||'');
+
+/* dashboard */
+const BASE=[7,9,6,11,8,10,12,9,13,11,8,14,12];
+function renderDash(){
+ const L=S.leads,today=L.filter(l=>sameDay(new Date(l.created),now())).length;
+ const total=BASE.reduce((a,b)=>a+b,0)+today;
+ const live=L.filter(l=>l.live).length;
+ const qual=Math.round(total*.78),sch=Math.round(total*.56)+L.filter(l=>l.live&&l.status!=='bot').length,meas=Math.round(total*.5),deal=Math.round(total*.3);
+ const avg=L.filter(l=>l.sum).reduce((a,l)=>a+l.sum,0)/Math.max(1,L.filter(l=>l.sum).length);
+ $('#kpis').innerHTML=[
+  [fmt(total),'обращений в WhatsApp',`+${today} сегодня`],
+  ['8 сек','среднее время ответа бота',''],
+  [Math.round(qual/total*100)+'%','ответили на все 3 вопроса',''],
+  [fmt(deal),'договоров',Math.round(deal/total*100)+'% от обращений'],
+  [fmt(avg)+' ₸','средний чек','']].map(([b,s,e])=>`<div class="panel kpi"><b>${b}</b><span>${s}</span>${e?`<em>${e}</em>`:''}</div>`).join('');
+ const F=[['Написали в WhatsApp','',total],['Ответили на 3 вопроса','бот квалифицировал',qual],['Передано сметчику','',sch],['Замер проведён','',meas],['Договор','',deal]];
+ $('#funnel').innerHTML=F.map(([t,s,n],i)=>`<div class="row"><div class="lbl">${t}${i?`<small>${Math.round(n/F[i-1][2]*100)}% от предыдущего</small>`:''}</div><div><div class="bar" style="width:${(n/total*100).toFixed(1)}%"></div></div><div class="n">${fmt(n)}</div></div>`).join('');
+ const vals=[...BASE,today],mx=Math.max(...vals,1);
+ $('#cols').innerHTML=vals.map((v,i)=>`<div class="${i===13?'today':''}" style="height:${Math.max(3,v/mx*100)}%"><span>${v}</span></div>`).join('');
+ $('#days').innerHTML=vals.map((v,i)=>`<span>${i===13?'сег.':day(i-13).toLocaleDateString('ru-RU',{day:'numeric'})}</span>`).join('');
+ const list=L.filter(l=>l.measure&&l.status==='sched').sort((a,b)=>a.measure-b.measure).filter(l=>l.measure>day(0,0).getTime()&&l.measure<day(2,0).getTime());
+ $('#sched').innerHTML=list.length?list.map(l=>{const d=new Date(l.measure),e=estBy(l.est);return`<li data-id="${l.id}"><time>${hm(d)}</time><div><b>${esc(l.name)}</b>, ${esc(l.district)} · ${esc(areaT(l))}<p>${dlabel(d)} · ${esc(e?e.short:'')} · ${esc(l.stage)}</p></div></li>`}).join(''):'<li class="empty">Замеров нет</li>';
+}
+
+/* board */
+function cardHTML(l){const e=estBy(l.est);
+ const c=[['Когда',l.when],['Площадь',areaT(l)],['Ремонт',l.stage]].map(([k,v])=>v?`<span class="chip" title="${k}">${esc(v)}</span>`:`<span class="chip miss">${k}: ?</span>`).join('');
+ return`<button class="card${l.fresh?' fresh':''}" data-id="${l.id}"><div class="t"><span>${esc(l.name)}</span>${l.pri?`<span class="pri ${l.pri}">${priT[l.pri]}</span>`:''}</div><div class="m">№${l.id} · ${esc(l.district||'район не указан')} · ${dlabel(new Date(l.created))} ${hm(new Date(l.created))}</div><div class="chips">${c}</div>${e?`<div class="est">${avatar(e)}${esc(e.short)}${l.measure?` · замер ${dlabel(new Date(l.measure))} ${hm(new Date(l.measure))}`:''}</div>`:'<div class="est">Сметчик назначится после 3 ответов</div>'}</button>`}
+function renderBoard(){
+ const q=$('#q').value.trim().toLowerCase(),fe=$('#fEst').value;
+ const L=S.leads.filter(l=>(!fe||l.est===fe)&&(!q||[l.name,l.district,l.addr,l.phone,String(l.id)].join(' ').toLowerCase().includes(q)));
+ $('#board').innerHTML=ST.map(s=>{const it=L.filter(l=>l.status===s.id).sort((a,b)=>b.created-a.created);
+  return`<div class="col"><h3>${s.t}<span>${it.length}</span></h3>${it.map(cardHTML).join('')||'<div class="empty">Пусто</div>'}</div>`}).join('');
+ const n=S.leads.filter(l=>l.live&&!l.opened).length;const b=$('#newBadge');b.hidden=!n;b.textContent=n;
+}
+$('#fEst').innerHTML='<option value="">Все сметчики</option>'+EST.map(e=>`<option value="${e.id}">${esc(e.short)}</option>`).join('');
+$('#q').addEventListener('input',renderBoard);$('#fEst').addEventListener('change',renderBoard);
+
+/* drawer */
+let openId=null;
+const bubbles=chat=>chat.map(m=>m.f==='s'?`<div class="sys">${esc(m.t)}</div>`:`<div class="b ${m.f==='c'?'me':''}">${esc(m.t)}${m.at?`<time>${hm(new Date(m.at))}</time>`:''}</div>`).join('');
+const pad=n=>String(n).padStart(2,'0');
+const localDT=ts=>{const d=new Date(ts);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function openLead(id){const l=S.leads.find(x=>x.id==id);if(!l)return;openId=l.id;l.opened=1;l.fresh=0;save();
+ const e=estBy(l.est),lo=l.area?l.area*S.price:0;
+ $('#drawer').innerHTML=`<div class="dh"><div><h2>${esc(l.name)} <span class="pri ${l.pri||'cold'}">${priT[l.pri]||'—'}</span></h2><p class="sub">№${l.id} · ${esc(l.phone)} · из ${esc(l.source)}</p></div><button class="x" id="dClose" aria-label="Закрыть">×</button></div>
+ <div class="crit">${[['Когда монтаж',l.when],['Площадь',areaT(l)],['Стадия ремонта',l.stage]].map(([k,v])=>`<div class="${v?'':'miss'}"><span>${k}</span><b>${esc(v||'бот уточняет')}</b></div>`).join('')}</div>
+ <div class="panel"><div class="form">
+  <label>Район<input class="inp" id="dDist" value="${esc(l.district)}"></label>
+  <label>Адрес<input class="inp" id="dAddr" value="${esc(l.addr)}"></label>
+  <label>Сметчик<select class="inp" id="dEst"><option value="">Не назначен</option>${EST.map(x=>`<option value="${x.id}"${x.id===l.est?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+  <label>Замер<input class="inp" id="dMeas" type="datetime-local" value="${l.measure?localDT(l.measure):''}"></label>
+ </div>
+ ${lo?`<p class="sub">Предварительно: от ${fmt(lo)} ₸ (${fmt(l.area)} м² × ${fmt(S.price)} ₸). Точная смета после замера.</p>`:''}
+ <div class="steps" id="dSteps">${ST.map(s=>`<button data-s="${s.id}" class="${s.id===l.status?'on':''}">${s.t}</button>`).join('')}</div>
+ <label class="sub" style="display:grid;gap:4px">Заметка сметчика<textarea class="inp" id="dNote" rows="2">${esc(l.note)}</textarea></label>
+ <div class="tools" style="margin-top:10px"><button class="btn pri-b" id="dSend">Отправить сметчику в WhatsApp</button><button class="btn" id="dSave">Сохранить</button></div>
+ ${l.log.length?`<ul class="log">${l.log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ </div>
+ <h3 style="margin:18px 0 8px">Переписка в WhatsApp</h3>
+ <div class="transcript">${l.chat.length?bubbles(l.chat):'<div class="sys">Переписка из демо-данных не загружена</div>'}</div>`;
+ $('#drawer').classList.add('on');$('#scrim').classList.add('on');
+ const collect=()=>{l.district=$('#dDist').value.trim();l.addr=$('#dAddr').value.trim();l.est=$('#dEst').value||null;const m=$('#dMeas').value;l.measure=m?new Date(m).getTime():null;l.note=$('#dNote').value;if(l.measure&&l.status==='assigned')l.status='sched'};
+ $('#dClose').onclick=closeLead;
+ $('#dSave').onclick=()=>{collect();l.log.push(`${hm(now())} сохранено`);save();renderAll();openLead(l.id);toast('Сохранено')};
+ $('#dSend').onclick=()=>{collect();const x=estBy(l.est);if(!x){toast('Сначала выберите сметчика');return}l.log.push(`${hm(now())} заявка отправлена ${x.short} в WhatsApp`);if(l.status==='bot')l.status='assigned';save();renderAll();openLead(l.id);toast(`${x.short} получил заявку №${l.id}`)};
+ $('#dSteps').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;collect();l.status=b.dataset.s;l.log.push(`${hm(now())} статус: ${stT(l.status)}`);save();renderAll();openLead(l.id)};
+}
+function closeLead(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');openId=null;renderAll()}
+$('#scrim').onclick=closeLead;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId)closeLead()});
+document.addEventListener('click',e=>{const c=e.target.closest('.card,.sched li[data-id],[data-open]');if(c)openLead(c.dataset.id||c.dataset.open)});
+
+/* team */
+function renderTeam(){$('#team').innerHTML=EST.map(e=>{const my=S.leads.filter(l=>l.est===e.id);const up=my.filter(l=>l.status==='sched'&&l.measure).sort((a,b)=>a.measure-b.measure);const act=my.filter(l=>['assigned','sched'].includes(l.status)).length;const deals=my.filter(l=>l.status==='deal').length,doneN=my.filter(l=>['done','deal'].includes(l.status)).length;
+ return`<div class="panel"><div class="tools">${avatar(e)}<h2>${esc(e.name)}</h2></div><p class="sub">${e.districts.join(', ')}</p>
+ <div class="load"><i style="width:${Math.min(100,act/6*100)}%"></i></div><span class="sample">${act} в работе из 6 в день · ${deals} договор(а) из ${doneN} замеров</span>
+ <ul class="sched">${up.map(l=>`<li data-id="${l.id}"><time>${hm(new Date(l.measure))}</time><div><b>${esc(l.name)}</b><p>${dlabel(new Date(l.measure))} · ${esc(l.addr)} · ${esc(areaT(l))}</p></div></li>`).join('')||'<li class="empty">Замеров не назначено</li>'}</ul></div>`}).join('')}
+
+/* bot */
+const MONTHS=['январ','феврал','март','апрел','ма[йя]','июн','июл','август','сентябр','октябр','ноябр','декабр'];
+const MN=['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
+function parseWhen(t){t=t.toLowerCase();let r=null,p='warm';
+ if(/срочно|как можно скорее|побыстрее|скорее|сегодня/.test(t)){r='Срочно';p='hot'}
+ else if(/послезавтра/.test(t)){r='Послезавтра';p='hot'}
+ else if(/завтра/.test(t)){r='Завтра';p='hot'}
+ else if(/(эт(ой|у) недел|на неделе)/.test(t)){r='На этой неделе';p='hot'}
+ else if(/следующ\w* недел|через неделю/.test(t)){r='На следующей неделе';p='hot'}
+ else if(/через (2|две|пару|3|три) недел/.test(t)){r='Через 2–3 недели'}
+ else if(/через месяц|следующ\w* месяц/.test(t)){r='Через месяц'}
+ else if(/через (\d+) (дн|день|дня)/.test(t)){const n=+t.match(/через (\d+)/)[1];r=`Через ${n} дн.`;p=n<=7?'hot':'warm'}
+ else if(/не знаю|пока не|присматрива|просто узна|прицениваюсь/.test(t)){r='Пока присматривается';p='cold'}
+ else{const m=t.match(/(\d{1,2})[./](\d{1,2})/);if(m){r=`${m[1]}.${pad(m[2])}`;}
+  else{for(let i=0;i<12;i++){if(new RegExp(MONTHS[i]).test(t)){const dm=t.match(new RegExp('(\\d{1,2})\\s*'+MONTHS[i]));r=dm?`${dm[1]} ${['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][i]}`:`В ${MN[i]}`;const diff=(i-now().getMonth()+12)%12;p=diff===0?'hot':diff<=1?'warm':'cold';break}}}}
+ return r?{v:r,p}:null}
+const W2N={одн:1,одна:1,две:2,два:2,три:3,четыр:4,пят:5};
+function parseArea(t){t=t.toLowerCase().replace(',', '.');
+ const room=t.match(/(\d|одн\w*|дв\w*|тр\w*|четыр\w*|пят\w*)[\s-]*(х|х\s)?\s*комн/)||t.match(/(однушк|двушк|трешк|трёшк)/);
+ const nums=(t.match(/\d+(\.\d+)?/g)||[]).map(Number).filter(n=>n>=3&&n<=2000);
+ if(nums.length&&!(room&&nums.length===1&&nums[0]<10)){const s=nums.length>1&&!/м2|м²/.test(t)?nums.reduce((a,b)=>a+b,0):nums.length>1?nums.reduce((a,b)=>a+b,0):nums[0];return{v:Math.round(s),raw:null}}
+ if(room){let k=room[1];let n=/^\d$/.test(k)?+k:k.startsWith('одн')?1:k.startsWith('дв')?2:k.startsWith('тр')?3:k.startsWith('четыр')?4:k.startsWith('пят')?5:2;const a=n*17+8;return{v:a,raw:`${n}-комн., ≈ ${a} м²`}}
+ return null}
+function parseStage(t){t=t.toLowerCase();
+ const M=[[/новостро|коробк|без ремонт|от застройщик|голые стен/,'Новостройка, без ремонта'],[/штукатур|чернов|стяжк|электрик|проводк/,'Черновой ремонт'],[/покрас|под обои|шпакл|выровн|шпатл/,'Стены готовы под покраску/обои'],[/обои поклеил|поклеен|покрашен|чистов|закончен|готов/,'Чистовая отделка готова'],[/живём|живем|жил|замен|стар\w* потол|протек|затопил/,'Жилая, замена потолка'],[/дом|коттедж/,'Частный дом']];
+ for(const[r,v]of M)if(r.test(t))return v;return null}
+const DIST={'бостандык':'Бостандыкский','алмалин':'Алмалинский','медеу':'Медеуский','ауэзов':'Ауэзовский','наурызбай':'Наурызбайский','алатау':'Алатауский','жетысу':'Жетысуский','турксиб':'Турксибский','орбит':'Бостандыкский','коктем':'Бостандыкский','самал':'Медеуский','достык':'Медеуский','аксай':'Ауэзовский','мамыр':'Ауэзовский','таугул':'Ауэзовский','шугыл':'Наурызбайский','калкаман':'Наурызбайский','акбулак':'Алатауский','шанырак':'Алатауский','жулдыз':'Турксибский','кок-тобе':'Медеуский','абая':'Алмалинский','тимирязев':'Бостандыкский'};
+const findDist=t=>{t=t.toLowerCase();for(const k in DIST)if(t.includes(k))return DIST[k];return null};
+const findName=t=>{const w=t.replace(/[,.!]/g,' ').split(/\s+/).filter(Boolean);const stop=/^(меня|зовут|я|это|мкр|район|в|на|ул|улица|жк|здравствуйте|добрый|день|вечер|привет|салем)$/i;for(const x of w){if(/^[А-ЯЁӘІҢҒҮҰҚӨҺ][а-яёәіңғүұқөһ]{1,}$/.test(x)&&!stop.test(x)&&!findDist(x))return x}return null};
+
+let sim;
+const QUICK={
+ 0:['Здравствуйте, сколько стоит натяжной потолок?','Салем! Хочу потолки в новую квартиру'],
+ when:['Хотелось бы на этой неделе','Через месяц','В январе','Пока просто узнаю цены'],
+ area:['Зал 20, спальня 14, кухня 9','Около 60 квадратов','3-комнатная квартира'],
+ stage:['Стены выровняли, скоро красим','Новостройка, голые стены','Живём, хотим заменить старый потолок'],
+ name:['Асхат, Самал-2','Меня зовут Ирина, мкр Аксай-4','Данияр, Орбита-3'],
+ fin:['А можно со светильниками?','Спасибо!']};
+function simReset(){sim={step:0,miss:0,lead:null};$('#msgs').innerHTML=`<div class="sys">Сегодня</div><div class="sys">Сообщения защищены сквозным шифрованием</div>`;$('#waName').textContent=S.company;renderLive();renderQuick()}
+const stepOrder=['when','area','stage','name','fin'];
+const Q={when:'Подскажите, когда планируете монтаж?',area:'Какая примерно площадь потолков? Можно по комнатам, например «зал 18, спальня 12».',stage:'На какой стадии сейчас ремонт? Например: черновой, стены готовы под покраску, или уже живёте и меняете потолок.',name:'Отлично! Как к вам обращаться и в каком районе или микрорайоне объект?'};
+function push(f,t){const el=document.createElement('div');el.className='b'+(f==='c'?' me':'');el.innerHTML=esc(t)+`<time>${hm(now())}</time>`;$('#msgs').appendChild(el);$('#msgs').scrollTop=1e6;if(sim.lead){sim.lead.chat.push({f,t,at:Date.now()});save()}}
+function botSay(lines,done){const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';$('#msgs').appendChild(ty);$('#msgs').scrollTop=1e6;$('#waStatus').textContent='печатает…';
+ setTimeout(()=>{ty.remove();$('#waStatus').textContent='онлайн';lines.forEach(t=>push('b',t));done&&done();renderQuick()},Math.min(1600,550+lines.join('').length*6))}
+function ensureLead(){if(sim.lead)return;const id=Math.max(...S.leads.map(l=>l.id))+1;sim.lead={id,name:'Новый клиент',phone:'+7 7'+(Math.floor(Math.random()*90)+10)+' '+(Math.floor(Math.random()*900)+100)+' '+(Math.floor(Math.random()*90)+10)+' '+(Math.floor(Math.random()*90)+10),source:'WhatsApp',district:'',addr:'',when:'',pri:'',area:null,stage:'',status:'bot',est:null,measure:null,created:Date.now(),chat:[],log:[],note:'',live:1,fresh:1};S.leads.push(sim.lead);save()}
+function onClient(t){t=t.trim();if(!t)return;ensureLead();push('c',t);const L=sim.lead;const out=[];
+ const priceQ=/сколько|цен|стоит|стоимост|прайс/i.test(t);
+ if(sim.step===0){out.push(`Здравствуйте! Это ${S.company}. Я помощник, отвечаю сразу и запишу вас на бесплатный замер.`);if(priceQ)out.push(priceLine());sim.step='when';out.push(Q.when)}
+ else if(sim.step==='fin'){out.push(/светил|споты|подсвет|люстр|трек/i.test(t)?'Да, делаем споты, световые линии и треки. Передал сметчику, он возьмёт образцы на замер.':'Пожалуйста! Если появятся вопросы, пишите сюда в любое время.');if(L.est)L.log.push(`${hm(now())} клиент дописал: «${t}»`)}
+ else{let ok=false;const s=sim.step;
+  if(s==='when'){const r=parseWhen(t);if(r){L.when=r.v;L.pri=r.p;ok=true}}
+  if(s==='area'){const r=parseArea(t);if(r){L.area=r.v;L.areaRaw=r.raw;ok=true}}
+  if(s==='stage'){const r=parseStage(t);if(r){L.stage=r;ok=true}}
+  if(s==='name'){const d=findDist(t),n=findName(t);if(n)L.name=n;if(d)L.district=d;L.addr=t.replace(n||'','').replace(/^[\s,.-]*(меня зовут)?[\s,]*/i,'').trim();ok=!!(n||d)}
+  if(!ok&&sim.miss<1&&!priceQ){sim.miss++;out.push(s==='area'?'Не совсем понял площадь. Напишите цифрами, можно примерно, или сколько комнат.':s==='when'?'Подскажите примерно: на этой неделе, через месяц или в каком месяце?':s==='stage'?'Уточните, пожалуйста: черновой ремонт, стены готовы, или уже живёте в квартире?':'Как вас зовут и в каком районе объект?')}
+  else{
+   if(!ok&&!priceQ){if(s==='when'){L.when=t;L.pri='warm'}if(s==='area')L.areaRaw=t;if(s==='stage')L.stage=t;if(s==='name')L.addr=t}
+   if(priceQ&&!ok){out.push(priceLine());out.push(Q[s])}
+   else{sim.miss=0;
+    if(s==='area'&&L.area)out.push(L.areaRaw?`Понял, это примерно ${L.area} м². Сметчик уточнит на месте.`:`Записал, около ${L.area} м².${priceQ?' '+priceLine():''}`);
+    if(s==='stage'&&/Черновой|Новостройка/.test(L.stage))out.push('Хорошо, что заранее: сметчик подскажет, где оставить закладные под люстры и споты.');
+    const nx=stepOrder[stepOrder.indexOf(s)+1];sim.step=nx;
+    if(nx!=='fin')out.push(Q[nx]);else finish(out)}}}
+ save();renderLive();renderAll();botSay(out,()=>{if(sim.step==='fin')renderLive()})}
+const priceLine=()=>`Матовый белый потолок от ${fmt(S.price)} ₸ за м² с монтажом, глянец и сатин немного дороже. Точную сумму сметчик посчитает на бесплатном замере.`;
+function finish(out){const L=sim.lead;let e=EST.find(x=>x.districts.includes(L.district));if(!e){e=EST.map(x=>[x,S.leads.filter(l=>l.est===x.id&&['assigned','sched'].includes(l.status)).length]).sort((a,b)=>a[1]-b[1])[0][0]}
+ L.est=e.id;L.status='assigned';L.fresh=1;L.opened=0;L.log.push(`${hm(now())} бот собрал 3 ответа и передал заявку: ${e.short}`);
+ out.push(`Спасибо, ${L.name}! Записал вашу заявку №${L.id}:\n• Монтаж: ${L.when}\n• Площадь: ${areaT(L)||'уточнит сметчик'}\n• Ремонт: ${L.stage}\nСметчик ${e.short} позвонит в течение 30 минут и согласует удобное время бесплатного замера.`)}
+function renderLive(){const L=sim&&sim.lead;const s=sim?sim.step:0;
+ const rows=[['when','Когда нужен монтаж',L&&L.when],['area','Объём, площадь',L&&areaT(L)],['stage','Стадия ремонта',L&&L.stage],['name','Имя и район',L&&L.district?`${L.name}, ${L.district}`:(L&&L.name!=='Новый клиент'?L.name:'')]];
+ $('#liveSub').textContent=!L?'Ждём первое сообщение клиента.':s==='fin'?`Заявка №${L.id} готова и передана сметчику.`:`Заявка №${L.id} создана, бот собирает ответы.`;
+ $('#slots').innerHTML=rows.map(([k,t,v],i)=>`<div class="slot ${v?'ok':s===k?'cur':''}"><div class="num">${v?'✓':i+1}</div><div><span>${t}${i<3?'':' (для выезда)'}</span><b>${esc(v||(s===k?'бот спрашивает…':'—'))}</b></div></div>`).join('');
+ if(L&&s==='fin'){const e=estBy(L.est);$('#liveDone').innerHTML=`<div class="done-box"><div class="tools" style="justify-content:space-between"><b>Передано: ${esc(e.name)}</b><span class="pri ${L.pri}">${priT[L.pri]}</span></div>
+ <p class="sub">Сметчику пришло сообщение в WhatsApp:</p><div class="notif"><div class="b">Новая заявка №${L.id}\nКлиент: ${esc(L.name)}, ${esc(L.phone)}\nРайон: ${esc(L.district||L.addr||'уточнить')}\nМонтаж: ${esc(L.when)}\nПлощадь: ${esc(areaT(L))}\nРемонт: ${esc(L.stage)}\nПозвоните клиенту и назначьте замер.<time>${hm(now())}</time></div></div>
+ <div class="tools" style="margin-top:12px"><button class="btn pri-b" data-open="${L.id}">Открыть карточку в CRM</button><a class="btn" href="#zayavki" style="text-decoration:none">Перейти к заявкам</a></div></div>`}else $('#liveDone').innerHTML=''}
+function renderQuick(){const k=sim.step===0?0:sim.step;$('#quick').innerHTML=(QUICK[k]||[]).map(t=>`<button type="button">${esc(t)}</button>`).join('')}
+$('#quick').onclick=e=>{const b=e.target.closest('button');if(b)onClient(b.textContent)};
+$('#waForm').onsubmit=e=>{e.preventDefault();const v=$('#waIn').value;$('#waIn').value='';onClient(v)};
+$('#simReset').onclick=simReset;
+
+/* settings */
+$('#setName').value=S.company;$('#setPrice').value=S.price;
+$('#setName').oninput=e=>{S.company=e.target.value||'Потолки';save();$('#brandName').textContent=S.company+' CRM';$('#waName').textContent=S.company};
+$('#setPrice').oninput=e=>{S.price=+e.target.value||0;save()};
+$('#resetAll').onclick=()=>{S={leads:seed(),company:S.company,price:S.price};save();simReset();renderAll();toast('Демо-данные восстановлены')};
+
+/* routing */
+const VIEWS=['obzor','zayavki','bot','smetchiki','podkluchenie'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'obzor';
+ VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v)});document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));window.scrollTo(0,0)}
+function renderAll(){renderDash();renderBoard();renderTeam()}
+window.addEventListener('hashchange',route);
+$('#brandName').textContent=S.company+' CRM';
+simReset();renderAll();route();
+}
+</script>
+</body>
+</html>

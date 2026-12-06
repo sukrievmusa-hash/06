@@ -17,7 +17,7 @@ const cors = {
 };
 const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
-type Settings = { company: string; price_from: number; access_code: string; webhook_secret: string; tg_token: string | null; bot_username: string | null; owner_chat_ids: number[]; ai_rules?: string | null; greeting?: string | null; tone?: string | null; wa_id?: string | null; wa_token?: string | null; wa_keywords?: string | null; wa_api?: string | null; staff_code?: string | null; ai_in_usd?: number; ai_out_usd?: number; usd_kzt?: number; wa_fee_kzt?: number; pay_details?: string | null };
+type Settings = { company: string; price_from: number; access_code: string; webhook_secret: string; tg_token: string | null; bot_username: string | null; owner_chat_ids: number[]; ai_rules?: string | null; greeting?: string | null; tone?: string | null; wa_id?: string | null; wa_token?: string | null; wa_keywords?: string | null; wa_api?: string | null; staff_code?: string | null; ai_in_usd?: number; ai_out_usd?: number; usd_kzt?: number; wa_fee_kzt?: number; pay_details?: string | null; stt_key?: string | null; stt_usd_hour?: number };
 type Lead = Record<string, any>;
 
 async function settings(): Promise<Settings> {
@@ -57,6 +57,27 @@ async function waCall(s: Settings, method: string, body?: unknown, get = false) 
 const waSend = (s: Settings, chatId: string, text: string) => waCall(s, "sendMessage", { chatId, message: text.slice(0, 4000) });
 const seenWa = new Set<string>();
 
+// ---------- Голосовые: Groq Whisper ----------
+async function transcribe(s: Settings, url: string, leadId: number): Promise<string | null> {
+  if (!s.stt_key) return null;
+  const a = await fetch(url);
+  if (!a.ok) throw new Error("не удалось скачать голосовое " + a.status);
+  const buf = await a.arrayBuffer();
+  if (buf.byteLength > 24 * 1024 * 1024) throw new Error("голосовое слишком большое");
+  const fd = new FormData();
+  fd.append("file", new Blob([buf], { type: "audio/ogg" }), "voice.ogg");
+  fd.append("model", "whisper-large-v3-turbo");
+  fd.append("response_format", "verbose_json");
+  fd.append("temperature", "0");
+  const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${s.stt_key}` }, body: fd });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Groq ${r.status}: ${JSON.stringify(j).slice(0, 150)}`);
+  const dur = Math.max(10, Math.ceil(Number(j.duration) || 10));
+  await sb.from("potolki_usage").insert({ lead_id: leadId || null, input_tokens: 0, output_tokens: 0, audio_sec: dur });
+  const t = String(j.text || "").trim();
+  return t || null;
+}
+
 async function handleWa(s: Settings, u: any) {
   const chatId: string = u?.senderData?.chatId || "";
   if (!chatId.endsWith("@c.us")) return; // группы и каналы не трогаем
@@ -73,22 +94,27 @@ async function handleWa(s: Settings, u: any) {
   if (u.typeWebhook !== "incomingMessageReceived") return;
   if (u.idMessage) { if (seenWa.has(u.idMessage)) return; seenWa.add(u.idMessage); if (seenWa.size > 500) seenWa.clear(); }
   const m = u.messageData || {};
-  const text: string = String(m.textMessageData?.textMessage || m.extendedTextMessageData?.text || "").trim();
+  let text: string = String(m.textMessageData?.textMessage || m.extendedTextMessageData?.text || "").trim();
+  const isAudio = m.typeMessage === "audioMessage" && !!m.fileMessageData?.downloadUrl;
   const { data: ex } = await sb.from("potolki_leads").select("*").eq("wa_chat", chatId).order("created_at", { ascending: false }).limit(1);
   let l = ex?.[0];
   if (!l || ["deal", "lost"].includes(l.status)) {
     // личные чаты владельца не трогаем: диалог начинается только по ключевому слову
     const kws = String(s.wa_keywords || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+    // голосовые от незнакомых чатов не расшифровываем: личные сообщения владельца не уходят во внешний сервис
     if (!text || !kws.some((k) => text.toLowerCase().includes(k))) return;
     const digits = chatId.replace("@c.us", "");
     const { data: nl } = await sb.from("potolki_leads").insert({ tg_chat_id: 0, wa_chat: chatId, phone: "+" + digits }).select("*").single();
     l = nl;
   }
-  await addMsg(l.id, "client", text || (m.typeMessage === "audioMessage" ? "[голосовое сообщение]" : "[сообщение]"));
+  let voiceFail = false;
+  if (isAudio && !text) { try { text = (await transcribe(s, m.fileMessageData.downloadUrl, l.id)) || ""; } catch (e) { console.error("stt", e); voiceFail = true; } }
+  const wasVoice = isAudio;
+  await addMsg(l.id, "client", text ? (wasVoice ? `🎤 ${text}` : text) : (m.typeMessage === "audioMessage" ? "[голосовое сообщение]" : "[сообщение]"));
   if (!l.bot_on) return;
   let reply: string;
   try {
-    reply = !text ? "Пока не могу прослушать голосовое или открыть файл \ud83d\ude4f Напишите, пожалуйста, текстом." : await runAgent(s, l.id);
+    reply = !text ? (voiceFail || !s.stt_key ? "Пока не могу прослушать голосовое или открыть файл \ud83d\ude4f Напишите, пожалуйста, текстом." : "Не расслышал голосовое, напишите, пожалуйста, текстом \ud83d\ude4f") : await runAgent(s, l.id);
   } catch (e) {
     console.error(e);
     reply = "Извините, сейчас не получается ответить. Я передал ваш вопрос менеджеру, он ответит здесь же.";
@@ -326,14 +352,25 @@ async function handleUpdate(s: Settings, u: any) {
     await sb.from("potolki_leads").update({ phone: ph }).eq("id", l.id);
     clientText = `Мой номер: ${ph}`;
   }
-  if (!clientText) clientText = msg.voice ? "[голосовое сообщение]" : msg.photo ? "[фото]" : "[сообщение]";
-  await addMsg(l.id, "client", clientText);
+  let voiceFail = false;
+  const vf = msg.voice || msg.audio;
+  if (!clientText && vf?.file_id && s.stt_key) {
+    try {
+      const fi = await tg(token, "getFile", { file_id: vf.file_id });
+      if (!fi.ok) throw new Error("getFile: " + fi.description);
+      const t = await transcribe(s, `https://api.telegram.org/file/bot${token}/${fi.result.file_path}`, l.id);
+      if (t) clientText = t; else voiceFail = true;
+      if (t) { await addMsg(l.id, "client", `🎤 ${t}`); clientText = "\u0000done"; }
+    } catch (e) { console.error("stt", e); voiceFail = true; }
+  }
+  if (!clientText) clientText = vf ? "[голосовое сообщение]" : msg.photo ? "[фото]" : "[сообщение]";
+  if (clientText !== "\u0000done") await addMsg(l.id, "client", clientText);
   if (!l.bot_on) return; // менеджер отвечает сам
 
   await tg(token, "sendChatAction", { chat_id: chat, action: "typing" });
   let reply: string;
   try {
-    if (msg.voice) reply = "Пока не могу прослушать голосовое 🙏 Напишите, пожалуйста, текстом.";
+    if ((msg.voice || msg.audio) && clientText !== "\u0000done") reply = voiceFail ? "Не расслышал голосовое 🙏 Напишите, пожалуйста, текстом." : "Пока не могу прослушать голосовое 🙏 Напишите, пожалуйста, текстом.";
     else reply = await runAgent(s, l.id);
   } catch (e) {
     console.error(e);
@@ -359,15 +396,16 @@ async function crm(s: Settings, b: any, role: string) {
     case "billing": {
       const now = new Date(Date.now() + 5 * 3600_000);
       const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) - 5 * 3600_000).toISOString();
-      let tin = 0, tout = 0, calls = 0;
+      let tin = 0, tout = 0, calls = 0, asec = 0;
       for (let page = 0; page < 50; page++) {
-        const { data } = await sb.from("potolki_usage").select("input_tokens,output_tokens").gte("created_at", from).range(page * 1000, page * 1000 + 999);
-        for (const r of data || []) { tin += r.input_tokens; tout += r.output_tokens; calls++; }
+        const { data } = await sb.from("potolki_usage").select("input_tokens,output_tokens,audio_sec").gte("created_at", from).range(page * 1000, page * 1000 + 999);
+        for (const r of data || []) { tin += r.input_tokens; tout += r.output_tokens; asec += Number(r.audio_sec || 0); if (!Number(r.audio_sec)) calls++; }
         if (!data || data.length < 1000) break;
       }
       const rin = Number(s.ai_in_usd ?? 0.1), rout = Number(s.ai_out_usd ?? 0.5), kzt = Number(s.usd_kzt ?? 500), wa = s.wa_id ? Number(s.wa_fee_kzt ?? 4900) : 0;
       const usd = tin / 1e6 * rin + tout / 1e6 * rout;
-      return { from, calls, input_tokens: tin, output_tokens: tout, ai_usd: usd, ai_kzt: Math.round(usd * kzt), wa_kzt: wa, wa_connected: !!s.wa_id, total_kzt: Math.round(usd * kzt) + wa, rates: { ai_in_usd: rin, ai_out_usd: rout, usd_kzt: kzt, wa_fee_kzt: wa }, pay_details: s.pay_details || "" };
+      const stt_usd = asec / 3600 * Number(s.stt_usd_hour ?? 0.04), stt_kzt = Math.round(stt_usd * kzt);
+      return { from, calls, input_tokens: tin, output_tokens: tout, ai_usd: usd, ai_kzt: Math.round(usd * kzt), stt_sec: Math.round(asec), stt_kzt, wa_kzt: wa, wa_connected: !!s.wa_id, total_kzt: Math.round(usd * kzt) + stt_kzt + wa, rates: { ai_in_usd: rin, ai_out_usd: rout, usd_kzt: kzt, wa_fee_kzt: wa }, pay_details: s.pay_details || "" };
     }
     case "list": {
       const { data: leads } = await sb.from("potolki_leads").select("*").order("last_at", { ascending: false }).limit(300);
@@ -420,7 +458,7 @@ async function crm(s: Settings, b: any, role: string) {
     case "settings": {
       const { data: est } = await sb.from("potolki_estimators").select("*").order("id");
       return {
-        company: s.company, price_from: s.price_from, ai_rules: s.ai_rules || "", greeting: s.greeting || "", tone: s.tone || "friendly", bot_username: s.bot_username, connected: !!s.tg_token, wa_id: s.wa_id || null, wa_keywords: s.wa_keywords || "", staff_code: s.staff_code || "",
+        company: s.company, price_from: s.price_from, ai_rules: s.ai_rules || "", greeting: s.greeting || "", tone: s.tone || "friendly", bot_username: s.bot_username, connected: !!s.tg_token, wa_id: s.wa_id || null, wa_keywords: s.wa_keywords || "", staff_code: s.staff_code || "", stt_set: !!s.stt_key,
         owner_link: s.bot_username ? `https://t.me/${s.bot_username}?start=own_${s.webhook_secret.slice(0, 10)}` : null,
         owners: (s.owner_chat_ids || []).length,
         estimators: (est || []).map((e: any) => ({ ...e, link: s.bot_username ? `https://t.me/${s.bot_username}?start=est_${e.id}` : null })),
@@ -430,6 +468,7 @@ async function crm(s: Settings, b: any, role: string) {
       const patch: Lead = { updated_at: new Date().toISOString() };
       if (b.company) patch.company = String(b.company).slice(0, 80);
       if (b.price_from) patch.price_from = Math.max(0, Math.round(+b.price_from));
+      if (typeof b.stt_key === "string") { const k = b.stt_key.trim(); if (k && !/^gsk_[\w-]{20,}$/.test(k)) throw new Error("Это не похоже на ключ Groq: он начинается с gsk_"); patch.stt_key = k || null; }
       if (typeof b.wa_keywords === "string") patch.wa_keywords = b.wa_keywords.slice(0, 500);
       if (typeof b.ai_rules === "string") patch.ai_rules = b.ai_rules.slice(0, 2000);
       if (typeof b.greeting === "string") patch.greeting = b.greeting.slice(0, 500);

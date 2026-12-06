@@ -2,8 +2,15 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CRM натяжных потолков</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#121212">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CRM Потолки">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d4231a'/%3E%3Cpath d='M7 11h18M9 11l2 12h10l2-12' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -259,6 +266,11 @@ ol.howto{margin:8px 0;padding-left:22px}
 .req{white-space:pre-wrap;background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:15px;margin:10px 0}
 .xl{color:#1d6f42}
 .staff .own{display:none!important}
+.hbtn.inst{gap:6px;display:flex;align-items:center;font-weight:600}
+@media(max-width:820px){.hbtn.inst span{display:none}}
+.top{padding-top:env(safe-area-inset-top)}
+.ios{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--panel);color:var(--ink);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);z-index:95}
+.ios b{display:block;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -293,6 +305,7 @@ ol.howto{margin:8px 0;padding-left:22px}
   <input class="inp" id="codeIn" inputmode="numeric" autocomplete="one-time-code" placeholder="Код доступа" aria-label="Код доступа">
   <button class="btn red">Войти</button>
   <div class="err" id="loginErr"></div>
+  <button type="button" class="btn inst hidden" id="inst2">⬇ Установить как приложение</button>
  </form>
  </div>
 </div>
@@ -310,6 +323,7 @@ ol.howto{margin:8px 0;padding-left:22px}
    <button data-t="settings" class="own"><svg class="i tic"><use href="#i-set"/></svg><span>Настройки</span></button>
   </nav>
   <span class="upd" id="upd"></span>
+  <button class="hbtn inst hidden" id="inst" title="Установить приложение">⬇ <span>Приложение</span></button>
   <button class="hbtn" id="help" aria-label="Подсказка по CRM" title="Подсказка">?</button>
   <div class="theme" id="theme"><button aria-label="Сменить тему" aria-haspopup="true"><span class="sw3"></span><span>Тема</span></button><div class="menu" role="menu">
    <button data-th="light"><i style="background:#fff"></i>Светлая</button><button data-th="dark"><i style="background:#182025"></i>Тёмная</button><button data-th="blue"><i style="background:#1f6feb"></i>Синяя</button><button data-th="green"><i style="background:#1d8a4e"></i>Зелёная</button><button data-th="warm"><i style="background:#c2410c"></i>Тёплая</button></div></div>
@@ -589,6 +603,22 @@ function tour(){const steps=TOUR.filter(t=>ROLE==='owner'||!['fin','pay','settin
   $('#tNext').onclick=()=>{if(++i>=steps.length)end();else show()};$('#tSkip').onclick=()=>{if(i){i--;show()}else end()}};
  show()}
 $('#help').onclick=tour;
+
+/* приложение (PWA) */
+let deferredInstall=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const showInst=v=>document.querySelectorAll('.inst').forEach(b=>b.classList.toggle('hidden',!v));
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;showInst(true)});
+addEventListener('appinstalled',()=>{deferredInstall=null;showInst(false);toast('Приложение установлено')});
+if(isIOS&&!standalone())showInst(true);
+async function install(){
+ if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice.catch(()=>null);if(r&&r.outcome==='accepted'){deferredInstall=null;showInst(false)}return}
+ const d=document.createElement('div');d.className='ios';
+ d.innerHTML=isIOS?'<b>Установка на iPhone</b>1. Откройте эту страницу в Safari.<br>2. Нажмите «Поделиться» (квадрат со стрелкой внизу).<br>3. Выберите «На экран Домой» и нажмите «Добавить».<br><button class="btn" style="margin-top:10px;width:100%">Понятно</button>':'<b>Установка приложения</b>Откройте меню браузера (три точки) и выберите «Установить приложение» или «Добавить на главный экран».<br><button class="btn" style="margin-top:10px;width:100%">Понятно</button>';
+ d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
+$('#inst').onclick=install;$('#inst2').onclick=install;
 
 /* whatsapp */
 let waTimer=null;

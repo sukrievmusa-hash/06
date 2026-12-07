@@ -602,7 +602,7 @@ async function crm(s: Settings, b: any, role: string) {
       }
       if (!cand) throw new Error("Не удалось связаться с Green API. Впишите apiUrl из личного кабинета. " + errs[0]);
       await waCall(cand, "setSettings", {
-        webhookUrl: `${SUPABASE_URL}/functions/v1/potolki-bot?wa=1`, webhookUrlToken: s.webhook_secret,
+        webhookUrl: `${SUPABASE_URL}/functions/v1/potolki-wa`, webhookUrlToken: s.webhook_secret,
         incomingWebhook: "yes", outgoingMessageWebhook: "yes", outgoingAPIMessageWebhook: "no", outgoingWebhook: "no",
         stateWebhook: "no", deviceWebhook: "no", incomingCallWebhook: "no", markIncomingMessagesReaded: "no",
       });

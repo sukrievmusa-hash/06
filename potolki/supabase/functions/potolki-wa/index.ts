@@ -1,0 +1,76 @@
+// Вход для вебхука Green API. Метки сотрудников («#горячий 15.12») разбирает здесь и удаляет из чата,
+// всё остальное пересылает основному боту potolki-bot (?wa=1) без изменений.
+import { createClient } from "npm:@supabase/supabase-js@2";
+const URL_ = Deno.env.get("SUPABASE_URL")!;
+const sb = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+const TAGS: Record<string, "hot" | "remind" | "info"> = { "горяч": "hot", "hot": "hot", "напомн": "remind", "remind": "remind", "интерес": "info", "info": "info" };
+const TAG_NAME = { hot: "Горячие", remind: "Напомнить", info: "Просто интересуются" } as const;
+type Tag = { temp: "hot" | "remind" | "info"; date: string | null };
+function parseTag(tx: string): Tag | null {
+  const m = tx.trim().toLowerCase().match(/^#\s*([a-zа-яё]+)\s*(.*)$/i);
+  if (!m) return null;
+  const key = Object.keys(TAGS).find((k) => m[1].startsWith(k));
+  if (!key) return null;
+  const now = new Date(Date.now() + 5 * 3600_000), iso = (d: Date) => d.toISOString().slice(0, 10);
+  const rest = m[2].trim();
+  let date: string | null = null;
+  const plus = (n: number) => iso(new Date(now.getTime() + n * 864e5));
+  const dm = rest.match(/(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?/);
+  if (dm) {
+    let y = dm[3] ? +dm[3] : now.getUTCFullYear(); if (y < 100) y += 2000;
+    let d = new Date(Date.UTC(y, +dm[2] - 1, +dm[1]));
+    if (!dm[3] && iso(d) < iso(now)) d = new Date(Date.UTC(y + 1, +dm[2] - 1, +dm[1]));
+    if (d.getUTCMonth() === +dm[2] - 1) date = iso(d);
+  } else if (/послезавтра/.test(rest)) date = plus(2);
+  else if (/завтра/.test(rest)) date = plus(1);
+  else if (/сегодня/.test(rest)) date = plus(0);
+  else { const n = rest.match(/через\s+(\d{1,3})\s*(дн|день|нед)/); if (n) date = plus(+n[1] * (n[2] === "нед" ? 7 : 1)); }
+  return { temp: TAGS[key], date };
+}
+const waOnly = (v: string | null) => String(v || "").split(/[,;\s]+/).map((x) => x.replace(/\D/g, "")).filter((x) => x.length >= 10).map((x) => x.length === 11 && x.startsWith("8") ? "7" + x.slice(1) : x.length === 10 ? "7" + x : x);
+async function addMsg(lead: number, role: string, text: string) {
+  await sb.from("potolki_messages").insert({ lead_id: lead, role, text });
+  await sb.from("potolki_leads").update({ last_at: new Date().toISOString() }).eq("id", lead);
+}
+async function applyTag(s: any, chatId: string, idMessage: string | undefined, tag: Tag) {
+  const { data: ex } = await sb.from("potolki_leads").select("*").eq("wa_chat", chatId).order("created_at", { ascending: false }).limit(1);
+  let l = ex?.[0] && !["deal", "lost"].includes(ex[0].status) ? ex[0] : null;
+  if (!l) {
+    const { data: nl } = await sb.from("potolki_leads").insert({ tg_chat_id: 0, wa_chat: chatId, phone: "+" + chatId.replace("@c.us", ""), bot_on: false }).select("*").single();
+    l = nl;
+  }
+  const patch: Record<string, unknown> = { temp: tag.temp, updated_at: new Date().toISOString() };
+  if (tag.date) patch.next_at = tag.date;
+  await sb.from("potolki_leads").update(patch).eq("id", l.id);
+  const dtxt = tag.date ? `, дата ${new Date(tag.date + "T12:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}` : "";
+  await addMsg(l.id, "system", `Сотрудник поставил метку из WhatsApp: ${TAG_NAME[tag.temp]}${dtxt}`);
+  if (idMessage) {
+    try {
+      const base = `${s.wa_api || `https://${String(s.wa_id).slice(0, 4)}.api.greenapi.com`}/waInstance${s.wa_id}`;
+      const r = await fetch(`${base}/deleteMessage/${s.wa_token}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatId, idMessage }) });
+      if (!r.ok) throw new Error("Green API " + r.status);
+    } catch (e) { console.error("tag delete", e); await addMsg(l.id, "system", "Не удалось удалить метку из чата, удалите её вручную"); }
+  }
+}
+Deno.serve(async (req) => {
+  const raw = await req.text();
+  try {
+    const { data: s } = await sb.from("potolki_settings").select("webhook_secret,wa_id,wa_token,wa_api,wa_only").eq("id", 1).single();
+    const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    if (!s || auth !== s.webhook_secret || !s.wa_id) return new Response(JSON.stringify({ ok: false }), { status: 401 });
+    const u = JSON.parse(raw);
+    const chatId: string = u?.senderData?.chatId || "";
+    if (u.typeWebhook === "outgoingMessageReceived" && chatId.endsWith("@c.us")) {
+      const m = u.messageData;
+      const tx = String(m?.textMessageData?.textMessage || m?.extendedTextMessageData?.text || "").trim();
+      const tag = tx.startsWith("#") ? parseTag(tx) : null;
+      const only = waOnly(s.wa_only);
+      if (tag && (!only.length || only.includes(chatId.replace("@c.us", "")))) {
+        await applyTag(s, chatId, u.idMessage, tag);
+        return new Response(JSON.stringify({ ok: true, tag: true }), { headers: { "Content-Type": "application/json" } });
+      }
+    }
+  } catch (e) { console.error("wa-tag", e); }
+  const r = await fetch(`${URL_}/functions/v1/potolki-bot?wa=1`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: req.headers.get("authorization") || "" }, body: raw });
+  return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json" } });
+});

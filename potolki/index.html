@@ -140,6 +140,14 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .estrow:first-of-type{border-top:0}
 .ok{color:var(--ok);font-weight:700}
 .note{color:var(--mute);font-size:14px}
+.botoff{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff4e5;border:1px solid #f5c27a;color:#7a4a00;border-radius:12px;padding:10px 14px;font-weight:600}
+.botoff span{flex:1;min-width:200px}
+.mk.off{background:#fff4e5;color:#7a4a00}
+.cat{display:grid;grid-template-columns:minmax(120px,2fr) 100px 90px minmax(120px,2fr) 36px;gap:6px;align-items:center;margin-top:6px}
+.cat .inp{padding:8px}
+.cath{font-size:12px;color:var(--mute);font-weight:600}
+.sample{background:#fff4e5;color:#7a4a00;border-radius:10px;padding:8px 12px;font-size:13px;margin-top:8px}
+@media(max-width:640px){.cat{grid-template-columns:1fr 90px 80px 36px}.cat .cnote{grid-column:1/4}.cath.cnote{display:none}}
 ol.howto{margin:8px 0;padding-left:22px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--on);color:var(--onfg);padding:12px 18px;border-radius:10px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw}
 .toast.on{opacity:1}
@@ -401,7 +409,7 @@ const ini=l=>(l.name||l.tg_username||'К').replace(/^@/,'')[0].toUpperCase();
 const who=l=>l.name||(l.tg_username?'@'+l.tg_username:(l.wa_chat&&l.phone?l.phone:'Клиент №'+l.id));
 const color=l=>COLORS[l.id%COLORS.length];
 const area=l=>l.area_m2?`${+l.area_m2} м²`:(l.area_text||'');
-const marks=l=>[[ 'cal',l.when_text,'Когда'],['area',area(l),'Площадь'],['stage',l.stage,'Ремонт']].map(([i,v,t])=>v?`<span class="mk" title="${t}">${ic(i)}${esc(v)}</span>`:`<span class="mk no" title="${t}: ещё не знаем">${ic(i)}?</span>`).join('');
+const marks=l=>(!l.bot_on&&(l.wa_chat||(l.tg_chat_id&&l.tg_chat_id!=0))?'<span class="mk off" title="Бот молчит, отвечает сотрудник">🤫 бот выкл</span>':'')+[[ 'cal',l.when_text,'Когда'],['area',area(l),'Площадь'],['stage',l.stage,'Ремонт']].map(([i,v,t])=>v?`<span class="mk" title="${t}">${ic(i)}${esc(v)}</span>`:`<span class="mk no" title="${t}: ещё не знаем">${ic(i)}?</span>`).join('');
 
 /* list */
 async function loadList(){const j=await api('list');LEADS=j.leads;EST=j.estimators||[];INFO=j;lastUpd=Date.now();if(j.role&&j.role!==ROLE){ROLE=j.role;$('#app').classList.toggle('staff',ROLE==='staff')}$('#app').classList.toggle('staff',ROLE==='staff');$('#company').textContent=j.company||'CRM';renderList();if(!$('#t-dash').classList.contains('hidden'))renderDash();if(!$('#t-board').classList.contains('hidden')&&!document.activeElement?.matches?.('select'))renderBoard()}
@@ -433,6 +441,7 @@ async function openLead(id,keep){openId=id;$('#t-leads').classList.add('open');r
  <div style="flex:1"><h2>${esc(who(l))}</h2><div class="sub">Заявка №${l.id} · ${l.phone?esc(l.phone)+' · ':''}${l.wa_chat?`<a href="https://wa.me/${esc(l.wa_chat.replace('@c.us',''))}" target="_blank" rel="noopener">написать в WhatsApp</a> · `:''}${l.tg_username&&l.tg_username!=='test_crm'?`<a href="https://t.me/${esc(l.tg_username)}" target="_blank" rel="noopener">написать в Telegram</a> · `:''}${l.tg_chat_id==0?'тест из CRM · ':''}${ic('pin','i')} ${esc([l.district,l.address].filter(Boolean).join(', ')||'адрес не указан')}</div></div>
  <span class="st ${l.status}" style="font-size:14px;padding:5px 12px">${ST[l.status]}</span></div>
  <div class="dbody">
+  ${!l.bot_on&&(l.wa_chat||(l.tg_chat_id&&l.tg_chat_id!=0))?`<div class="botoff"><span>🤫 Бот молчит в этом чате: сотрудник отвечает сам.</span><button class="btn red" id="dBotBack">Вернуть бота</button></div>`:''}
   <div class="crit">${crit.map(([i,t,v])=>`<div class="cc ${v?'':'no'}"><div class="ic">${ic(i)}</div><div><span>${t}</span><b>${esc(v||'бот ещё спрашивает')}</b></div></div>`).join('')}</div>
   <div class="box">
    <div class="ctrl">
@@ -452,6 +461,7 @@ async function openLead(id,keep){openId=id;$('#t-leads').classList.add('open');r
  $('#dEst').onchange=e=>{upd({estimator_id:e.target.value?+e.target.value:null});toast('Сметчику отправлено сообщение в Telegram')};
  $('#dAt').onchange=e=>{const v=e.target.value;upd(v?{measure_at:new Date(v).toISOString(),status:l.status==='new'||l.status==='ready'?'measure':l.status}:{measure_at:null})};
  $('#dBot').onchange=e=>{upd({bot_on:e.target.checked});toast(e.target.checked?'Бот снова отвечает':'Бот молчит, отвечаете вы')};
+ if($('#dBotBack'))$('#dBotBack').onclick=()=>{upd({bot_on:true});toast('Бот вернулся в чат. Если клиент ждёт ответа, бот ответит сейчас')};
  $('#dSteps').onclick=e=>{const b=e.target.closest('button');if(b)upd({status:b.dataset.s})};
  $('#replyForm').onsubmit=async e=>{e.preventDefault();const t=$('#replyIn').value.trim();if(!t)return;$('#replyIn').value='';try{await api('reply',{id,text:t});lastLeadSig='';await openLead(id)}catch(err){toast(err.message);$('#replyIn').value=t}};
 }
@@ -477,7 +487,11 @@ async function renderSettings(){const s=await api('settings');INFO.s=s;
  <div class="box"><h2>Telegram-бот</h2>${s.connected?`<p><span class="ok">Подключён:</span> <a href="${link}" target="_blank" rel="noopener">@${esc(s.bot_username)}</a></p>`:`<ol class="howto"><li>Откройте в Telegram <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> и отправьте /newbot</li><li>Придумайте имя и адрес бота</li><li>Скопируйте токен и вставьте сюда</li></ol>`}
   <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="sTok" placeholder="Токен от @BotFather" style="flex:1;min-width:220px" autocomplete="off"><button class="btn red" id="sConn">${s.connected?'Подключить другой':'Подключить'}</button></div></div>
  <div class="box"><h2>🤖 Как ИИ общается с клиентами</h2><div class="ctrl" style="margin-top:10px"><label>Стиль<select class="inp" id="aTone"><option value="friendly"${s.tone==='friendly'?' selected':''}>Дружелюбный</option><option value="formal"${s.tone==='formal'?' selected':''}>Официальный</option><option value="short"${s.tone==='short'?' selected':''}>Очень коротко</option></select></label><label>Первое сообщение клиенту (пусто — стандартное)<textarea class="inp" id="aGreet" rows="3">${esc(s.greeting||'')}</textarea></label><label>Ваши правила для ИИ — по одному в строке. Например: «Всегда предлагай глянец», «Не называй цену, пока не узнаешь площадь», «Если клиент из Медеуского — скажи про скидку 5%»<textarea class="inp" id="aRules" rows="6">${esc(s.ai_rules||'')}</textarea></label><button class="btn red" id="aSave">Сохранить правила</button><div class="muted" style="font-size:12px">Применяется сразу со следующего сообщения клиента. Проверить — вкладка «Проверить бота».</div></div></div>
- <div class="box"><h2>Компания</h2><div class="ctrl" style="margin-top:10px"><label>Название (бот представляется им)<input class="inp" id="sName" value="${esc(s.company)}"></label><label>Цена от, ₸ за м²<input class="inp" id="sPrice" type="number" value="${s.price_from}"></label><button class="btn red" id="sSave">Сохранить</button></div></div>
+ <div class="box"><h2>Компания</h2><div class="ctrl" style="margin-top:10px"><label>Название (бот представляется им)<input class="inp" id="sName" value="${esc(s.company)}"></label><label>Город<input class="inp" id="sCity" value="${esc(s.city||'')}"></label><label>Цена от, ₸ за м² (если каталог пустой)<input class="inp" id="sPrice" type="number" value="${s.price_from}"></label><button class="btn red" id="sSave">Сохранить</button></div></div>
+ <div class="box" id="catBox"><h2>📋 Каталог и цены</h2><p class="note">Виды потолков и цены с монтажом. Бот называет их клиентам, когда спрашивают про цену, и считает примерную сумму по площади. Точную сумму всё равно считает сметчик на замере.</p>${s.catalog_sample?'<div class="sample">⚠️ Сейчас здесь <b>примеры цен</b>, а не ваши. Замените на свои и нажмите «Сохранить каталог», пока бот говорит клиентам, что цены ориентировочные.</div>':''}
+  <div class="cat"><span class="cath">Вид</span><span class="cath">Цена, ₸</span><span class="cath">За</span><span class="cath cnote">Пояснение для клиента</span><span></span></div>
+  <div id="catRows"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="catAdd">+ Добавить вид</button><button class="btn red" id="catSave">Сохранить каталог</button></div></div>
  <div class="box"><h2>🎤 Голосовые сообщения</h2>${s.stt_set?'<p><span class="ok">Подключено.</span> Бот понимает голосовые клиентов в Telegram и WhatsApp.</p>':'<ol class="howto"><li>Откройте <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> (вход через Google, карта не нужна).</li><li>Нажмите «Create API Key» и скопируйте ключ, он начинается с gsk_.</li><li>Вставьте его сюда и нажмите «Сохранить».</li></ol>'}
   <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="sStt" placeholder="${s.stt_set?'Новый ключ (если нужно заменить)':'Ключ gsk_…'}" style="flex:1;min-width:220px" autocomplete="off"><button class="btn red" id="sSttBtn">Сохранить</button>${s.stt_set?'<button class="btn" id="sSttOff">Отключить</button>':''}</div></div>
  <div class="box" id="galBox"><h2>📷 Галерея работ</h2><p class="note">Загрузите фото готовых потолков и подпишите, например «Глянец», «Парящий», «Спальня, матовый». Когда клиент просит примеры, бот сам отправит подходящие фото по подписи.</p>
@@ -495,7 +509,12 @@ async function renderSettings(){const s=await api('settings');INFO.s=s;
  const run=async(f,msg)=>{try{await f();toast(msg);renderSettings();loadList()}catch(e){toast(e.message)}};
  $('#sConn').onclick=()=>run(()=>api('connect',{token:$('#sTok').value}),'Бот подключён');
  $('#aSave').onclick=()=>run(()=>api('save_settings',{tone:$('#aTone').value,greeting:$('#aGreet').value,ai_rules:$('#aRules').value}),'Правила сохранены');
- $('#sSave').onclick=()=>run(()=>api('save_settings',{company:$('#sName').value,price_from:$('#sPrice').value}),'Сохранено');
+ $('#sSave').onclick=()=>run(()=>api('save_settings',{company:$('#sName').value,city:$('#sCity').value,price_from:$('#sPrice').value}),'Сохранено');
+ const catRow=c=>`<div class="cat"><input class="inp cn" value="${esc(c.name||'')}" placeholder="Например, Глянцевый" aria-label="Вид"><input class="inp cp" type="number" inputmode="numeric" value="${c.price||''}" aria-label="Цена"><select class="inp cu" aria-label="За">${['м²','пог. м','шт'].map(u=>`<option${(c.unit||'м²')===u?' selected':''}>${u}</option>`).join('')}</select><input class="inp cnote" value="${esc(c.note||'')}" placeholder="коротко, по желанию" aria-label="Пояснение"><button class="btn cdel" title="Удалить" aria-label="Удалить">✕</button></div>`;
+ const catDraw=list=>{$('#catRows').innerHTML=list.map(catRow).join('');$('#catRows').querySelectorAll('.cdel').forEach(b=>b.onclick=()=>b.closest('.cat').remove())};
+ catDraw(s.catalog&&s.catalog.length?s.catalog:[{}]);
+ $('#catAdd').onclick=()=>{$('#catRows').insertAdjacentHTML('beforeend',catRow({}));const r=$('#catRows').lastElementChild;r.querySelector('.cdel').onclick=()=>r.remove();r.querySelector('.cn').focus()};
+ $('#catSave').onclick=()=>run(()=>api('save_settings',{catalog:[...$('#catRows').querySelectorAll('.cat')].map(r=>({name:r.querySelector('.cn').value,price:r.querySelector('.cp').value,unit:r.querySelector('.cu').value,note:r.querySelector('.cnote').value})).filter(c=>c.name.trim()&&+c.price>0)}),'Каталог сохранён, бот уже отвечает по нему');
  $('#nAdd').onclick=()=>run(()=>api('estimator_save',{name:$('#nN').value,districts:$('#nD').value.split(',')}),'Сметчик добавлен');
  $('#sCodeBtn').onclick=()=>run(async()=>{const c=$('#sCode').value.trim();await api('save_settings',{new_code:c});CODE=c;try{localStorage.setItem('potolki_code',c)}catch(e){}},'Код изменён');
  $('#sOut').onclick=logout;
@@ -668,10 +687,8 @@ async function renderWa(s){const el=$('#waBody');if(!el)return;clearInterval(waT
   <div class="ctrl"><label>idInstance<input class="inp" id="wId" inputmode="numeric" autocomplete="off" placeholder="например 7103123456"></label><label>apiTokenInstance<input class="inp" id="wTok" autocomplete="off" placeholder="длинный токен"></label><label>apiUrl (если в кабинете он есть, впишите; иначе оставьте пустым)<input class="inp" id="wApi" autocomplete="off" placeholder="https://7103.api.greenapi.com"></label><button class="btn red" id="wGo">Подключить WhatsApp</button></div>`;
   $('#wGo').onclick=async()=>{try{await api('wa_connect',{id:$('#wId').value,token:$('#wTok').value,api:$('#wApi').value});toast('Подключено, теперь отсканируйте QR');renderSettings()}catch(e){toast(e.message)}};return}
  const draw=async()=>{let st;try{st=await api('wa_status')}catch(e){el.innerHTML='<span class="note">Не удалось проверить: '+esc(e.message)+'</span>';return}
-  if(st.connected){clearInterval(waTimer);el.innerHTML=`<p><span class="ok">WhatsApp подключён.</span> Бот отвечает клиентам, которые пишут про потолки, личные чаты владельца не трогает.</p>
-   <div class="ctrl"><label>Бот начинает диалог, если в первом сообщении есть слово (через запятую)<input class="inp" id="wKw" value="${esc(s.wa_keywords||'')}"></label><button class="btn" id="wKwSave">Сохранить слова</button></div>
-   <p class="note">Если вы сами ответили клиенту с телефона, бот в этом чате замолкает.</p>`;
-   $('#wKwSave').onclick=async()=>{try{await api('save_settings',{wa_keywords:$('#wKw').value});toast('Сохранено')}catch(e){toast(e.message)}};return}
+  if(st.connected){clearInterval(waTimer);el.innerHTML=`<p><span class="ok">WhatsApp подключён.</span> Бот отвечает каждому новому клиенту в личных сообщениях. Группы не трогает.</p>
+   <p class="note">Если сотрудник ответил клиенту с телефона, бот в этом чате замолкает, а в заявке появляется кнопка «Вернуть бота». Автоприветствие WhatsApp Business бот не путает с сотрудником.</p>`;return}
   if(st.qr){el.innerHTML=`<p><b>Откройте WhatsApp Business на телефоне владельца:</b> Настройки, Связанные устройства, Привязка устройства, и отсканируйте этот код.</p><img alt="QR-код WhatsApp" style="width:260px;height:260px;max-width:100%;background:var(--panel);padding:8px;border-radius:10px;border:1px solid var(--line)" src="data:image/png;base64,${st.qr}"><p class="note">Код обновляется сам. После сканирования эта страница сама покажет «подключён».</p>`}
   else el.innerHTML=`<p class="note">Статус: ${esc({starting:'запускается, подождите минуту',blocked:'аккаунт заблокирован',sleepMode:'спящий режим, откройте WhatsApp на телефоне',yellowCard:'ограничен WhatsApp'}[st.state]||st.state)}…</p>`};
  await draw();waTimer=setInterval(()=>{if($('#waBody'))draw();else clearInterval(waTimer)},6000)}

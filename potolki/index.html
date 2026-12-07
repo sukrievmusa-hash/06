@@ -626,8 +626,10 @@ async function renderPay(){const el=$('#pay');el.innerHTML='<p class="note">За
   <div><span>ИИ-менеджер: ${num(b.calls)} ответов<br><small class="note">${num(b.input_tokens)} токенов на вход × $${b.rates.ai_in_usd}/млн, ${num(b.output_tokens)} на выход × $${b.rates.ai_out_usd}/млн, курс ${b.rates.usd_kzt} ₸</small></span><b>${money(b.ai_kzt)}</b></div>
   <div><span>Голосовые сообщения: ${Math.round((b.stt_sec||0)/60)} мин<br><small class="note">расшифровка речи в текст</small></span><b>${money(b.stt_kzt||0)}</b></div>
   <div><span>WhatsApp (подключение номера)<br><small class="note">${b.wa_connected?'фиксированная плата в месяц':'не подключён, не оплачивается'}</small></span><b>${money(b.wa_kzt)}</b></div>
+  <div><span>Сервер и база данных (Supabase)<br><small class="note">сейчас бесплатный тариф: $0. Для боевой работы нужен Pro — от $25 в месяц, около 12 500 ₸. Цены ориентировочные, актуальные на supabase.com/pricing</small></span><b>${money(0)}</b></div>
   <div class="total"><span>Итого к оплате</span><span>${money(b.total_kzt)}</span></div></div></div>
  <div class="box"><h2>Куда платить</h2>${b.pay_details?`<div class="req" id="req">${esc(b.pay_details)}</div><button class="btn red" id="reqCopy">Скопировать реквизиты</button>`:'<div class="req">Реквизиты для оплаты появятся здесь. Их добавляет разработчик CRM.</div>'}
+  <p class="note" style="margin-top:10px"><b>Тарифы Supabase.</b> Free: $0, хватает для показа, но база засыпает после недели без заходов и нет резервных копий. Pro: от $25 в месяц (≈12 500 ₸), не засыпает, ежедневные копии за 7 дней. Для работы с клиентами рекомендуем Pro.</p>
   <p class="note" style="margin-top:10px">Счёт пересчитывается автоматически каждый раз, когда бот отвечает клиенту. В начале месяца начинается новый период.</p></div></div>`;
  if($('#reqCopy'))$('#reqCopy').onclick=()=>navigator.clipboard.writeText(b.pay_details).then(()=>toast('Реквизиты скопированы'),()=>toast('Не удалось скопировать'))}
 

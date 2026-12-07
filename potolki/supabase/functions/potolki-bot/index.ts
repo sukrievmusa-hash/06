@@ -17,7 +17,7 @@ const cors = {
 };
 const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
-type Settings = { company: string; price_from: number; access_code: string; webhook_secret: string; tg_token: string | null; bot_username: string | null; owner_chat_ids: number[]; ai_rules?: string | null; greeting?: string | null; tone?: string | null; wa_id?: string | null; wa_token?: string | null; wa_keywords?: string | null; wa_api?: string | null; staff_code?: string | null; ai_in_usd?: number; ai_out_usd?: number; usd_kzt?: number; wa_fee_kzt?: number; pay_details?: string | null; stt_key?: string | null; stt_usd_hour?: number; city?: string | null; catalog?: CatItem[] | null; catalog_sample?: boolean };
+type Settings = { company: string; price_from: number; access_code: string; webhook_secret: string; tg_token: string | null; bot_username: string | null; owner_chat_ids: number[]; ai_rules?: string | null; greeting?: string | null; tone?: string | null; wa_id?: string | null; wa_token?: string | null; wa_keywords?: string | null; wa_api?: string | null; staff_code?: string | null; ai_in_usd?: number; ai_out_usd?: number; usd_kzt?: number; wa_fee_kzt?: number; pay_details?: string | null; stt_key?: string | null; stt_usd_hour?: number; city?: string | null; catalog?: CatItem[] | null; catalog_sample?: boolean; wa_only?: string | null };
 type CatItem = { name: string; price: number; unit?: string; note?: string };
 type Lead = Record<string, any>;
 
@@ -79,6 +79,7 @@ async function transcribe(s: Settings, url: string, leadId: number): Promise<str
   return t || null;
 }
 
+const waOnly = (s: Settings) => String(s.wa_only || "").split(/[,;\s]+/).map((x) => x.replace(/\D/g, "")).filter((x) => x.length >= 10).map((x) => x.length === 11 && x.startsWith("8") ? "7" + x.slice(1) : x.length === 10 ? "7" + x : x);
 const waText = (m: any) => String(m?.textMessageData?.textMessage || m?.extendedTextMessageData?.text || "").trim();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const AUTO = "Автоответ WhatsApp: ";
@@ -108,6 +109,8 @@ async function isAutoReply(leadId: number | null, tx: string) {
 async function handleWa(s: Settings, u: any) {
   const chatId: string = u?.senderData?.chatId || "";
   if (!chatId.endsWith("@c.us")) return; // группы и каналы не трогаем
+  const only = waOnly(s);
+  if (only.length && !only.includes(chatId.replace("@c.us", ""))) return; // режим проверки: бот работает только с этими номерами
   if (u.typeWebhook === "outgoingMessageReceived") {
     const tx = waText(u.messageData);
     let l = await waLead(chatId);
@@ -550,7 +553,7 @@ async function crm(s: Settings, b: any, role: string) {
     case "settings": {
       const { data: est } = await sb.from("potolki_estimators").select("*").order("id");
       return {
-        company: s.company, price_from: s.price_from, ai_rules: s.ai_rules || "", greeting: s.greeting || "", tone: s.tone || "friendly", bot_username: s.bot_username, connected: !!s.tg_token, wa_id: s.wa_id || null, city: city(s), catalog: s.catalog || [], catalog_sample: !!s.catalog_sample, staff_code: s.staff_code || "", stt_set: !!s.stt_key,
+        company: s.company, price_from: s.price_from, ai_rules: s.ai_rules || "", greeting: s.greeting || "", tone: s.tone || "friendly", bot_username: s.bot_username, connected: !!s.tg_token, wa_id: s.wa_id || null, city: city(s), catalog: s.catalog || [], catalog_sample: !!s.catalog_sample, wa_only: waOnly(s).join(", "), staff_code: s.staff_code || "", stt_set: !!s.stt_key,
         owner_link: s.bot_username ? `https://t.me/${s.bot_username}?start=own_${s.webhook_secret.slice(0, 10)}` : null,
         owners: (s.owner_chat_ids || []).length,
         estimators: (est || []).map((e: any) => ({ ...e, link: s.bot_username ? `https://t.me/${s.bot_username}?start=est_${e.id}` : null })),
@@ -561,6 +564,7 @@ async function crm(s: Settings, b: any, role: string) {
       if (b.company) patch.company = String(b.company).slice(0, 80);
       if (b.price_from) patch.price_from = Math.max(0, Math.round(+b.price_from));
       if (typeof b.stt_key === "string") { const k = b.stt_key.trim(); if (k && !/^gsk_[\w-]{20,}$/.test(k)) throw new Error("Это не похоже на ключ Groq: он начинается с gsk_"); patch.stt_key = k || null; }
+      if (typeof b.wa_only === "string") patch.wa_only = b.wa_only.slice(0, 300).trim() || null;
       if (typeof b.city === "string") patch.city = b.city.trim().slice(0, 60) || null;
       if (Array.isArray(b.catalog)) {
         if (b.catalog.length > 40) throw new Error("В каталоге не больше 40 позиций");

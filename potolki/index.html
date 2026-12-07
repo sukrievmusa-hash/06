@@ -292,6 +292,26 @@ ol.howto{margin:8px 0;padding-left:22px}
 .fun2{display:grid;gap:8px;margin-top:10px}.fun2 div{display:grid;grid-template-columns:120px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px}.fun2 i{display:block;height:22px;border-radius:6px;background:var(--c)}.fun2 b{text-align:right}.fun2 small{color:var(--mute);font-weight:500}
 .wk{display:flex;gap:8px;align-items:flex-end;height:130px;margin-top:10px}.wk div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:12px}.wk i{width:100%;max-width:34px;background:#2e6f8e;border-radius:6px 6px 0 0}.wk span{color:var(--mute)}
 @media(max-width:900px){.plan3{grid-template-columns:minmax(0,1fr)}.fun2 div{grid-template-columns:96px minmax(0,1fr) 62px}}
+.dh h1{font-size:26px}.dh{margin-bottom:10px}.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--soft);border:1px solid var(--line);border-radius:14px;margin:10px 0}.seg.two{grid-template-columns:1fr 1fr}
+.seg button{padding:10px 4px;border:0;background:none;border-radius:10px;font-weight:600;font-size:13px;color:var(--mute);min-height:44px}.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}.tabular{font-variant-numeric:tabular-nums}
+.dcs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}.dc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:6px;cursor:pointer}.dc p{margin:0;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r1{display:flex;gap:8px;align-items:baseline;justify-content:space-between;font-size:15px;font-weight:600}.r1 .dot{color:var(--line)}.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px}.ok{color:var(--ok)}.late{color:var(--red)!important}
+.r3{display:flex;gap:8px;align-items:center;justify-content:space-between;padding-top:4px}.who{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt{display:flex;gap:8px;flex:none}
+.mb{min-height:38px;padding:0 12px;border-radius:10px;background:var(--soft);border:0;font-weight:600;font-size:13px;color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}.mb.dk{background:var(--ink);color:var(--panel)}
+.pill{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);font-weight:500}.pill i{width:7px;height:7px;border-radius:50%;background:var(--warn);animation:pd 1.6s infinite}.pill.due{color:var(--warn);background:rgba(184,107,0,.12);padding:3px 10px;border-radius:99px}.pill.live i{background:var(--ok)}@keyframes pd{50%{opacity:.35}}
+.dempty{padding:50px 10px;text-align:center;grid-column:1/-1}
+#sbk{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60}#sbk.hidden,#sheet.hidden{display:none}
+#sheet{position:fixed;left:0;right:0;bottom:0;height:92%;max-width:560px;margin:0 auto;background:var(--panel);border-radius:22px 22px 0 0;z-index:61;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:su .24s cubic-bezier(.22,1,.36,1)}@keyframes su{from{transform:translateY(100%)}}
+.grab{height:22px;display:flex;justify-content:center;align-items:center;cursor:pointer;flex:none}.grab:before{content:"";width:40px;height:4px;border-radius:9px;background:var(--line)}
+#shead{padding:0 18px 10px;border-bottom:1px solid var(--line);flex:none}.sh1{display:flex;gap:10px;align-items:center;justify-content:space-between}.sh1 h2{font-size:17px;margin:0}.sh1 small{font-size:11px;color:var(--mute);font-weight:600}
+#sbody{flex:1;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;min-height:0}#sfoot{padding:10px 18px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex:none}
+.smsgs{display:grid;gap:10px;align-content:start;overflow:auto;flex:1}.mrow{display:flex;flex-direction:column}.mrow.l{align-items:flex-start}.mrow.r{align-items:flex-end}.mrow small{font-size:10.5px;color:var(--mute);margin-top:3px}
+.mb2{max-width:85%;padding:9px 13px;border-radius:16px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}.mb2.client{background:var(--soft);border-bottom-left-radius:4px}.mb2.bot{background:var(--bot);border-bottom-right-radius:4px}.mb2.manager{background:var(--man);border-bottom-right-radius:4px}.sys{text-align:center;font-size:11.5px;color:var(--mute)}
+.bnr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:13px}.bnr i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px}.bnr button{border:0;background:none;font-weight:700;text-decoration:underline;color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.chips button{flex:none;border:0;background:var(--soft);border-radius:99px;padding:8px 12px;font-size:12px;font-weight:600;color:var(--ink)}
+.sendrow{display:flex;gap:8px;align-items:flex-end}.sendrow textarea{flex:1;min-height:44px;max-height:120px;border-radius:12px;border:1px solid var(--line);padding:10px;font:inherit;background:var(--panel);color:var(--ink);resize:none}
+.info .ir{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.info .ir span{color:var(--mute)}.info .ir b{text-align:right;font-weight:600}.sh3{margin:16px 0 8px;font-size:14px}
+.grpbt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grpbt button{min-height:44px;border:1px solid var(--line);background:var(--soft);border-radius:10px;font-weight:600;font-size:13px;color:var(--ink)}.grpbt button.on{background:var(--ink);color:var(--panel)}.dl2{display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:13px;color:var(--mute)}.dl2 input{min-height:44px;max-width:220px}
 </style>
 </head>
 <body>
@@ -351,7 +371,7 @@ ol.howto{margin:8px 0;padding-left:22px}
  </header>
  <div class="page">
   <section id="t-dash" style="height:100%"><div class="wrap" id="dash"></div></section>
-  <section id="t-board" class="hidden" style="height:100%"><div class="board" id="board"></div></section>
+  <section id="t-board" class="hidden" style="height:100%;overflow:auto"><div class="wrap" id="funbox" style="padding-bottom:0;height:auto;min-height:0"></div><div class="board" id="board" style="height:72vh;min-height:420px"></div></section>
   <section id="t-fin" class="hidden" style="height:100%"><div class="wrap" id="fin"></div></section>
   <section id="t-leads" class="leads hidden">
    <aside class="side">
@@ -381,6 +401,7 @@ ol.howto{margin:8px 0;padding-left:22px}
 </div>
 <div class="toast" id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<div id="sbk" class="hidden"></div><section id="sheet" class="hidden"><div class="grab" data-close></div><div id="shead"></div><div id="sbody"></div><div id="sfoot"></div></section>
 <script>
 {
 const API='https://qvguiecmgleynqorexcs.supabase.co/functions/v1/potolki-bot';
@@ -547,39 +568,88 @@ async function renderSettings(){const s=await api('settings');INFO.s=s;
 /* dashboard + board */
 const FUN=[['new','Бот ведёт диалог','#b86b00'],['ready','Передано сметчику','#2e6f8e'],['measure','Замер назначен','#6d4c9f'],['done','Замер проведён','#0d6b63'],['deal','Договор','#1d8a4e'],['lost','Отказ','#8a949b']];
 const real=()=>LEADS.filter(l=>l.tg_username!=='test_crm');
+const TEMPS=[['hot','На замер'],['remind','Напомнить'],['bot','Бот общается'],['info','Интересуются']];
+const tempOf=l=>l.temp||(['ready','measure'].includes(l.status)||l.priority==='hot'?'hot':l.status==='done'||l.priority==='warm'?'remind':'info');
+const grpOf=l=>{const t=tempOf(l);return t==='info'&&!l.temp&&l.status==='new'&&l.bot_on?'bot':t};
+const dShort=d=>d?new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'';
+const dRel=d=>{if(!d)return'';const T=todayISO(),t2=new Date(Date.now()+5*3600e3+864e5).toISOString().slice(0,10);return d<T?'Просрочено · '+dShort(d):d===T?'Сегодня':d===t2?'Завтра':dShort(d)};
+let DT=(()=>{try{return localStorage.getItem('potolki_dt')||'hot'}catch(e){return'hot'}})(),SH=null;
 const PAPI=API.replace('potolki-bot','potolki-plan');
 const todayISO=()=>new Date(Date.now()+5*3600e3).toISOString().slice(0,10);
-const TEMPS=[['hot','🔥 Горячие','Ехать на замер или звонить','#c0392b'],['remind','⏰ Напомнить','Позвонить в назначенный день','#b86b00'],['info','💬 Просто интересуются','Пока присматриваются','#2e6f8e']];
-const tempOf=l=>l.temp||(['ready','measure'].includes(l.status)||l.priority==='hot'?'hot':l.status==='done'||l.priority==='warm'?'remind':'info');
-const dShort=d=>d?new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'';
-async function planSave(id,patch){try{const r=await fetch(PAPI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:CODE,id,...patch})});const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||'Ошибка');await loadList();toast('Сохранено')}catch(e){toast(e.message)}}
+async function planSave(id,patch,quiet){try{const r=await fetch(PAPI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:CODE,id,...patch})});const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||'Ошибка');await loadList();if(!quiet)toast('Сохранено')}catch(e){toast(e.message)}}
+const phDigits=l=>(l.phone||'').replace(/\D/g,'');
+const areaTxt=l=>l.area_m2?l.area_m2+' м²':(l.area_text||'');
+const sumTxt=l=>[areaTxt(l),l.stage,l.when_text&&'монтаж: '+l.when_text].filter(Boolean).join(' · ')||'Бот ещё собирает данные';
+const addrTxt=l=>[l.district,l.address].filter(Boolean).join(', ')||'адрес уточняется';
+const remindDraft=l=>`${l.name||'Здравствуйте'}, здравствуйте! Напоминаю по расчёту натяжных потолков${areaTxt(l)?` (${areaTxt(l)})`:''}. Удобно записать вас на бесплатный замер?`;
+function dCard(l){const g=grpOf(l),late=l.next_at&&l.next_at<todayISO(),tod=l.next_at===todayISO();
+ const when=l.measure_at&&g==='hot'?new Date(l.measure_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Almaty'}):(dRel(l.next_at)||'без даты');
+ let r1,r3;const call=phDigits(l).length>=10?`<a class="mb" href="tel:+${phDigits(l)}" data-x>Позвонить</a>`:'';
+ if(g==='hot'){r1=`<div class="r1"><span class="mono ok${late?' late':''}">${esc(when)}</span><span class="dot">·</span><span>${esc(addrTxt(l))}</span></div>`;r3=`<div class="r3"><span class="who">${esc(who(l))}</span><span class="bt">${call}<button class="mb dk" data-open="${l.id}" data-x>Чат и инфо</button></span></div>`}
+ else if(g==='remind'){r1=`<div class="r1"><b>${esc(who(l))}</b><span class="pill${late||tod?' due':''}">${late||tod?'<i></i>':''}${esc(dRel(l.next_at)||'без даты')}</span></div>`;r3=`<div class="r3"><span></span><span class="bt"><button class="mb${late||tod?' dk':''}" data-open="${l.id}" data-rem="1" data-x>Напомнить в WhatsApp</button></span></div>`}
+ else if(g==='bot'){r1=`<div class="r1"><b>${esc(who(l))}</b><span class="pill live"><i></i>Бот общается · ${ago(l.last_at)}</span></div>`;r3=`<div class="r3"><span></span><span class="bt"><button class="mb" data-open="${l.id}" data-take="1" data-x>Перехватить</button><button class="mb dk" data-hot="${l.id}" data-x>В замер</button></span></div>`}
+ else{r1=`<div class="r1"><b>${esc(who(l))}</b><span class="pill">${esc(dRel(l.next_at)||ago(l.last_at))}</span></div>`;r3=`<div class="r3"><span class="who">${esc(addrTxt(l))}</span><span class="bt"><button class="mb dk" data-open="${l.id}" data-x>Чат и инфо</button></span></div>`}
+ return`<article class="dc" data-open="${l.id}">${r1}<p>${esc(sumTxt(l))}</p>${r3}</article>`}
 function renderDash(){if(document.activeElement&&$('#dash').contains(document.activeElement)&&document.activeElement.matches('input,select'))return;
- const L=real(),T=todayISO(),n=k=>L.filter(l=>l.status===k).length;
- const act=L.filter(l=>!['deal','lost'].includes(l.status));
- const grp=k=>act.filter(l=>tempOf(l)===k).sort((a,b)=>(a.next_at||'9999').localeCompare(b.next_at||'9999')||new Date(b.last_at)-new Date(a.last_at));
- const due=act.filter(l=>tempOf(l)!=='info'&&l.next_at&&l.next_at<=T).sort((a,b)=>a.next_at.localeCompare(b.next_at));
- const nodate=act.filter(l=>tempOf(l)==='hot'&&!l.next_at).length;
+ const act=real().filter(l=>!['deal','lost'].includes(l.status));
+ const by=k=>act.filter(l=>grpOf(l)===k).sort((a,b)=>(a.next_at||'9999').localeCompare(b.next_at||'9999')||new Date(b.last_at)-new Date(a.last_at));
+ const T=todayISO(),due=act.filter(l=>['hot','remind'].includes(grpOf(l))&&l.next_at&&l.next_at<=T).length;
+ const list=by(DT);
+ $('#dash').innerHTML=`<div class="dh"><h1>Клиенты</h1><p class="note">${due?`Сегодня связаться: <b>${due}</b>`:'На сегодня звонков нет'}</p></div>
+ <nav class="seg">${TEMPS.map(([k,t])=>`<button data-seg="${k}" class="${DT===k?'on':''}">${t} <span class="tabular">${by(k).length}</span></button>`).join('')}</nav>
+ <div class="dcs">${list.length?list.map(dCard).join(''):`<div class="dempty"><b>В этом списке пока пусто</b><p class="note">Клиенты появятся здесь, когда бот их квалифицирует или сотрудник поставит метку #горячий в WhatsApp.</p></div>`}</div>
+ <p class="note" style="margin-top:14px">Из WhatsApp: в чате с клиентом напишите «#горячий 15.12», «#напомнить завтра» или «#интересуется», сообщение сразу удалится из чата.</p>`}
+function renderFun(){const L=real(),n=k=>L.filter(l=>l.status===k).length;
  const steps=[['Написали',L.length,'#2e6f8e'],['Бот собрал данные',L.filter(l=>l.status!=='new').length,'#6d4c9f'],['Замер назначен',L.filter(l=>['measure','done','deal'].includes(l.status)).length,'#b86b00'],['Замер проведён',L.filter(l=>['done','deal'].includes(l.status)).length,'#0d6b63'],['Договор',n('deal'),'#1d8a4e']];
  const mx=Math.max(1,steps[0][1]);
  const week=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()+5*3600e3-(6-i)*864e5).toISOString().slice(0,10);return[d,L.filter(l=>new Date(new Date(l.created_at).getTime()+5*3600e3).toISOString().slice(0,10)===d).length]});
  const wm=Math.max(1,...week.map(w=>w[1]));
- const h=new Date().getHours(),hi=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер';
- const card=l=>{const ph=(l.phone||'').replace(/\D/g,'');const late=l.next_at&&l.next_at<T,tod=l.next_at===T;
-  return`<div class="pc"><button class="pn" data-id="${l.id}"><span class="av" style="background:${color(l)};width:34px;height:34px;font-size:15px">${esc(ini(l))}</span><span><b>${esc(who(l))}</b><em>${[l.district,l.area_m2?l.area_m2+' м²':'',ago(l.last_at)].filter(Boolean).join(' · ')}</em></span></button>
-  <div class="pr"><label class="dl${late?' late':tod?' tod':''}"><span>${late?'Просрочено':tod?'Сегодня':'Дата'}</span><input type="date" data-nx="${l.id}" value="${l.next_at||''}"></label>
-  <select data-tp="${l.id}" aria-label="Группа">${TEMPS.map(t=>`<option value="${t[0]}"${tempOf(l)===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select>
-  ${ph.length>=10?`<a class="call" href="https://wa.me/${ph}" target="_blank" rel="noopener" title="Написать в WhatsApp">WA</a><a class="call" href="tel:+${ph}" title="Позвонить">📞</a>`:''}</div></div>`};
- $('#dash').innerHTML=`<div class="hero"><div style="position:relative;z-index:1"><h1>${hi}!</h1><p>${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})} · ${due.length?`сегодня связаться: <b>${due.length}</b>`:'на сегодня звонков нет'}${nodate?` · горячих без даты: <b>${nodate}</b>`:''}</p></div>
-  <div class="acts"><button class="btn" data-go="leads">${ic('chat')}Все заявки</button><button class="btn ghost" data-xl="leads">${ic('xl')}В Excel</button></div></div>
- <div class="box"><h2>Сегодня и просрочено</h2>${due.length?`<div class="plan1">${due.map(card).join('')}</div>`:'<div class="nocards">Некому звонить сегодня. Поставьте дату у клиента ниже, и он появится здесь в этот день 👌</div>'}</div>
- <div class="dgrid"><div class="box"><h2>Воронка</h2><div class="fun2">${steps.map(([t,v,c],i)=>`<div style="--c:${c}"><span>${t}</span><i style="width:${Math.max(3,v/mx*100)}%"></i><b>${v}${i&&steps[i-1][1]?` <small>${Math.round(v/steps[i-1][1]*100)}%</small>`:''}</b></div>`).join('')}</div><p class="note" style="margin-top:8px">Проценты от предыдущего шага. Отказов: ${n('lost')}.</p></div>
- <div class="box"><h2>Новые клиенты за 7 дней</h2><div class="wk">${week.map(([d,v])=>`<div><b>${v}</b><i style="height:${Math.max(4,v/wm*80)}px"></i><span>${new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short'})}</span></div>`).join('')}</div></div></div>
- <p class="note" style="margin:0 0 10px">Из WhatsApp: в чате с клиентом напишите «#горячий 15.12», «#напомнить завтра» или «#интересуется». Клиент попадёт в нужный список, а сообщение сразу удалится из чата.</p><div class="plan3">${TEMPS.map(([k,t,sub,c])=>{const A=grp(k);return`<div class="box pcol" style="--c:${c}"><h2>${t} <span class="cnt">${A.length}</span></h2><p class="note">${sub}</p><div class="plan1">${A.length?A.map(card).join(''):'<div class="nocards">Пусто</div>'}</div></div>`}).join('')}</div>`}
-function renderBoard(){const L=real();
+ $('#funbox').innerHTML=`<div class="dgrid"><div class="box"><h2>Воронка</h2><div class="fun2">${steps.map(([t,v,c],i)=>`<div style="--c:${c}"><span>${t}</span><i style="width:${Math.max(3,v/mx*100)}%"></i><b>${v}${i&&steps[i-1][1]?` <small>${Math.round(v/steps[i-1][1]*100)}%</small>`:''}</b></div>`).join('')}</div><p class="note" style="margin-top:8px">Проценты от предыдущего шага. Отказов: ${n('lost')}.</p></div>
+ <div class="box"><h2>Новые клиенты за 7 дней</h2><div class="wk">${week.map(([d,v])=>`<div><b>${v}</b><i style="height:${Math.max(4,v/wm*80)}px"></i><span>${new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short'})}</span></div>`).join('')}</div></div></div>`}
+/* шторка клиента */
+const CHIPS=[['Подтвердить замер',l=>`Здравствуйте, ${l.name||''}! Подтверждаем бесплатный замер${l.measure_at?' ('+new Date(l.measure_at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Almaty'})+')':''}. Мастер привезёт образцы.`],['Напомнить (RU)',remindDraft],['Еске салу (KZ)',l=>`Сәлеметсіз бе, ${l.name||''}! Төбе есебі бойынша еске салып жатырмын. Тегін өлшеуге қашан ыңғайлы?`],['Уточнить адрес',l=>`${l.name||'Здравствуйте'}, подскажите, пожалуйста, точный адрес (улица, дом, квартира), чтобы закрепить время замера.`]];
+const sheetLead=()=>LEADS.find(l=>l.id===SH?.id);
+async function openSheet(id,tab,draft,take){SH={id,tab:tab||'chat',msgs:[],draft:draft||''};$('#sbk').classList.remove('hidden');$('#sheet').classList.remove('hidden');renderSheet();
+ if(take){const l=sheetLead();if(l&&l.bot_on)await planBot(id,false)}
+ await loadSheetMsgs()}
+function closeSheet(){SH=null;$('#sbk').classList.add('hidden');$('#sheet').classList.add('hidden')}
+async function planBot(id,on){try{await api('update',{id,patch:{bot_on:on}});await loadList();if(SH)renderSheet()}catch(e){toast(e.message)}}
+async function loadSheetMsgs(){if(!SH)return;try{const j=await api('lead',{id:SH.id});if(!SH)return;SH.msgs=j.messages||[];paintMsgs()}catch(e){toast(e.message)}}
+function paintMsgs(){const el=$('#smsgs');if(!el||!SH)return;const l=sheetLead()||{};el.innerHTML=SH.msgs.map(m=>m.role==='system'?`<div class="sys">${esc(m.text)}</div>`:`<div class="mrow ${m.role==='client'?'l':'r'}"><div class="mb2 ${m.role}">${esc(m.text)}</div><small>${m.role==='client'?esc(who(l)):m.role==='manager'?'Вы':'ИИ-бот'} · ${new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Almaty'})}</small></div>`).join('')||'<p class="note">Переписки пока нет</p>';el.scrollTop=el.scrollHeight}
+function renderSheet(){const l=sheetLead();if(!l||!SH)return;const g=grpOf(l),gl={hot:'На замер',remind:'Ждёт напоминания',bot:'Бот общается',info:'Интересуется'}[g];
+ const wa=!!l.wa_chat,keep=$('#sin')?$('#sin').value:SH.draft;
+ $('#shead').innerHTML=`<div class="sh1"><div style="min-width:0"><h2>${esc(who(l))} <small>· ${gl}</small></h2><p class="mono note">${esc(l.phone||(l.tg_username?'@'+l.tg_username:''))}</p></div>${phDigits(l).length>=10?`<a class="mb" href="tel:+${phDigits(l)}">Позвонить</a>`:''}</div>
+ <div class="seg two"><button data-st="chat" class="${SH.tab==='chat'?'on':''}">Чат ${wa?'WhatsApp':'Telegram'}</button><button data-st="info" class="${SH.tab==='info'?'on':''}">Сводка от бота</button></div>`;
+ if(SH.tab==='chat'){
+  $('#sbody').innerHTML=`${l.bot_on&&(wa||l.tg_chat_id)?`<div class="bnr"><span><i></i>Диалог ведёт ИИ-бот</span><button data-take>Перехватить</button></div>`:(wa||l.tg_chat_id)?`<div class="bnr"><span>Бот молчит, отвечаете вы</span><button data-back>Вернуть бота</button></div>`:''}<div id="smsgs" class="smsgs"></div>`;
+  $('#sfoot').innerHTML=`<div class="chips">${CHIPS.map((c,i)=>`<button data-chip="${i}">${c[0]}</button>`).join('')}</div><div class="sendrow"><textarea id="sin" rows="1" placeholder="Сообщение клиенту…">${esc(keep)}</textarea><button class="btn red" id="ssend">Отправить</button></div>`;
+  paintMsgs();if(SH.draft){SH.draft=''}}
+ else{const row=(k,v)=>`<div class="ir"><span>${k}</span><b>${esc(v||'—')}</b></div>`;
+  $('#sbody').innerHTML=`<div class="info">${row('Адрес',addrTxt(l)==='адрес уточняется'?'':addrTxt(l))}${row('Площадь',areaTxt(l))}${row('Стадия ремонта',l.stage)}${row('Когда монтаж',l.when_text)}${row('Сметчик',(EST.find(e=>e.id===l.estimator_id)||{}).name)}${row('Заметка',l.note)}</div>
+  <h3 class="sh3">Список и дата</h3><div class="grpbt">${TEMPS.filter(t=>t[0]!=='bot').map(([k,t])=>`<button data-setg="${k}" class="${g===k?'on':''}">${t}</button>`).join('')}</div>
+  <label class="dl2">Дата связи<input type="date" id="sdate" value="${l.next_at||''}"></label>
+  <p class="note" style="margin-top:12px">Остальные поля (имя, район, статус, сметчик) меняются в разделе «Заявки».</p>`;
+  $('#sfoot').innerHTML=`<button class="btn" data-full>Открыть полную заявку</button>`}}
+async function sendSheet(){const l=sheetLead(),inp=$('#sin');if(!l||!inp)return;const t=inp.value.trim();if(!t)return;$('#ssend').disabled=true;
+ try{await api('reply',{id:l.id,text:t});inp.value='';if(l.bot_on&&(l.wa_chat||l.tg_chat_id))await api('update',{id:l.id,patch:{bot_on:false}});await loadList();await loadSheetMsgs();renderSheet();toast('Отправлено')}catch(e){toast(e.message)}finally{if($('#ssend'))$('#ssend').disabled=false}}
+$('#sheet').onclick=e=>{if(e.target.closest('[data-close]'))return closeSheet();const t=e.target.closest('button');if(!t||!SH)return;const l=sheetLead();
+ if(t.dataset.st){SH.tab=t.dataset.st;renderSheet();if(SH.tab==='chat')loadSheetMsgs()}
+ else if(t.dataset.chip!==undefined){$('#sin').value=CHIPS[+t.dataset.chip][1](l);$('#sin').focus()}
+ else if(t.id==='ssend')sendSheet();
+ else if(t.dataset.take!==undefined)planBot(l.id,false);
+ else if(t.dataset.back!==undefined)planBot(l.id,true);
+ else if(t.dataset.setg){planSave(l.id,{temp:t.dataset.setg}).then(()=>renderSheet())}
+ else if(t.dataset.full!==undefined){const id=l.id;closeSheet();goTab('leads');openLead(id)}
+ else if(t.dataset.close!==undefined)closeSheet()};
+$('#sheet').onchange=e=>{if(e.target.id==='sdate'&&SH)planSave(SH.id,{next_at:e.target.value||null}).then(()=>renderSheet())};
+$('#sbk').onclick=closeSheet;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH)closeSheet()});
+setInterval(()=>{if(SH&&SH.tab==='chat'&&!document.hidden)loadSheetMsgs()},8000);
+function renderBoard(){const L=real();renderFun();
  $('#board').innerHTML=FUN.filter(f=>f[0]!=='lost').map(([k,t,c])=>{const A=L.filter(l=>l.status===k);
   return`<div class="col" style="--c:${c}"><h3><span>${t}</span><span>${A.length}</span></h3><div class="cards">${A.length?A.map(l=>`<div class="card" data-id="${l.id}"><b><span>${esc(who(l))}</span>${l.priority==='hot'?'<span class="hot">Срочно</span>':''}</b><span class="marks">${marks(l)}</span><small class="note">${l.district?esc(l.district)+' · ':''}${ago(l.last_at)}</small><select class="mv" data-mv="${l.id}" aria-label="Перенести"><option>Перенести в…</option>${FUN.filter(f=>f[0]!==k).map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('')}</select></div>`).join(''):'<div class="nocards">Пусто</div>'}</div></div>`}).join('')}
-$('#dash').onchange=e=>{const i=e.target.closest('input[data-nx]'),t=e.target.closest('select[data-tp]');if(i)planSave(+i.dataset.nx,{next_at:i.value||null});if(t)planSave(+t.dataset.tp,{temp:t.value})};
-$('#dash').onclick=e=>{if(e.target.closest('a,input,select'))return;const g=e.target.closest('[data-go]');if(g)return goTab(g.dataset.go);if(e.target.closest('[data-xl]'))return exportLeads();const b=e.target.closest('button[data-id]');if(b){goTab('leads');openLead(+b.dataset.id)}};
+$('#dash').onclick=e=>{const g=e.target.closest('[data-go]');if(g)return goTab(g.dataset.go);const sg=e.target.closest('[data-seg]');if(sg){DT=sg.dataset.seg;try{localStorage.setItem('potolki_dt',DT)}catch(x){}return renderDash()}
+ if(e.target.closest('a[data-x]'))return;const h=e.target.closest('[data-hot]');if(h){e.stopPropagation();return planSave(+h.dataset.hot,{temp:'hot',next_at:todayISO()})}
+ const o=e.target.closest('[data-open]');if(o){const id=+o.dataset.open,l=LEADS.find(x=>x.id===id);openSheet(id,'chat',o.dataset.rem&&l?remindDraft(l):'',o.dataset.take)}};
 $('#board').onclick=e=>{if(e.target.closest('select'))return;const c=e.target.closest('.card');if(c){goTab('leads');openLead(+c.dataset.id)}};
 $('#board').onchange=async e=>{const s=e.target.closest('select[data-mv]');if(!s||!FUN.some(f=>f[0]===s.value))return;try{await api('update',{id:+s.dataset.mv,patch:{status:s.value}});toast('Перенесено: '+ST[s.value]);await loadList()}catch(err){toast(err.message)}};
 

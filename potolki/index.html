@@ -284,6 +284,14 @@ ol.howto{margin:8px 0;padding-left:22px}
 .top{padding-top:env(safe-area-inset-top)}
 .ios{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--panel);color:var(--ink);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);z-index:95}
 .ios b{display:block;margin-bottom:6px}
+.plan1{display:grid;gap:10px;margin-top:10px}.plan3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.pcol{border-top:4px solid var(--c)}.pcol h2{display:flex;gap:8px;align-items:center}.cnt{background:var(--c);color:#fff;border-radius:99px;font:700 13px Manrope,sans-serif;padding:2px 9px}
+.pc{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:8px}.pn{display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:none;border:0;padding:2px;min-height:44px}.pn em{font-style:normal;font-size:12px;color:var(--mute);display:block}
+.pr{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.pr select,.pr input{min-height:38px;font-size:14px}.dl{display:flex;flex-direction:column;font-size:11px;color:var(--mute)}.dl.late span{color:#c0392b;font-weight:700}.dl.tod span{color:#b86b00;font-weight:700}
+.call{min-width:38px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:13px;text-decoration:none;color:inherit}
+.fun2{display:grid;gap:8px;margin-top:10px}.fun2 div{display:grid;grid-template-columns:120px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px}.fun2 i{display:block;height:22px;border-radius:6px;background:var(--c)}.fun2 b{text-align:right}.fun2 small{color:var(--mute);font-weight:500}
+.wk{display:flex;gap:8px;align-items:flex-end;height:130px;margin-top:10px}.wk div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:12px}.wk i{width:100%;max-width:34px;background:#2e6f8e;border-radius:6px 6px 0 0}.wk span{color:var(--mute)}
+@media(max-width:900px){.plan3{grid-template-columns:minmax(0,1fr)}.fun2 div{grid-template-columns:96px minmax(0,1fr) 62px}}
 </style>
 </head>
 <body>
@@ -539,23 +547,39 @@ async function renderSettings(){const s=await api('settings');INFO.s=s;
 /* dashboard + board */
 const FUN=[['new','Бот ведёт диалог','#b86b00'],['ready','Передано сметчику','#2e6f8e'],['measure','Замер назначен','#6d4c9f'],['done','Замер проведён','#0d6b63'],['deal','Договор','#1d8a4e'],['lost','Отказ','#8a949b']];
 const real=()=>LEADS.filter(l=>l.tg_username!=='test_crm');
-function renderDash(){const L=real(),n=k=>L.filter(l=>l.status===k).length,today=L.filter(l=>new Date(l.created_at).toDateString()===new Date().toDateString()).length;
- const done=n('done')+n('deal'),conv=L.length?Math.round(n('deal')/L.length*100):0,mx=Math.max(1,...FUN.map(f=>n(f[0])));
- const attn=L.filter(l=>l.status==='ready'||(l.status==='new'&&l.priority==='hot')||(l.last&&l.last.role==='client'&&!l.bot_on)).slice(0,6);
- const K=(c,t,v,s,i)=>`<div class="kpi" style="--c:${c}"><span class="kic">${ic(i)}</span><span>${t}</span><b>${v}</b><small>${s}</small></div>`;
- const h=new Date().getHours(),hi=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер',S=INFO.s||{};
- const ch=(on,t)=>`<span class="chip${on?'':' off'}"><i></i>${t}</span>`;
- $('#dash').innerHTML=`<div class="hero"><div style="position:relative;z-index:1"><h1>${hi}!</h1><p>${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})} · ИИ-менеджер отвечает клиентам и передаёт заявки сметчикам.</p>
-  <div class="chips">${ch(!!INFO.bot_username,INFO.bot_username?'Telegram: работает':'Telegram: не подключён')}${ROLE==='owner'?ch(!!S.wa_id,S.wa_id?'WhatsApp: подключён':'WhatsApp: не подключён'):''}${ch(true,'Заявок всего: '+L.length)}</div></div>
-  <div class="acts"><button class="btn" data-go="leads">${ic('chat')}Открыть заявки</button><button class="btn ghost" data-go="test">${ic('bot')}Проверить бота</button><button class="btn ghost" data-xl="leads">${ic('xl')}Заявки в Excel</button></div></div>
- <div class="kpis">${K('#b86b00','Новых сегодня',today,'клиентов написало боту','user')+K('#2e6f8e','У сметчиков',n('ready')+n('measure'),'ждут замера','pin')+K('#6d4c9f','Замеров проведено',n('done')+n('deal'),'из '+L.length+' заявок','area')+K('#1d8a4e','Договоров',n('deal'),'конверсия '+conv+'%','ok')}</div>
- <div class="dgrid"><div class="box"><h2>Воронка заявок</h2><div class="fun">${FUN.map(([k,t,c])=>`<div style="--c:${c}"><span>${t}</span><i style="width:${Math.max(2,n(k)/mx*100)}%"></i><b>${n(k)}</b></div>`).join('')}</div></div>
- <div class="box"><h2>Требует внимания</h2><div class="todo">${attn.length?attn.map(l=>`<button data-id="${l.id}"><span class="av" style="background:${color(l)};width:38px;height:38px;font-size:16px">${esc(ini(l))}</span><span><b>${esc(who(l))}</b><em>${l.status==='ready'?'Ждёт, пока сметчик свяжется':l.priority==='hot'?'Срочная заявка':'Клиент ждёт ответа менеджера'} · ${ago(l.last_at)}</em></span></button>`).join(''):'<div class="nocards">Всё спокойно, срочного нет 👌</div>'}</div></div></div>
- <div class="box"><h2>Последние сообщения</h2><div class="todo">${L.filter(l=>l.last).slice(0,6).map(l=>`<button data-id="${l.id}"><span class="av" style="background:${color(l)};width:38px;height:38px;font-size:16px">${esc(ini(l))}</span><span style="min-width:0"><b>${esc(who(l))}</b><em style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${({client:'Клиент',bot:'Бот',manager:'Вы'}[l.last.role]||'')}: ${esc(l.last.text)} · ${ago(l.last_at)}</em></span></button>`).join('')||'<div class="nocards">Сообщений пока нет</div>'}</div></div>`}
+const PAPI=API.replace('potolki-bot','potolki-plan');
+const todayISO=()=>new Date(Date.now()+5*3600e3).toISOString().slice(0,10);
+const TEMPS=[['hot','🔥 Горячие','Ехать на замер или звонить','#c0392b'],['remind','⏰ Напомнить','Позвонить в назначенный день','#b86b00'],['info','💬 Просто интересуются','Пока присматриваются','#2e6f8e']];
+const tempOf=l=>l.temp||(['ready','measure'].includes(l.status)||l.priority==='hot'?'hot':l.status==='done'||l.priority==='warm'?'remind':'info');
+const dShort=d=>d?new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'';
+async function planSave(id,patch){try{const r=await fetch(PAPI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:CODE,id,...patch})});const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||'Ошибка');await loadList();toast('Сохранено')}catch(e){toast(e.message)}}
+function renderDash(){if(document.activeElement&&$('#dash').contains(document.activeElement)&&document.activeElement.matches('input,select'))return;
+ const L=real(),T=todayISO(),n=k=>L.filter(l=>l.status===k).length;
+ const act=L.filter(l=>!['deal','lost'].includes(l.status));
+ const grp=k=>act.filter(l=>tempOf(l)===k).sort((a,b)=>(a.next_at||'9999').localeCompare(b.next_at||'9999')||new Date(b.last_at)-new Date(a.last_at));
+ const due=act.filter(l=>tempOf(l)!=='info'&&l.next_at&&l.next_at<=T).sort((a,b)=>a.next_at.localeCompare(b.next_at));
+ const nodate=act.filter(l=>tempOf(l)==='hot'&&!l.next_at).length;
+ const steps=[['Написали',L.length,'#2e6f8e'],['Бот собрал данные',L.filter(l=>l.status!=='new').length,'#6d4c9f'],['Замер назначен',L.filter(l=>['measure','done','deal'].includes(l.status)).length,'#b86b00'],['Замер проведён',L.filter(l=>['done','deal'].includes(l.status)).length,'#0d6b63'],['Договор',n('deal'),'#1d8a4e']];
+ const mx=Math.max(1,steps[0][1]);
+ const week=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()+5*3600e3-(6-i)*864e5).toISOString().slice(0,10);return[d,L.filter(l=>new Date(new Date(l.created_at).getTime()+5*3600e3).toISOString().slice(0,10)===d).length]});
+ const wm=Math.max(1,...week.map(w=>w[1]));
+ const h=new Date().getHours(),hi=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер';
+ const card=l=>{const ph=(l.phone||'').replace(/\D/g,'');const late=l.next_at&&l.next_at<T,tod=l.next_at===T;
+  return`<div class="pc"><button class="pn" data-id="${l.id}"><span class="av" style="background:${color(l)};width:34px;height:34px;font-size:15px">${esc(ini(l))}</span><span><b>${esc(who(l))}</b><em>${[l.district,l.area_m2?l.area_m2+' м²':'',ago(l.last_at)].filter(Boolean).join(' · ')}</em></span></button>
+  <div class="pr"><label class="dl${late?' late':tod?' tod':''}"><span>${late?'Просрочено':tod?'Сегодня':'Дата'}</span><input type="date" data-nx="${l.id}" value="${l.next_at||''}"></label>
+  <select data-tp="${l.id}" aria-label="Группа">${TEMPS.map(t=>`<option value="${t[0]}"${tempOf(l)===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select>
+  ${ph.length>=10?`<a class="call" href="https://wa.me/${ph}" target="_blank" rel="noopener" title="Написать в WhatsApp">WA</a><a class="call" href="tel:+${ph}" title="Позвонить">📞</a>`:''}</div></div>`};
+ $('#dash').innerHTML=`<div class="hero"><div style="position:relative;z-index:1"><h1>${hi}!</h1><p>${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})} · ${due.length?`сегодня связаться: <b>${due.length}</b>`:'на сегодня звонков нет'}${nodate?` · горячих без даты: <b>${nodate}</b>`:''}</p></div>
+  <div class="acts"><button class="btn" data-go="leads">${ic('chat')}Все заявки</button><button class="btn ghost" data-xl="leads">${ic('xl')}В Excel</button></div></div>
+ <div class="box"><h2>Сегодня и просрочено</h2>${due.length?`<div class="plan1">${due.map(card).join('')}</div>`:'<div class="nocards">Некому звонить сегодня. Поставьте дату у клиента ниже, и он появится здесь в этот день 👌</div>'}</div>
+ <div class="dgrid"><div class="box"><h2>Воронка</h2><div class="fun2">${steps.map(([t,v,c],i)=>`<div style="--c:${c}"><span>${t}</span><i style="width:${Math.max(3,v/mx*100)}%"></i><b>${v}${i&&steps[i-1][1]?` <small>${Math.round(v/steps[i-1][1]*100)}%</small>`:''}</b></div>`).join('')}</div><p class="note" style="margin-top:8px">Проценты от предыдущего шага. Отказов: ${n('lost')}.</p></div>
+ <div class="box"><h2>Новые клиенты за 7 дней</h2><div class="wk">${week.map(([d,v])=>`<div><b>${v}</b><i style="height:${Math.max(4,v/wm*80)}px"></i><span>${new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short'})}</span></div>`).join('')}</div></div></div>
+ <div class="plan3">${TEMPS.map(([k,t,sub,c])=>{const A=grp(k);return`<div class="box pcol" style="--c:${c}"><h2>${t} <span class="cnt">${A.length}</span></h2><p class="note">${sub}</p><div class="plan1">${A.length?A.map(card).join(''):'<div class="nocards">Пусто</div>'}</div></div>`}).join('')}</div>`}
 function renderBoard(){const L=real();
  $('#board').innerHTML=FUN.filter(f=>f[0]!=='lost').map(([k,t,c])=>{const A=L.filter(l=>l.status===k);
   return`<div class="col" style="--c:${c}"><h3><span>${t}</span><span>${A.length}</span></h3><div class="cards">${A.length?A.map(l=>`<div class="card" data-id="${l.id}"><b><span>${esc(who(l))}</span>${l.priority==='hot'?'<span class="hot">Срочно</span>':''}</b><span class="marks">${marks(l)}</span><small class="note">${l.district?esc(l.district)+' · ':''}${ago(l.last_at)}</small><select class="mv" data-mv="${l.id}" aria-label="Перенести"><option>Перенести в…</option>${FUN.filter(f=>f[0]!==k).map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('')}</select></div>`).join(''):'<div class="nocards">Пусто</div>'}</div></div>`}).join('')}
-$('#dash').onclick=e=>{const g=e.target.closest('[data-go]');if(g)return goTab(g.dataset.go);if(e.target.closest('[data-xl]'))return exportLeads();const b=e.target.closest('button[data-id]');if(b){goTab('leads');openLead(+b.dataset.id)}};
+$('#dash').onchange=e=>{const i=e.target.closest('input[data-nx]'),t=e.target.closest('select[data-tp]');if(i)planSave(+i.dataset.nx,{next_at:i.value||null});if(t)planSave(+t.dataset.tp,{temp:t.value})};
+$('#dash').onclick=e=>{if(e.target.closest('a,input,select'))return;const g=e.target.closest('[data-go]');if(g)return goTab(g.dataset.go);if(e.target.closest('[data-xl]'))return exportLeads();const b=e.target.closest('button[data-id]');if(b){goTab('leads');openLead(+b.dataset.id)}};
 $('#board').onclick=e=>{if(e.target.closest('select'))return;const c=e.target.closest('.card');if(c){goTab('leads');openLead(+c.dataset.id)}};
 $('#board').onchange=async e=>{const s=e.target.closest('select[data-mv]');if(!s||!FUN.some(f=>f[0]===s.value))return;try{await api('update',{id:+s.dataset.mv,patch:{status:s.value}});toast('Перенесено: '+ST[s.value]);await loadList()}catch(err){toast(err.message)}};
 

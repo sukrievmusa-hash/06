@@ -358,7 +358,6 @@ ol.howto{margin:8px 0;padding-left:22px}
    <button data-t="dash" class="on"><svg class="i tic"><use href="#i-dash"/></svg><span>Обзор</span></button>
    <button data-t="board"><svg class="i tic"><use href="#i-board"/></svg><span>Воронка</span></button>
    <button data-t="leads"><svg class="i tic"><use href="#i-chat"/></svg><span>Заявки</span></button>
-   <button data-t="fin" class="own"><svg class="i tic"><use href="#i-fin"/></svg><span>Финансы</span></button>
    <button data-t="test"><svg class="i tic"><use href="#i-bot"/></svg><span>Бот</span></button>
    <button data-t="pay" class="own"><svg class="i tic"><use href="#i-card"/></svg><span>Оплата</span></button>
    <button data-t="settings" class="own"><svg class="i tic"><use href="#i-set"/></svg><span>Настройки</span></button>
@@ -747,7 +746,7 @@ async function renderPay(){const el=$('#pay');el.innerHTML='<p class="note">За
  if($('#reqCopy'))$('#reqCopy').onclick=()=>navigator.clipboard.writeText(b.pay_details).then(()=>toast('Реквизиты скопированы'),()=>toast('Не удалось скопировать'))}
 
 /* tour */
-const TOUR=[['dash','Обзор','Главное за день: новые клиенты, кто у сметчиков, договоры. Отсюда же быстрые кнопки.'],['leads','Заявки','Переписка бота с клиентом и всё, что он узнал: когда монтаж, площадь, стадия ремонта. Можно ответить самому, тогда бот замолчит.'],['board','Воронка','Все клиенты по этапам. Переносите карточку дальше, когда сметчик съездил на замер или подписан договор.'],['test','Бот','Проверьте ИИ-менеджера сами, написав ему как клиент.'],['fin','Финансы','Доходы по договорам и расходы, включая зарплаты. Есть выгрузка в Excel.'],['pay','Оплата','Сколько израсходовано на ИИ и WhatsApp в этом месяце и куда платить.'],['settings','Настройки','Telegram и WhatsApp, сметчики, правила для ИИ и код для сотрудников.']];
+const TOUR=[['dash','Обзор','Клиенты по спискам: на замер, напомнить, бот общается, интересуются. Нажмите на клиента, чтобы открыть чат.'],['leads','Заявки','Переписка бота с клиентом и всё, что он узнал: когда монтаж, площадь, стадия ремонта. Можно ответить самому, тогда бот замолчит.'],['board','Воронка','Все клиенты по этапам. Переносите карточку дальше, когда сметчик съездил на замер или подписан договор.'],['test','Бот','Проверьте ИИ-менеджера сами, написав ему как клиент.'],['pay','Оплата','Сколько израсходовано на ИИ и WhatsApp в этом месяце и куда платить.'],['settings','Настройки','Telegram и WhatsApp, сметчики, правила для ИИ и код для сотрудников.']];
 function tour(){const steps=TOUR.filter(t=>ROLE==='owner'||!['fin','pay','settings'].includes(t[0]));let i=0;
  let box=document.createElement('div');box.className='tour';document.body.appendChild(box);
  const end=()=>{document.querySelectorAll('.spot').forEach(x=>x.classList.remove('spot'));box.remove();try{localStorage.setItem('potolki_tour_done','1')}catch(e){}goTab('dash')};

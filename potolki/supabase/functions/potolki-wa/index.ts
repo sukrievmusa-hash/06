@@ -74,6 +74,15 @@ Deno.serve(async (req) => {
       }
       return new Response(JSON.stringify({ ok: true, status: true }), { headers: { "Content-Type": "application/json" } });
     }
+    if (u.typeWebhook === "incomingMessageReceived" && chatId.endsWith("@c.us")) {
+      // ответ сметчика на вопрос бота: первый ответ уходит клиенту (potolki-ask)
+      const m = u.messageData;
+      const tx = String(m?.textMessageData?.textMessage || m?.extendedTextMessageData?.text || "").trim();
+      if (tx) {
+        const ar = await fetch(`${URL_}/functions/v1/potolki-ask`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: req.headers.get("authorization") || "" }, body: JSON.stringify({ answer: { phone: chatId.replace("@c.us", ""), text: tx } }) }).then((r) => r.json()).catch(() => ({}));
+        if (ar?.handled) return new Response(JSON.stringify({ ok: true, ask: true }), { headers: { "Content-Type": "application/json" } });
+      }
+    }
     if (u.typeWebhook === "outgoingMessageReceived" && chatId.endsWith("@c.us")) {
       const m = u.messageData;
       const tx = String(m?.textMessageData?.textMessage || m?.extendedTextMessageData?.text || "").trim();
@@ -86,7 +95,12 @@ Deno.serve(async (req) => {
   } catch (e) { console.error("wa-tag", e); }
   const r = await fetch(`${URL_}/functions/v1/potolki-bot?wa=1`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: req.headers.get("authorization") || "" }, body: raw });
   const txt = await r.text();
-  // после ответа бота: разослать уведомления сметчикам о новых назначениях
+  // после ответа бота: разослать уведомления сметчикам о новых назначениях и вопросы, на которые бот не знает ответа
+  try {
+    const ask = fetch(`${URL_}/functions/v1/potolki-ask`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: req.headers.get("authorization") || "" }, body: JSON.stringify({ sweep: true }) }).catch(() => {});
+    // @ts-ignore EdgeRuntime
+    if (typeof EdgeRuntime !== "undefined" && EdgeRuntime.waitUntil) EdgeRuntime.waitUntil(ask);
+  } catch (_) { /* не критично */ }
   try {
     const sweep = fetch(`${URL_}/functions/v1/potolki-notify`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: req.headers.get("authorization") || "" }, body: JSON.stringify({ sweep: true }) }).catch(() => {});
     // @ts-ignore EdgeRuntime

@@ -129,7 +129,8 @@ async function handleWa(s: Settings, u: any) {
   const chatId: string = u?.senderData?.chatId || "";
   if (!chatId.endsWith("@c.us")) return; // группы и каналы не трогаем
   const only = waOnly(s);
-  if (only.length && !only.includes(chatId.replace("@c.us", ""))) return; // режим проверки: бот работает только с этими номерами
+  // тихий режим: с номерами не из списка бот не говорит, но чат записывается в CRM и сортируется по группам
+  const silent = only.length > 0 && !only.includes(chatId.replace("@c.us", ""));
   if (u.typeWebhook === "outgoingMessageReceived") {
     const tx = waText(u.messageData);
     let l = await waLead(chatId);
@@ -165,13 +166,14 @@ async function handleWa(s: Settings, u: any) {
   let l = await waLead(chatId);
   if (!l) {
     // любой новый личный чат: бот отвечает сразу, без ключевых слов
-    const { data: nl } = await sb.from("potolki_leads").insert({ tg_chat_id: 0, wa_chat: chatId, phone: "+" + chatId.replace("@c.us", "") }).select("*").single();
+    const { data: nl } = await sb.from("potolki_leads").insert({ tg_chat_id: 0, wa_chat: chatId, phone: "+" + chatId.replace("@c.us", ""), ...(silent ? { bot_on: false } : {}) }).select("*").single();
     l = nl;
+    if (silent) await addMsg(l.id, "system", "Бот в тихом режиме: не отвечает, только записывает и сортирует чат");
   }
   let voiceFail = false;
-  if (isAudio && !text) { try { text = (await transcribe(s, m.fileMessageData.downloadUrl, l.id)) || ""; } catch (e) { console.error("stt", e); voiceFail = true; } }
+  if (isAudio && !text && !silent) { try { text = (await transcribe(s, m.fileMessageData.downloadUrl, l.id)) || ""; } catch (e) { console.error("stt", e); voiceFail = true; } }
   await addMsg(l.id, "client", text ? (isAudio ? `🎤 ${text}` : text) : (m.typeMessage === "audioMessage" ? "[голосовое сообщение]" : "[сообщение]"));
-  if (!l.bot_on) return;
+  if (!l.bot_on || silent) return;
   if (!text) {
     const r = voiceFail || !s.stt_key ? "Пока не могу прослушать голосовое или открыть файл 🙏 Напишите, пожалуйста, текстом." : "Не расслышал голосовое, напишите, пожалуйста, текстом 🙏";
     await addMsg(l.id, "bot", r); await waSend(s, chatId, r); return;
@@ -555,7 +557,8 @@ async function crm(s: Settings, b: any, role: string) {
       if (patch.status && patch.status !== old.status) await addMsg(b.id, "system", `Статус: ${ST[patch.status]}`);
       if ("bot_on" in patch && patch.bot_on !== old.bot_on) {
         await addMsg(b.id, "system", patch.bot_on ? "Бота вернули в этот чат" : "Бота выключили в этом чате, отвечает сотрудник");
-        if (patch.bot_on && (l.wa_chat || (l.tg_chat_id && s.tg_token))) {
+        const quiet = !!l.wa_chat && waOnly(s).length > 0 && !waOnly(s).includes(String(l.wa_chat).replace("@c.us", ""));
+        if (patch.bot_on && !quiet && (l.wa_chat || (l.tg_chat_id && s.tg_token))) {
           const { data: lm } = await sb.from("potolki_messages").select("role").eq("lead_id", b.id).neq("role", "system").order("id", { ascending: false }).limit(1);
           if (lm?.[0]?.role === "client") { try { await botReply(s, l); } catch (e) { console.error("botReply", e); } }
         }

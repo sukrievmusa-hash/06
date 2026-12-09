@@ -78,8 +78,7 @@ Deno.serve(async (req) => {
       const m = u.messageData;
       const tx = String(m?.textMessageData?.textMessage || m?.extendedTextMessageData?.text || "").trim();
       const tag = tx.startsWith("#") ? parseTag(tx) : null;
-      const only = waOnly(s.wa_only);
-      if (tag && (!only.length || only.includes(chatId.replace("@c.us", "")))) {
+      if (tag) { // теги работают во всех чатах, и в тихом режиме тоже
         await applyTag(s, chatId, u.idMessage, tag);
         return new Response(JSON.stringify({ ok: true, tag: true }), { headers: { "Content-Type": "application/json" } });
       }

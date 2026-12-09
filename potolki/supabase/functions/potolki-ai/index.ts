@@ -4,7 +4,7 @@ const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const tempOf = (l: any) => l.temp || (["ready", "measure"].includes(l.status) || l.priority === "hot" ? "hot" : l.status === "done" || l.priority === "warm" ? "remind" : "info");
-const GROUP: Record<string, string> = { hot: "На замер", remind: "Напомнить", info: "Интересуется" };
+const GROUP: Record<string, string> = { hot: "Замер назначен", remind: "Напомнить", info: "Интересуется" };
 const STAT: Record<string, string> = { new: "бот собирает данные", ready: "у сметчика", measure: "замер назначен", done: "замер проведён", deal: "договор", lost: "отказ" };
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
     const fun = { написали: leads.length, бот_собрал_данные: cnt((l) => l.status !== "new"), замер_назначен: cnt((l) => ["measure", "done", "deal"].includes(l.status)), замер_проведён: cnt((l) => ["done", "deal"].includes(l.status)), договор: cnt((l) => l.status === "deal"), отказ: cnt((l) => l.status === "lost") };
     const today = new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
     const rows = leads.map((l: any) => ({ id: l.id, имя: l.name || l.tg_username || l.phone || "—", тел: l.phone, список: GROUP[tempOf(l)], статус: STAT[l.status], бот: l.bot_on ? "вкл" : "выкл", дата_связи: l.next_at, замер: l.measure_at, площадь: l.area_m2 || l.area_text, район: [l.district, l.address].filter(Boolean).join(", "), стадия: l.stage, монтаж: l.when_text, создан: String(l.created_at).slice(0, 10), активность: String(l.last_at).slice(0, 16), заметка: l.note, переписка: last[l.id] }));
-    const system = `Ты — ИИ-аналитик CRM компании «${s?.company || ""}» (натяжные потолки). Отвечаешь владельцу по-русски, коротко и простыми словами: 2–6 предложений или короткий список. Опирайся только на данные ниже, ничего не выдумывай, если данных не хватает — так и скажи. Называй клиентов по имени. Сегодня ${today} (Алматы). Списки в CRM: «На замер», «Напомнить», «Интересуется»; клиенты, которые пишут боту, но ещё не отнесены вручную, идут в «Интересуется».\n\nВоронка: ${JSON.stringify(fun)}\n\nКлиенты (новые сверху): ${JSON.stringify(rows)}`;
+    const system = `Ты — ИИ-аналитик CRM компании «${s?.company || ""}» (натяжные потолки). Отвечаешь владельцу по-русски, коротко и простыми словами: 2–6 предложений или короткий список. Опирайся только на данные ниже, ничего не выдумывай, если данных не хватает — так и скажи. Называй клиентов по имени. Сегодня ${today} (Алматы). Списки в CRM: «Замер назначен» (клиент договорился о замере на определённую дату, замер ещё впереди, а не идёт прямо сейчас), «Напомнить», «Интересуется»; клиенты, которые пишут боту, но ещё не отнесены вручную, идут в «Интересуется».\n\nВоронка: ${JSON.stringify(fun)}\n\nКлиенты (новые сверху): ${JSON.stringify(rows)}`;
     const hist = (Array.isArray(b.history) ? b.history : []).slice(-6).map((h: any) => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.text || "").slice(0, 800) }));
     while (hist.length && hist[0].role !== "user") hist.shift();
     const messages = [...hist, { role: "user", content: q }];

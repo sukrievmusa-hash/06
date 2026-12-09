@@ -568,7 +568,7 @@ async function renderSettings(){const s=await api('settings');INFO.s=s;
 /* dashboard + board */
 const FUN=[['new','Бот ведёт диалог','#b86b00'],['ready','Передано сметчику','#2e6f8e'],['measure','Замер назначен','#6d4c9f'],['done','Замер проведён','#0d6b63'],['deal','Договор','#1d8a4e'],['lost','Отказ','#8a949b']];
 const real=()=>LEADS.filter(l=>l.tg_username!=='test_crm');
-const TEMPS=[['hot','На замер'],['remind','Напомнить'],['bot','Бот общается'],['info','Интересуются']];
+const TEMPS=[['hot','Замер назначен'],['remind','Напомнить'],['bot','Бот общается'],['info','Интересуются']];
 const tempOf=l=>l.temp||(['ready','measure'].includes(l.status)||l.priority==='hot'?'hot':l.status==='done'||l.priority==='warm'?'remind':'info');
 const grpOf=l=>{const t=tempOf(l);return t==='info'&&!l.temp&&l.status==='new'&&l.bot_on?'bot':t};
 const dShort=d=>d?new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'';
@@ -616,7 +616,7 @@ function closeSheet(){SH=null;$('#sbk').classList.add('hidden');$('#sheet').clas
 async function planBot(id,on){try{await api('update',{id,patch:{bot_on:on}});await loadList();if(SH)renderSheet()}catch(e){toast(e.message)}}
 async function loadSheetMsgs(){if(!SH)return;try{const j=await api('lead',{id:SH.id});if(!SH)return;SH.msgs=j.messages||[];paintMsgs()}catch(e){toast(e.message)}}
 function paintMsgs(){const el=$('#smsgs');if(!el||!SH)return;const l=sheetLead()||{};el.innerHTML=SH.msgs.map(m=>m.role==='system'?`<div class="sys">${esc(m.text)}</div>`:`<div class="mrow ${m.role==='client'?'l':'r'}"><div class="mb2 ${m.role}">${esc(m.text)}</div><small>${m.role==='client'?esc(who(l)):m.role==='manager'?'Вы':'ИИ-бот'} · ${new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Almaty'})}</small></div>`).join('')||'<p class="note">Переписки пока нет</p>';el.scrollTop=el.scrollHeight}
-function renderSheet(){const l=sheetLead();if(!l||!SH)return;const g=grpOf(l),gl={hot:'На замер',remind:'Ждёт напоминания',bot:'Бот общается',info:'Интересуется'}[g];
+function renderSheet(){const l=sheetLead();if(!l||!SH)return;const g=grpOf(l),gl={hot:'Замер назначен',remind:'Ждёт напоминания',bot:'Бот общается',info:'Интересуется'}[g];
  const wa=!!l.wa_chat,keep=$('#sin')?$('#sin').value:SH.draft;
  $('#shead').innerHTML=`<div class="sh1"><div style="min-width:0"><h2>${esc(who(l))} <small>· ${gl}</small></h2><p class="mono note">${esc(l.phone||(l.tg_username?'@'+l.tg_username:''))}</p></div>${phDigits(l).length>=10?`<a class="mb" href="tel:+${phDigits(l)}">Позвонить</a>`:''}</div>
  <div class="seg two"><button data-st="chat" class="${SH.tab==='chat'?'on':''}">Чат ${wa?'WhatsApp':'Telegram'}</button><button data-st="info" class="${SH.tab==='info'?'on':''}">Сводка от бота</button></div>`;

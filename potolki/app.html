@@ -1149,7 +1149,7 @@ button{cursor:pointer}
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         <span class="b num" id="cnt-measure">0</span>
       </span>
-      <span>Замер</span>
+      <span>Замер назначен</span>
     </button>
   </div>
 </nav>
@@ -1189,7 +1189,7 @@ button{cursor:pointer}
       <div class="grid3" id="stageGrid">
         <button type="button" data-st="bot">Бот</button>
         <button type="button" data-st="remind">Напомнить</button>
-        <button type="button" data-st="measure">Замер</button>
+        <button type="button" data-st="measure">Замер назначен</button>
       </div>
       <div class="row-flex">
         <button type="button" class="btn" data-days="0">Сегодня</button>
@@ -1436,7 +1436,7 @@ button{cursor:pointer}
       return { tone: c.nextDate && c.nextDate <= today() ? 'warn' : 'ok', line2: l2, line3: `Напомнить · ${fmtDate(c.nextDate)}${c.note ? ' · ' + c.note : ''}`, badge: fmtDate(c.nextDate) };
     }
     const isToday = c.nextDate && c.nextDate <= today();
-    return { tone: isToday ? 'ok' : 'warn', line2: l2, line3: c.note || `Замер · ${fmtDate(c.nextDate)}${c.timeSlot ? ' в ' + c.timeSlot : ''}${c.master ? ' · ' + c.master : ''}`, badge: c.timeSlot || fmtDate(c.nextDate) };
+    return { tone: isToday ? 'ok' : 'warn', line2: l2, line3: c.note || `${c.nextDate ? 'Замер на ' + fmtDate(c.nextDate) : 'Дата замера не выбрана'}${c.timeSlot ? ' в ' + c.timeSlot : ''}${c.master ? ' · ' + c.master : ''}`, badge: c.timeSlot || fmtDate(c.nextDate) };
   }
 
   function toast(msg, onUndo = null) {
@@ -1521,7 +1521,7 @@ button{cursor:pointer}
       ch.classList.toggle('on', target === 'all' ? !urgentOnly : (urgentOnly && tab === target));
     });
 
-    const metaByTab = { bot: ['Бот', 'Нужен человек'], remind: ['Напомнить', 'Клиент ответил'], measure: ['Замер', 'Пойти сегодня'] };
+    const metaByTab = { bot: ['Бот', 'Нужен человек'], remind: ['Напомнить', 'Клиент ответил'], measure: ['Замер назначен', 'Пойти сегодня'] };
     $('#secTitle').textContent = metaByTab[tab][0];
     $('#urgentLabel').textContent = metaByTab[tab][1];
 
@@ -1724,7 +1724,7 @@ button{cursor:pointer}
     const b = act.filter(c => c.bucket === 'bot'), r = act.filter(c => c.bucket === 'remind'), m = act.filter(c => c.bucket === 'measure');
     const names = a => a.slice(0, 5).map(c => c.name).join(', ') || '—';
     const dueR = r.filter(c => c.nextDate && c.nextDate <= today()), go = m.filter(isNowTask);
-    return `Сейчас в работе ${act.length} клиентов.\n• Бот ведёт: ${b.length}, ждут человека: ${b.filter(isNowTask).length}\n• Напомнить: ${r.length}, на сегодня и просрочено: ${dueR.length} (${names(dueR)})\n• Замеры: ${m.length}, сегодня: ${go.length} (${names(go)})\nДоговоров: ${CLIENTS.filter(c => c.bucket === 'deal').length}, отказов: ${CLIENTS.filter(c => c.bucket === 'lost').length}.`;
+    return `Сейчас в работе ${act.length} клиентов.\n• Бот ведёт: ${b.length}, ждут человека: ${b.filter(isNowTask).length}\n• Напомнить: ${r.length}, на сегодня и просрочено: ${dueR.length} (${names(dueR)})\n• Замер назначен: ${m.length}, сегодня: ${go.length} (${names(go)})\nДоговоров: ${CLIENTS.filter(c => c.bucket === 'deal').length}, отказов: ${CLIENTS.filter(c => c.bucket === 'lost').length}.`;
   }
   function openAiChat() {
     mode = 'ai'; currentId = null; selectedMsgId = null; renderedIds = null;

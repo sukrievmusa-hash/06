@@ -546,6 +546,19 @@ button{cursor:pointer}
 
 
 /* WhatsApp-like motion */
+.wa-send-row{position:relative}
+#recBar{flex:1 1 auto;min-width:0;}
+.rec-bar{border:0;background:var(--surface);border-radius:999px;padding:0 14px;height:44px;animation:slideup .18s ease-out}
+.rec-bar .rec-t{display:flex;align-items:center;gap:6px}
+.rec-dot{animation:recblink 1s infinite}
+@keyframes recblink{50%{opacity:.2}}
+.rec-hint{flex:1;text-align:center;color:var(--muted,#8696a0);font-weight:500;white-space:nowrap;overflow:hidden}
+.rec-lock{position:absolute;right:8px;bottom:62px;width:40px;padding:8px 0;border-radius:20px;background:var(--surface);box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;animation:slideup .2s ease-out;transition:transform .08s,opacity .1s;pointer-events:none}
+#micBtn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative;z-index:2;transition:transform .15s}
+#micBtn.rec{animation:none;transform:scale(1.5)}
+#micBtn.rec.locked{transform:scale(1)}
+.rec.locked,#micBtn.locked{background:var(--accent,#25d366)}
+
 .msg-wrap{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .msg-wrap.swiping{transition:none}
 .msg-wrap.snap{transition:transform .24s cubic-bezier(.2,.9,.3,1.2)}
@@ -1172,15 +1185,13 @@ button{cursor:pointer}
     </div>
   </div>
 
-  <div class="rec-bar hidden" id="recBar">
-    <span><i class="rec-dot"></i>Запись <span class="num" id="recSec">0:01</span></span>
-    <div class="row-flex">
-      <button type="button" class="btn" id="recCancel">Отмена</button>
-      <button type="button" class="btn primary" id="recSend">Отправить</button>
-    </div>
-  </div>
-
   <form class="wa-send-row" id="waForm">
+    <div class="rec-bar hidden" id="recBar">
+      <span class="rec-t"><i class="rec-dot"></i><span class="num" id="recSec">0:01</span></span>
+      <span class="rec-hint" id="recHint">‹ Влево — отмена</span>
+      <button type="button" class="btn rec-x hidden" id="recCancel">Отмена</button>
+    </div>
+    <div class="rec-lock hidden" id="recLock"><span id="recLockIc">🔒</span><span>↑</span></div>
     <div class="wa-input-wrap">
       <button type="button" class="icon-btn" id="emojiBtn" aria-label="Смайлы">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
@@ -1730,32 +1741,40 @@ button{cursor:pointer}
   camIn.onchange = () => { const f = camIn.files[0]; camIn.value = ''; pickFile(f, true); };
 
   let rec = null, recTimer = null, recSeconds = 0, recChunks = [];
+  let hold = null; // {x,y,t,cancelled,locked,released}
   function recMime() {
     for (const m of ['audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
     return '';
   }
-  function recUi(on) {
+  function recUi(on, locked) {
     $('#recBar').classList.toggle('hidden', !on);
-    $('#waForm').classList.toggle('hidden', on);
+    $('.wa-input-wrap').classList.toggle('hidden', on);
     $('#micBtn').classList.toggle('rec', on);
+    $('#micBtn').classList.toggle('locked', !!locked);
+    $('#recLock').classList.toggle('hidden', !on || !!locked);
+    $('#recHint').classList.toggle('hidden', !!locked);
+    $('#recCancel').classList.toggle('hidden', !locked);
+    if (!on) { $('#recHint').style.transform = ''; $('#recHint').style.opacity = ''; $('#micBtn').style.transform = ''; $('#recLock').style.transform = ''; }
   }
   async function startRec() {
-    if (mode !== 'client') return toast('Голосовое можно отправить клиенту в его чате');
-    if (!navigator.mediaDevices || !window.MediaRecorder) return toast('Этот браузер не умеет записывать голос');
+    if (mode !== 'client') { toast('Голосовое можно отправить клиенту в его чате'); return false; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast('Этот браузер не умеет записывать голос'); return false; }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!hold || hold.released && !hold.locked) { stream.getTracks().forEach(t => t.stop()); if (hold === null || hold.released) toast('Зажмите микрофон и говорите'); return false; }
       const mime = recMime();
       rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
       recChunks = [];
       rec.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
       rec.start();
-      recSeconds = 1; $('#recSec').textContent = '0:01'; recUi(true);
-      recTimer = setInterval(() => { recSeconds += 1; $('#recSec').textContent = `${Math.floor(recSeconds / 60)}:${String(recSeconds % 60).padStart(2, '0')}`; if (recSeconds >= 300) stopRec(true); }, 1000);
-    } catch (e) { toast('Нет доступа к микрофону. Разрешите его в настройках браузера.'); }
+      recSeconds = 0; $('#recSec').textContent = '0:00'; recUi(true); vib(20);
+      recTimer = setInterval(() => { recSeconds += 1; $('#recSec').textContent = `${Math.floor(recSeconds / 60)}:${String(recSeconds % 60).padStart(2, '0')}`; if (recSeconds >= 300) finishRec(true); }, 1000);
+      return true;
+    } catch (e) { toast('Нет доступа к микрофону. Разрешите его в настройках браузера.'); return false; }
   }
   function stopRec(send) {
-    clearInterval(recTimer); recTimer = null; recUi(false);
-    const r = rec; rec = null;
+    clearInterval(recTimer); recTimer = null; recUi(false); mic.innerHTML = MIC_SVG;
+    const r = rec; rec = null; hold = null;
     if (!r) return;
     const mime = r.mimeType || 'audio/webm';
     r.onstop = async () => {
@@ -1767,9 +1786,47 @@ button{cursor:pointer}
     };
     try { r.stop(); } catch (e) {}
   }
-  $('#micBtn').onclick = startRec;
-  $('#recCancel').onclick = () => stopRec(false);
-  $('#recSend').onclick = () => stopRec(true);
+  function finishRec(send) {
+    if (send && recSeconds < 1) { toast('Удерживайте микрофон, чтобы записать голосовое'); send = false; }
+    stopRec(send);
+  }
+  const mic = $('#micBtn');
+  mic.addEventListener('contextmenu', e => e.preventDefault());
+  mic.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (hold && hold.locked) return; // tap handled on pointerup
+    e.preventDefault();
+    hold = { x: e.clientX, y: e.clientY, cancelled: false, locked: false, released: false };
+    try { mic.setPointerCapture(e.pointerId); } catch (_) {}
+    startRec();
+  });
+  mic.addEventListener('pointermove', e => {
+    if (!hold || !rec || hold.locked || hold.cancelled) return;
+    const dx = Math.min(0, e.clientX - hold.x), dy = Math.min(0, e.clientY - hold.y);
+    $('#recHint').style.transform = `translateX(${dx * .6}px)`;
+    $('#recHint').style.opacity = String(Math.max(0, 1 + dx / 110));
+    $('#micBtn').style.transform = `translate(${dx * .35}px,${dy * .35}px) scale(1.5)`;
+    $('#recLock').style.transform = `translateY(${Math.max(dy * .3, -24)}px)`;
+    if (dx < -90) { hold.cancelled = true; vib([10, 30, 10]); stopRec(false); toast('Запись отменена'); }
+    else if (dy < -80) { hold.locked = true; vib(25); recUi(true, true); $('#micBtn').style.transform = ''; mic.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21 23 12 2 3v7l15 2-15 2z"/></svg>'; }
+  });
+  const micEnd = () => {
+    if (!hold) return;
+    if (hold.locked) {
+      if (hold.lockedUp) { mic.innerHTML = MIC_SVG; finishRec(true); }
+      else hold.lockedUp = true; // first release after locking just keeps recording; next tap sends
+      return;
+    }
+    hold.released = true;
+    if (rec && !hold.cancelled) finishRec(true);
+    else if (!rec) hold = null;
+  };
+  const MIC_SVG = mic.innerHTML;
+  mic.addEventListener('pointerup', micEnd);
+  mic.addEventListener('pointercancel', () => { if (hold && !hold.locked && rec) { stopRec(false); } });
+  // locked state: tap on the (now "send") button
+  mic.addEventListener('click', () => {});
+  $('#recCancel').onclick = () => { mic.innerHTML = MIC_SVG; stopRec(false); };
 
   const vib = n => { try { navigator.vibrate && navigator.vibrate(n); } catch (_) {} };
   const msgsEl = $('#waMsgs');

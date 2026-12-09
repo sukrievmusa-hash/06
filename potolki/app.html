@@ -910,9 +910,18 @@ button{cursor:pointer}
 
 .attach-grid{
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:6px;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px 4px;
+  padding:4px 2px 8px;
 }
+#attachPanel{border-radius:18px 18px 0 0;padding:8px 12px 10px}
+#attachPanel .grab-h{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.attach-grid .ai{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:transparent;padding:0;font-size:12px;font-weight:500;color:var(--muted,#8696a0)}
+.attach-grid .ai .ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-2);transition:transform .12s}
+.attach-grid .ai:active .ic{transform:scale(.88)}
+.attach-grid .ai svg{width:24px;height:24px}
+.attach-grid .ai{animation:slideup .22s ease-out backwards}
+.attach-grid .ai:nth-child(2){animation-delay:.03s}.attach-grid .ai:nth-child(3){animation-delay:.06s}.attach-grid .ai:nth-child(4){animation-delay:.09s}.attach-grid .ai:nth-child(n+5){animation-delay:.12s}
 .attach-grid button{
   border:1px solid var(--line);
   background:var(--surface-2);
@@ -1734,9 +1743,11 @@ button{cursor:pointer}
       return sendMedia('file', file.name, await fileToDataURL(file));
     } catch (e) { toast(e.message); }
   }
-  const fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = 'image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt'; fileIn.style.display = 'none';
+  const fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = '.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,application/pdf'; fileIn.style.display = 'none';
   const camIn = document.createElement('input'); camIn.type = 'file'; camIn.accept = 'image/*'; camIn.setAttribute('capture', 'environment'); camIn.style.display = 'none';
-  document.body.append(fileIn, camIn);
+  const galIn = document.createElement('input'); galIn.type = 'file'; galIn.accept = 'image/*'; galIn.style.display = 'none';
+  document.body.append(fileIn, camIn, galIn);
+  galIn.onchange = () => { const f = galIn.files[0]; galIn.value = ''; pickFile(f, true); };
   fileIn.onchange = () => { const f = fileIn.files[0]; fileIn.value = ''; pickFile(f, false); };
   camIn.onchange = () => { const f = camIn.files[0]; camIn.value = ''; pickFile(f, true); };
 
@@ -1932,13 +1943,17 @@ button{cursor:pointer}
     $('#waInput').value += b.dataset.em; syncSendBtn(); $('#waInput').focus();
   };
   // «вложение»: быстрые заготовки текста для клиента
-  $('#attachPanel').innerHTML = '<div class="attach-grid"><button type="button" data-t="file">Фото / файл</button><button type="button" data-t="rem">Напомнить (RU)</button><button type="button" data-t="kz">Еске салу (KZ)</button><button type="button" data-t="meas">Подтвердить замер</button><button type="button" data-t="addr">Уточнить адрес</button></div>';
+  $('#attachPanel').innerHTML = '<div class="grab-h"></div><div class="attach-grid"><button type="button" class="ai" data-t="gal"><span class="ic" style="color:#4a8cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span><span>Галерея</span></button><button type="button" class="ai" data-t="cam"><span class="ic" style="color:#ff4f81"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span>Камера</span></button><button type="button" class="ai" data-t="doc"><span class="ic" style="color:#8b6cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><span>Документ</span></button><button type="button" class="ai" data-t="rem"><span class="ic" style="color:#f5a524"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span>Напомнить</span></button><button type="button" class="ai" data-t="kz"><span class="ic" style="color:#2bb6a3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span>Еске салу</span></button><button type="button" class="ai" data-t="meas"><span class="ic" style="color:#25d366"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m8 12 2 2m1-5 2 2m1-5 2 2"/></svg></span><span>Замер</span></button><button type="button" class="ai" data-t="addr"><span class="ic" style="color:#ef5350"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Адрес</span></button></div>';
   $('#attachBtn').onclick = () => { $('#emojiPanel').classList.add('hidden'); $('#attachPanel').classList.toggle('hidden'); };
   $('#attachPanel').onclick = e => {
     const b = e.target.closest('button[data-t]');
     const c = CLIENTS.find(x => x.id === currentId);
     if (!b || !c) return;
-    if (b.dataset.t === 'file') { $('#attachPanel').classList.add('hidden'); fileIn.click(); return; }
+    if (b.dataset.t === 'gal' || b.dataset.t === 'cam' || b.dataset.t === 'doc') {
+      $('#attachPanel').classList.add('hidden');
+      if (mode !== 'client') return toast('Файлы можно отправить клиенту в его чате');
+      (b.dataset.t === 'gal' ? galIn : b.dataset.t === 'cam' ? camIn : fileIn).click(); return;
+    }
     const nm = c.raw.name || '';
     const T = {
       rem: remindDraft(c),
@@ -1949,6 +1964,7 @@ button{cursor:pointer}
     $('#attachPanel').classList.add('hidden');
     $('#waInput').value = T[b.dataset.t]; syncSendBtn(); $('#waInput').focus();
   };
+  $('#waMsgs').addEventListener('pointerdown', () => { $('#attachPanel').classList.add('hidden'); $('#emojiPanel').classList.add('hidden'); });
   $('#camBtn').onclick = () => { closePanels(); if (mode !== 'client') return toast('Фото можно отправить клиенту в его чате'); camIn.click(); };
   $('#replyCancel').onclick = clearReply;
 

@@ -1811,13 +1811,33 @@ button{cursor:pointer}
     if (ph.length >= 10) { call.href = `tel:+${ph}`; call.classList.remove('hidden'); } else call.classList.add('hidden');
     $('#waBar').innerHTML = !c.hasChat ? `<span>Это тестовая заявка без мессенджера</span>` : c.botOn
       ? `<span>Бот активен (отвечает сам)</span><button type="button" class="btn warn" id="barTake">Перехватить</button>`
-      : `<span>Вы отвечаете</span><button type="button" class="btn" id="barBot">Вернуть бота</button>`;
+      : `<span>Вы отвечаете</span><button type="button" class="btn" id="barBot">✨ Вернуть ИИ</button>`;
     if ($('#barTake')) $('#barTake').onclick = () => save(c.id, { bot_on: false }, 'Диалог перехвачен');
-    if ($('#barBot')) $('#barBot').onclick = () => save(c.id, { bot_on: true }, 'Бот включён');
+    if ($('#barBot')) $('#barBot').onclick = () => returnToAi(c);
     $('#waSum').textContent = [c.area, c.sum, c.place].filter(Boolean).join(' · ');
     $('#stageGrid').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.st === c.bucket));
     if (document.activeElement !== $('#waDate')) $('#waDate').value = c.nextDate || '';
     if (document.activeElement !== $('#waNote')) $('#waNote').value = c.note || '';
+  }
+
+  // «Вернуть ИИ»: после того как менеджер сам довёл клиента, ИИ читает чат, ставит группу, заполняет заявку и снова ведёт клиента
+  async function returnToAi(c) {
+    const btn = $('#barBot');
+    if (btn) { btn.disabled = true; btn.textContent = 'ИИ читает чат…'; }
+    try {
+      const r = await call(PAPI.replace('potolki-plan', 'potolki-assist'), undefined, { lead_id: c.id, after_manager: true });
+      await api('update', { id: c.id, patch: { bot_on: true } });
+      await sync();
+      await loadChat(c.id, true);
+      const c2 = CLIENTS.find(x => x.id === c.id); if (c2) refreshHeader(c2);
+      const parts = [r.group ? 'Группа: ' + r.group + (r.date ? ' (' + r.date + ')' : '') : 'Группа не изменена'];
+      if (r.filled && r.filled.length) parts.push('заполнено: ' + r.filled.join(', '));
+      toast('ИИ вернулся. ' + parts.join('; ') + '. ' + (r.summary || ''));
+      clearTimeout(toast._t); toast._t = setTimeout(() => { $('#toast').classList.add('hidden'); undoFn = null; }, 12000);
+    } catch (e) {
+      toast(e.message || 'Не получилось');
+      const c2 = CLIENTS.find(x => x.id === c.id); if (c2) refreshHeader(c2);
+    }
   }
 
   const remindDraft = c => `${c.raw.name || 'Здравствуйте'}, здравствуйте! Напоминаю по расчёту натяжных потолков${c.raw.area_m2 ? ` (${c.raw.area_m2} м²)` : ''}. Удобно записать вас на бесплатный замер?`;

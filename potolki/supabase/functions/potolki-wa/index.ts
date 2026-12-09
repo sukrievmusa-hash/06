@@ -60,6 +60,20 @@ Deno.serve(async (req) => {
     if (!s || auth !== s.webhook_secret || !s.wa_id) return new Response(JSON.stringify({ ok: false }), { status: 401 });
     const u = JSON.parse(raw);
     const chatId: string = u?.senderData?.chatId || "";
+    if (u.typeWebhook === "outgoingMessageStatus") {
+      // статусы доставки: sent / delivered / read — одна служебная строка на чат и статус (галочки в CRM)
+      const st = String(u.status || ""), ch = String(u.chatId || "");
+      if (["sent", "delivered", "read"].includes(st) && ch.endsWith("@c.us")) {
+        const { data: ld } = await sb.from("potolki_leads").select("id").eq("wa_chat", ch).order("created_at", { ascending: false }).limit(1);
+        if (ld?.[0]) {
+          const text = "ticks:" + st, now = new Date().toISOString();
+          const { data: ex } = await sb.from("potolki_messages").select("id").eq("lead_id", ld[0].id).eq("role", "system").eq("text", text).limit(1);
+          if (ex?.[0]) await sb.from("potolki_messages").update({ created_at: now }).eq("id", ex[0].id);
+          else await sb.from("potolki_messages").insert({ lead_id: ld[0].id, role: "system", text });
+        }
+      }
+      return new Response(JSON.stringify({ ok: true, status: true }), { headers: { "Content-Type": "application/json" } });
+    }
     if (u.typeWebhook === "outgoingMessageReceived" && chatId.endsWith("@c.us")) {
       const m = u.messageData;
       const tx = String(m?.textMessageData?.textMessage || m?.extendedTextMessageData?.text || "").trim();

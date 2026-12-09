@@ -1068,7 +1068,8 @@ button{cursor:pointer}
 .wa .wa-input-wrap .icon-btn{color:#c9c9cc}
 .wa .circle-btn{width:52px;height:52px}
 .wa .rec-bar{background:#242424}
-.wa .ticks{color:#4fc3f7}
+.wa .ticks{color:#e9c4d1}
+.wa .ticks.t3{color:#4fc3f7}
 </style>
 </head>
 <body>
@@ -1592,11 +1593,21 @@ button{cursor:pointer}
     if (mode === 'client' && currentId) return CHATS[currentId] = CHATS[currentId] || [];
     return [];
   }
-  const mapMsgs = ms => (ms || []).filter(m => m.role !== 'system').map((m, i) => ({
+  const TRANK = { sent: 1, delivered: 2, read: 3 };
+  const mapMsgs = ms => (ms || []).filter(m => m.role !== 'system').map((m, i, arr) => ({
     id: 'm' + i + '_' + m.created_at, who: m.role === 'client' ? 'in' : 'out',
     label: m.role === 'manager' ? 'Вы' : m.role === 'bot' ? 'Бот' : 'Клиент',
-    text: m.text, time: fmtTime(m.created_at), at: m.created_at, seen: true, reactions: []
+    text: m.text, time: fmtTime(m.created_at), at: m.created_at, seen: true, reactions: [],
+    st: m.role === 'client' ? 0 : tickOf(ms, m.created_at)
   }));
+  function tickOf(ms, at) {
+    let best = 1; const t = new Date(at).getTime();
+    for (const r of ms || []) {
+      if (r.role !== 'system' || !/^ticks:/.test(r.text || '')) continue;
+      if (new Date(r.created_at).getTime() >= t - 2000) best = Math.max(best, TRANK[String(r.text).slice(6)] || 1);
+    }
+    return best;
+  }
   async function loadChat(id, scroll = true) {
     try {
       const j = await api('lead', { id });
@@ -1631,7 +1642,7 @@ button{cursor:pointer}
       const firstCls = isFirst ? (m.who === 'in' ? 'first-in' : 'first-out') : '';
       const showLabel = isFirst && (mode === 'ai' || m.who === 'out');
       const quoteHtml = m.quote ? `<div class="bub-quote"><strong>${esc(m.quote.who)}</strong>${esc(m.quote.text)}</div>` : '';
-      const ticks = m.who === 'out' ? `<span class="ticks">${m.pending ? '✓' : '✓✓'}</span>` : '';
+      const ticks = m.who === 'out' ? `<span class="ticks t${m.pending ? 1 : (m.st || 1)}">${m.pending || (m.st || 1) < 2 ? '✓' : '✓✓'}</span>` : '';
       const bar = selectedMsgId === m.id
         ? `<div class="msg-bar" data-bar-id="${esc(m.id)}"><button type="button" class="rep-btn" data-reply-id="${esc(m.id)}">Ответить</button></div>` : '';
       const bodyHtml = `<div class="bub ${m.who} ${tailCls}">${showLabel ? `<div class="bub-who">${esc(m.label)}</div>` : ''}${quoteHtml}<span>${esc(m.text)}</span><span class="bub-meta num">${esc(m.time)}${ticks}</span></div>`;

@@ -1396,6 +1396,7 @@ button{cursor:pointer}
       place: [l.district, l.address].filter(Boolean).join(', '),
       area, sum, stamp: fmtStamp(l.last_at), bucket,
       botOn: !!l.bot_on, hasChat,
+      sub: !last ? 'other' : (!l.out ? 'noreply' : clientWaits ? 'waiting' : 'other'),
       urgent: clientWaits && !l.bot_on,
       remindState: bucket === 'remind' ? (clientWaits ? 'replied' : 'scheduled') : 'auto',
       nextDate: bucket === 'measure' ? (mdate || l.next_at || '') : (l.next_at || ''),
@@ -1449,6 +1450,10 @@ button{cursor:pointer}
 
   async function sync() {
     const j = await api('list');
+    try {
+      const x = await call(PAPI.replace('potolki-plan', 'potolki-last'), undefined, {});
+      j.leads.forEach(l => { const e = x.map[l.id]; l.last = e ? e.last : (l.last || null); l.out = e ? e.out : !!l.last && l.last.role !== 'client'; });
+    } catch (e) { j.leads.forEach(l => { l.out = !!l.last && l.last.role !== 'client'; }); }
     sweepNotify(); loadAvatars();
     ROLE = j.role || 'owner';
     renderMode(j.bot_mode);
@@ -1515,7 +1520,7 @@ button{cursor:pointer}
   $('#emojiGrid').innerHTML = EMOJIS.map(e => `<button type="button" data-em="${e}">${e}</button>`).join('');
 
   function isNowTask(c) {
-    if (c.bucket === 'bot') return Boolean(c.urgent || (!c.botOn && c.hasChat));
+    if (c.bucket === 'bot') return c.sub === 'noreply' || c.sub === 'waiting';
     if (c.bucket === 'remind') return c.remindState === 'replied' || Boolean(c.nextDate && c.nextDate <= today());
     if (c.bucket === 'measure') return Boolean(c.nextDate && c.nextDate <= today());
     return false;
@@ -1617,7 +1622,7 @@ button{cursor:pointer}
       ch.classList.toggle('on', target === 'all' ? !urgentOnly : (urgentOnly && tab === target));
     });
 
-    const metaByTab = { bot: ['Бот', 'Нужен человек'], remind: ['Напомнить', 'Клиент ответил'], measure: ['Замер назначен', 'Пойти сегодня'] };
+    const metaByTab = { bot: ['Бот', 'Без ответа и ждут ответа'], remind: ['Напомнить', 'Клиент ответил'], measure: ['Замер назначен', 'Пойти сегодня'] };
     $('#secTitle').textContent = metaByTab[tab][0];
     $('#urgentLabel').textContent = metaByTab[tab][1];
 
@@ -1671,6 +1676,16 @@ button{cursor:pointer}
         </div>`;
     };
 
+    if (tab === 'bot') {
+      const parts = [['noreply', 'Без ответа: клиенту ещё никто не ответил'], ['waiting', 'Ждут ответа: клиент написал последним'], ['other', 'Остальные: последнее слово за нами']];
+      let html = '';
+      parts.forEach(([k, title]) => {
+        const arr = shown.filter(c => c.sub === k);
+        if (arr.length) html += `<div class="group-title">${title} · ${arr.length}</div><div class="list">${arr.map(renderCard).join('')}</div>`;
+      });
+      $('#content').innerHTML = html;
+      return;
+    }
     if (tab === 'remind') {
       const replied = shown.filter(c => c.remindState === 'replied');
       const auto = shown.filter(c => c.remindState !== 'replied');

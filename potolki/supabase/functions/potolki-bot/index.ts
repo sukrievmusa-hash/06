@@ -571,7 +571,7 @@ async function crm(s: Settings, b: any, role: string) {
         patch.catalog = b.catalog.map((c: any) => ({ name: String(c?.name || "").trim().slice(0, 60), price: Math.max(0, Math.round(+c?.price || 0)), unit: ["м²", "пог. м", "шт"].includes(c?.unit) ? c.unit : "м²", note: String(c?.note || "").trim().slice(0, 120) })).filter((c: CatItem) => c.name && c.price > 0);
         patch.catalog_sample = false; // владелец сохранил свои цены
       }
-      if (typeof b.ai_rules === "string") patch.ai_rules = b.ai_rules.slice(0, 2000);
+      if (typeof b.ai_rules === "string") patch.ai_rules = b.ai_rules.slice(0, 20000);
       if (typeof b.greeting === "string") patch.greeting = b.greeting.slice(0, 500);
       if (["friendly", "formal", "short"].includes(b.tone)) patch.tone = b.tone;
       if (typeof b.staff_code === "string") { const c = b.staff_code.trim(); if (c && (!/^\d{6,12}$/.test(c) || c === s.access_code)) throw new Error("Код сотрудника — 6–12 цифр и не такой, как у владельца"); patch.staff_code = c || null; }
@@ -603,7 +603,7 @@ async function crm(s: Settings, b: any, role: string) {
       if (!cand) throw new Error("Не удалось связаться с Green API. Впишите apiUrl из личного кабинета. " + errs[0]);
       await waCall(cand, "setSettings", {
         webhookUrl: `${SUPABASE_URL}/functions/v1/potolki-wa`, webhookUrlToken: s.webhook_secret,
-        incomingWebhook: "yes", outgoingMessageWebhook: "yes", outgoingAPIMessageWebhook: "no", outgoingWebhook: "no",
+        incomingWebhook: "yes", outgoingMessageWebhook: "yes", outgoingAPIMessageWebhook: "no", outgoingWebhook: "yes",
         stateWebhook: "no", deviceWebhook: "no", incomingCallWebhook: "no", markIncomingMessagesReaded: "no",
       });
       await sb.from("potolki_settings").update({ wa_id: id, wa_token: token, wa_api: cand.wa_api }).eq("id", 1);

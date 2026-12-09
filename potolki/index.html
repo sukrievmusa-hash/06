@@ -528,6 +528,9 @@ async function renderSettings(){const s=await api('settings');INFO.s=s;
   <label>Фото (можно несколько)<input class="inp" id="gFile" type="file" accept="image/*" multiple></label><button class="btn red" id="gAdd">Загрузить</button></div>
   <div id="gMsg" class="note" style="margin-top:10px;font-weight:600"></div>
   <div class="gal" id="gal"><span class="note">Загрузка…</span></div></div>
+ <div class="box" id="kbBox"><h2>🧠 Чему научился бот</h2><p class="note">Когда бот не знал ответа и передал вопрос человеку, а сотрудник ответил клиенту, бот запоминает обобщённый вопрос и ответ (без имён, телефонов и адресов) и отвечает так же в похожих случаях. Здесь можно исправить, удалить или добавить знание вручную.</p>
+  <div id="kbList"><span class="note">Загрузка…</span></div>
+  <div class="ctrl" style="margin-top:10px"><label>Вопрос клиента<input class="inp" id="kbQ" placeholder="Например: Какая гарантия на потолок?" autocomplete="off"></label><label>Ответ<textarea class="inp" id="kbA" rows="2" placeholder="Как отвечать"></textarea></label><button class="btn red" id="kbAdd">Добавить</button></div></div>
  <div class="box"><h2>Сметчики</h2><p class="note">Укажите WhatsApp-номер сметчика: новые заявки и время замера придут ему в WhatsApp. Либо сметчик открывает свою ссылку в Telegram и нажимает «Старт».</p>
   ${s.estimators.filter(e=>e.active).map(e=>`<div class="estrow"><input class="inp" data-n="${e.id}" value="${esc(e.name)}" aria-label="Имя"><input class="inp" data-d="${e.id}" value="${esc(e.districts.join(', '))}" aria-label="Районы"><input class="inp" data-p="${e.id}" type="tel" placeholder="WhatsApp: 7077…" value="${esc(e.phone||'')}" aria-label="WhatsApp-номер"><div style="display:flex;gap:6px;flex-wrap:wrap">${e.tg_chat_id?'<span class="ok">Telegram ✓</span>':e.link?`<a class="btn" href="${e.link}" target="_blank" rel="noopener">Ссылка</a><button class="btn" data-copy="${e.link}">Копировать</button>`:''}<button class="btn" data-sv="${e.id}">Сохранить</button><button class="btn" data-del="${e.id}">Убрать</button></div></div>`).join('')}
   <div class="estrow"><input class="inp" id="nN" placeholder="Имя нового сметчика"><input class="inp" id="nD" placeholder="Районы через запятую"><button class="btn red" id="nAdd">Добавить</button></div></div>
@@ -547,7 +550,7 @@ async function renderSettings(){const s=await api('settings');INFO.s=s;
  $('#nAdd').onclick=()=>run(()=>api('estimator_save',{name:$('#nN').value,districts:$('#nD').value.split(',')}),'Сметчик добавлен');
  $('#sCodeBtn').onclick=()=>run(async()=>{const c=$('#sCode').value.trim();await api('save_settings',{new_code:c});CODE=c;try{localStorage.setItem('potolki_code',c)}catch(e){}},'Код изменён');
  $('#sOut').onclick=logout;
- loadGal();$('#gAdd').onclick=addGal;
+ loadGal();$('#gAdd').onclick=addGal;loadKb();$('#kbAdd').onclick=async()=>{try{await lapi('save',{q:$('#kbQ').value,a:$('#kbA').value});$('#kbQ').value='';$('#kbA').value='';toast('Добавлено');loadKb()}catch(e){toast(e.message)}};
  $('#sSttBtn').onclick=()=>{const k=$('#sStt').value.trim();if(!k)return toast('Вставьте ключ');run(()=>api('save_settings',{stt_key:k}),'Голосовые подключены')};
  if($('#sSttOff'))$('#sSttOff').onclick=()=>run(()=>api('save_settings',{stt_key:''}),'Голосовые отключены');
  $('#sStaffBtn').onclick=()=>{const c=$('#sStaff').value.trim();if(!/^\d{6,12}$/.test(c))return toast('Код сотрудника — от 6 до 12 цифр');run(()=>api('save_settings',{staff_code:c}),'Код сотрудника сохранён')};
@@ -690,6 +693,11 @@ function goTab(t){document.querySelectorAll('.tabs button').forEach(x=>x.classLi
  if(ROLE==='staff'&&t==='test')renderStaffTest();else if(t==='settings'||t==='test')renderSettings().catch(e=>toast(e.message));if(t==='dash')renderDash();if(t==='fin')renderFin();if(t==='board')renderBoard()}
 
 /* gallery */
+const LAPI=API.replace('potolki-bot','potolki-learn');
+async function lapi(op,body={}){const r=await fetch(LAPI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:CODE,op,...body})});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'Ошибка');return j}
+async function loadKb(){const el=$('#kbList');if(!el)return;try{const j=await lapi('list');
+ el.innerHTML=j.items.length?j.items.map(i=>`<div class="estrow" style="align-items:flex-start"><div style="flex:1;min-width:0"><input class="inp" data-kq="${i.id}" value="${esc(i.q)}" aria-label="Вопрос"><textarea class="inp" data-ka="${i.id}" rows="2" aria-label="Ответ" style="margin-top:6px">${esc(i.a)}</textarea><div class="note">${esc(i.src)} · ${esc(i.at)}</div></div><div style="display:flex;gap:6px"><button class="btn" data-ksv="${i.id}">Сохранить</button><button class="btn" data-kdel="${i.id}">Удалить</button></div></div>`).join(''):'<span class="note">Пока ничего. Первое знание появится, когда сотрудник ответит на вопрос, который бот передал человеку.</span>';
+ el.onclick=async e=>{const sv=e.target.closest('[data-ksv]'),dl=e.target.closest('[data-kdel]');try{if(sv){const id=sv.dataset.ksv;await lapi('save',{id,q:$(`[data-kq="${id}"]`).value,a:$(`[data-ka="${id}"]`).value});toast('Сохранено');loadKb()}else if(dl&&confirm('Удалить это знание?')){await lapi('delete',{id:dl.dataset.kdel});toast('Удалено');loadKb()}}catch(err){toast(err.message)}}}catch(e){el.innerHTML='<span class="note">'+esc(e.message)+'</span>'}}
 async function loadGal(){const el=$('#gal');if(!el)return;try{const j=await api('gallery_list');
  el.innerHTML=j.items.length?j.items.map(g=>`<figure><img src="${esc(g.url)}" alt="${esc(g.title)}" loading="lazy"><figcaption title="${esc(g.title)}">${esc(g.title)}</figcaption><button data-gdel="${g.id}" aria-label="Удалить фото">✕</button></figure>`).join(''):'<span class="note">Фото пока нет. Загрузите первое выше.</span>';
  el.onclick=async e=>{const b=e.target.closest('[data-gdel]');if(b&&confirm('Удалить это фото?')){try{await api('gallery_delete',{id:+b.dataset.gdel});loadGal()}catch(err){toast(err.message)}}}}catch(e){el.innerHTML='<span class="note">'+esc(e.message)+'</span>'}}

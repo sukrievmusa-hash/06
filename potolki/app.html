@@ -1347,10 +1347,11 @@ button{cursor:pointer}
     };
   }
 
-  let lastSweep = 0;
+  let lastSweep = 0, lastLearn = 0;
   function sweepNotify() {
     if (Date.now() - lastSweep < 30000) return; lastSweep = Date.now();
     try { fetch(API.replace('potolki-bot', 'potolki-notify'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sweep: true, code: CODE }) }).catch(() => {}); } catch (_) {}
+    if (Date.now() - lastLearn > 120000) { lastLearn = Date.now(); try { fetch(API.replace('potolki-bot', 'potolki-learn'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sweep: true, code: CODE }) }).catch(() => {}); } catch (_) {} }
   }
   async function sync() {
     const j = await api('list');

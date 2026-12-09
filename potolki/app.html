@@ -177,6 +177,12 @@ button{cursor:pointer}
 
 
 
+
+/* media in bubbles */
+.bub-img{display:block;max-width:100%;width:240px;max-height:300px;object-fit:cover;border-radius:8px;margin-bottom:4px;background:#0003}
+.bub-audio{display:block;width:230px;max-width:100%;height:38px;margin-bottom:4px}
+.bub-file{display:inline-block;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.2);color:inherit;font-weight:700;text-decoration:none;margin-bottom:4px}
+
 /* Bot mode switch */
 .mode-bar{margin:8px 12px 0;padding:9px 12px;border-radius:12px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;border:1px solid transparent;cursor:pointer;width:calc(100% - 24px);text-align:left;font-family:inherit}
 .mode-bar.all{background:rgba(0,168,132,.14);border-color:rgba(0,168,132,.45);color:var(--text,#e9edef)}
@@ -1383,7 +1389,7 @@ button{cursor:pointer}
     const est = EST.find(e => e.id === l.estimator_id);
     const slot = l.measure_at ? fmtTime(l.measure_at) : '';
     const mdate = l.measure_at ? new Date(l.measure_at).toLocaleDateString('sv-SE', tz) : '';
-    const lastTxt = last ? String(last.text || '').replace(/\s+/g, ' ').slice(0, 60) : '';
+    const lastTxt = last ? String(last.text || '').replace(/\n?§media§\S+/g, '').replace(/\s+/g, ' ').slice(0, 60) : '';
     const hasChat = !!(l.wa_chat || (l.tg_chat_id && l.tg_chat_id != 0));
     return {
       id: l.id, name: whoName(l), phone: l.phone || '', raw: l,
@@ -1687,9 +1693,19 @@ button{cursor:pointer}
   const mapMsgs = ms => (ms || []).filter(m => m.role !== 'system').map((m, i, arr) => ({
     id: 'm' + i + '_' + m.created_at, who: m.role === 'client' ? 'in' : 'out',
     label: m.role === 'manager' ? 'Вы' : m.role === 'bot' ? 'Бот' : 'Клиент',
-    text: m.text, time: fmtTime(m.created_at), at: m.created_at, seen: true, reactions: [],
+    text: stripMedia(m.text), media: parseMedia(m.text), time: fmtTime(m.created_at), at: m.created_at, seen: true, reactions: [],
     st: m.role === 'client' ? 0 : tickOf(ms, m.created_at)
   }));
+  function stripMedia(t) { return String(t || '').replace(/\n?§media§\S+/g, ''); }
+  function parseMedia(t) { const r = /§media§(\w+)§(\S+)/.exec(String(t || '')); return r ? { kind: r[1], url: r[2] } : null; }
+  function mediaHtml(md) {
+    if (!md) return '';
+    const u = esc(md.url);
+    if (md.kind === 'image') return `<a href="${u}" target="_blank" rel="noopener"><img class="bub-img" src="${u}" loading="lazy" alt="Фото"></a>`;
+    if (md.kind === 'video') return `<video class="bub-img" src="${u}" controls preload="metadata" playsinline></video>`;
+    if (md.kind === 'audio') return `<audio class="bub-audio" src="${u}" controls preload="none"></audio>`;
+    return `<a class="bub-file" href="${u}" target="_blank" rel="noopener">⬇ Открыть файл</a>`;
+  }
   function tickOf(ms, at) {
     let best = 1; const t = new Date(at).getTime();
     for (const r of ms || []) {
@@ -1735,7 +1751,7 @@ button{cursor:pointer}
       const ticks = m.who === 'out' ? `<span class="ticks t${m.pending ? 1 : (m.st || 1)}">${m.pending || (m.st || 1) < 2 ? '✓' : '✓✓'}</span>` : '';
       const bar = selectedMsgId === m.id
         ? `<div class="msg-bar" data-bar-id="${esc(m.id)}"><button type="button" class="rep-btn" data-reply-id="${esc(m.id)}">Ответить</button></div>` : '';
-      const bodyHtml = `<div class="bub ${m.who} ${tailCls}">${showLabel ? `<div class="bub-who">${esc(m.label)}</div>` : ''}${quoteHtml}<span>${esc(m.text)}</span><span class="bub-meta num">${esc(m.time)}${ticks}</span></div>`;
+      const bodyHtml = `<div class="bub ${m.who} ${tailCls}">${showLabel ? `<div class="bub-who">${esc(m.label)}</div>` : ''}${quoteHtml}${mediaHtml(m.media)}<span>${esc(m.text)}</span><span class="bub-meta num">${esc(m.time)}${ticks}</span></div>`;
       const contentBlock = m.who === 'in'
         ? `<div class="in-row">${isLastInGroup ? `<div class="msg-ava${mode === 'client' ? ' ' + avaC : ''}"${mode === 'client' ? avaS : ''}>${mode === 'client' ? '' : esc(avaMark)}</div>` : `<div class="msg-ava-spacer"></div>`}${bodyHtml}</div>`
         : bodyHtml;

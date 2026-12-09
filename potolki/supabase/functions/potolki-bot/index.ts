@@ -110,6 +110,38 @@ async function transcribe(s: Settings, url: string, leadId: number): Promise<str
 const waOnly = (s: Settings) => String(s.wa_only || "").split(/[,;\s]+/).map((x) => x.replace(/\D/g, "")).filter((x) => x.length >= 10).map((x) => x.length === 11 && x.startsWith("8") ? "7" + x.slice(1) : x.length === 10 ? "7" + x : x);
 const waText = (m: any) => String(m?.textMessageData?.textMessage || m?.extendedTextMessageData?.text || "").trim();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// Вложения (фото, видео, файлы, голосовые) хранятся в тексте сообщения как «подпись\n§media§вид§ссылка»; CRM показывает их превью.
+const MARK = "§media§";
+const stripMedia = (t: string) => String(t || "").replace(/\n?§media§\S+/g, "");
+async function keepFile(url: string, mime: string): Promise<string> {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(String(r.status));
+    const buf = new Uint8Array(await r.arrayBuffer());
+    if (buf.length > 25 * 1024 * 1024) throw new Error("big");
+    const mt = (mime || r.headers.get("content-type") || "application/octet-stream").split(";")[0].trim();
+    const ext = (mt.split("/")[1] || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 5) || "bin";
+    const path = `in/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const up = await sb.storage.from("potolki-out").upload(path, buf, { contentType: mt, upsert: false });
+    if (up.error) throw up.error;
+    return `${SUPABASE_URL}/storage/v1/object/public/potolki-out/${path}`;
+  } catch (e) { console.error("keepFile", e); return url; }
+}
+type Media = { label: string; cap: string; marker: string };
+async function waMedia(m: any): Promise<Media | null> {
+  const t = String(m?.typeMessage || "");
+  const f = m?.fileMessageData || {};
+  const cap = String(f.caption || "").trim();
+  const map: Record<string, [string, string]> = { imageMessage: ["image", "📷 Фото"], videoMessage: ["video", "🎥 Видео"], audioMessage: ["audio", "🎤 Голосовое сообщение"], documentMessage: ["file", "📎 " + (f.fileName || "Файл")], stickerMessage: ["image", "Стикер"] };
+  if (map[t] && f.downloadUrl) {
+    const [kind, label] = map[t];
+    const url = await keepFile(f.downloadUrl, f.mimeType || "");
+    return { label, cap, marker: `\n${MARK}${kind}§${url}` };
+  }
+  if (t === "contactMessage") return { label: `👤 Контакт: ${m?.contactMessageData?.displayName || ""}`.trim(), cap: "", marker: "" };
+  if (t === "locationMessage") { const d = m?.locationMessageData || {}; return { label: `📍 Геопозиция https://maps.google.com/?q=${d.latitude},${d.longitude}`, cap: "", marker: "" }; }
+  return null;
+}
 const AUTO = "Автоответ WhatsApp: ";
 const head = (t: string) => t.toLowerCase().replace(/\s+/g, " ").trim().slice(0, 40);
 
@@ -142,25 +174,27 @@ async function handleWa(s: Settings, u: any) {
   const silent = only.length > 0 && !only.includes(chatId.replace("@c.us", ""));
   if (u.typeWebhook === "outgoingMessageReceived") {
     const tx = waText(u.messageData);
+    const omed = tx ? null : await waMedia(u.messageData);
+    const obody = tx || (omed ? omed.label + (omed.cap ? ": " + omed.cap : "") + omed.marker : "");
     let l = await waLead(chatId);
     if (!l) {
       // клиент мог написать секунду назад, а его заявка ещё создаётся
       await sleep(5000);
       l = await waLead(chatId);
     }
-    if (await isAutoReply(l?.id ?? null, tx)) {
+    if (!omed && await isAutoReply(l?.id ?? null, tx)) {
       if (l && tx) await addMsg(l.id, "system", AUTO + tx.slice(0, 300));
       return;
     }
     if (!l) {
-      if (!tx) return;
+      if (!obody) return;
       // сотрудник сам начал чат с телефона: заявку ведёт он, бот молчит
       const { data: nl } = await sb.from("potolki_leads").insert({ tg_chat_id: 0, wa_chat: chatId, phone: "+" + chatId.replace("@c.us", ""), bot_on: false }).select("*").single();
       await addMsg(nl.id, "system", "Сотрудник начал чат с телефона, бот в этом чате молчит");
-      await addMsg(nl.id, "manager", tx);
+      await addMsg(nl.id, "manager", obody);
       return;
     }
-    if (tx) await addMsg(l.id, "manager", tx);
+    if (obody) await addMsg(l.id, "manager", obody);
     if (l.bot_on) {
       await sb.from("potolki_leads").update({ bot_on: false }).eq("id", l.id);
       await addMsg(l.id, "system", "Сотрудник ответил с телефона, бот в этом чате молчит. Вернуть бота можно кнопкой в заявке");
@@ -172,6 +206,8 @@ async function handleWa(s: Settings, u: any) {
   const m = u.messageData || {};
   let text: string = waText(m);
   const isAudio = m.typeMessage === "audioMessage" && !!m.fileMessageData?.downloadUrl;
+  const med = await waMedia(m);
+  if (!text && med && !isAudio) text = med.cap;
   let l = await waLead(chatId);
   if (!l) {
     // любой новый личный чат: бот отвечает сразу, без ключевых слов
@@ -181,8 +217,16 @@ async function handleWa(s: Settings, u: any) {
   }
   let voiceFail = false;
   if (isAudio && !text && !silent) { try { text = (await transcribe(s, m.fileMessageData.downloadUrl, l.id)) || ""; } catch (e) { console.error("stt", e); voiceFail = true; } }
-  await addMsg(l.id, "client", text ? (isAudio ? `🎤 ${text}` : text) : (m.typeMessage === "audioMessage" ? "[голосовое сообщение]" : "[сообщение]"));
+  const stored = med
+    ? (isAudio && text ? `🎤 ${text}${med.marker}` : med.label + (med.cap ? ": " + med.cap : "") + med.marker)
+    : (text ? (isAudio ? `🎤 ${text}` : text) : (m.typeMessage === "audioMessage" ? "[голосовое сообщение]" : "[сообщение]"));
+  await addMsg(l.id, "client", stored);
   if (!l.bot_on || silent) return;
+  if (!text && med && !isAudio) {
+    const r = "Қабылдадық, рахмет! 🙏 Менеджер қарап, осы жерде жауап береді.\nПолучили, спасибо! Менеджер посмотрит и ответит здесь же.";
+    await addMsg(l.id, "system", "Бот позвал менеджера: клиент прислал вложение");
+    await addMsg(l.id, "bot", r); await waSend(s, chatId, r); return;
+  }
   if (!text) {
     const r = voiceFail || !s.stt_key ? "Пока не могу прослушать голосовое или открыть файл 🙏 Напишите, пожалуйста, текстом." : "Не расслышал голосовое, напишите, пожалуйста, текстом 🙏";
     await addMsg(l.id, "bot", r); await waSend(s, chatId, r); return;
@@ -334,7 +378,8 @@ async function runAgent(s: Settings, leadId: number): Promise<string> {
   const hist: any[] = [];
   for (const m of (msgs || []).reverse()) {
     const role = m.role === "client" ? "user" : "assistant";
-    const text = m.role === "manager" ? `[Менеджер компании написал] ${m.text}` : m.text;
+    const clean = stripMedia(m.text);
+    const text = m.role === "manager" ? `[Менеджер компании написал] ${clean}` : clean;
     const last = hist[hist.length - 1];
     if (last && last.role === role) last.content += "\n" + text; else hist.push({ role, content: text });
   }

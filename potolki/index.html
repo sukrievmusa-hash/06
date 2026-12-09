@@ -442,6 +442,7 @@ const area=l=>l.area_m2?`${+l.area_m2} м²`:(l.area_text||'');
 const marks=l=>(!l.bot_on&&(l.wa_chat||(l.tg_chat_id&&l.tg_chat_id!=0))?'<span class="mk off" title="Бот молчит, отвечает сотрудник">🤫 бот выкл</span>':'')+[[ 'cal',l.when_text,'Когда'],['area',area(l),'Площадь'],['stage',l.stage,'Ремонт']].map(([i,v,t])=>v?`<span class="mk" title="${t}">${ic(i)}${esc(v)}</span>`:`<span class="mk no" title="${t}: ещё не знаем">${ic(i)}?</span>`).join('');
 
 /* list */
+const fmM=t=>{t=String(t||'');const r=/§media§(\w+)§(\S+)/.exec(t);const x=esc(t.replace(/\n?§media§\S+/g,''));if(!r)return x;const u=esc(r[2]);return x+(r[1]==='image'?`<br><a href="${u}" target="_blank" rel="noopener"><img src="${u}" style="max-width:220px;max-height:220px;border-radius:8px;margin-top:4px"></a>`:r[1]==='video'?`<br><video src="${u}" controls preload="metadata" style="max-width:220px;border-radius:8px;margin-top:4px"></video>`:r[1]==='audio'?`<br><audio src="${u}" controls preload="none" style="max-width:220px;margin-top:4px"></audio>`:`<br><a href="${u}" target="_blank" rel="noopener">⬇ Открыть файл</a>`)};
 async function loadList(){const j=await api('list');LEADS=j.leads;EST=j.estimators||[];INFO=j;lastUpd=Date.now();if(j.role&&j.role!==ROLE){ROLE=j.role;$('#app').classList.toggle('staff',ROLE==='staff')}$('#app').classList.toggle('staff',ROLE==='staff');$('#company').textContent=j.company||'CRM';renderList();if(!$('#t-dash').classList.contains('hidden'))renderDash();if(!$('#t-board').classList.contains('hidden')&&!document.activeElement?.matches?.('select'))renderBoard()}
 function renderList(){
  const cnt=k=>k==='all'?LEADS.length:LEADS.filter(l=>l.status===k).length;
@@ -450,7 +451,7 @@ function renderList(){
  $('#list').innerHTML=L.length?L.map(l=>{const m=l.last;const by=m?({client:'Клиент',bot:'Бот',manager:'Вы'}[m.role]||''):'';
   return`<button class="row${l.id===openId?' on':''}" data-id="${l.id}"><span class="av" style="background:${color(l)}">${esc(ini(l))}</span><span>
   <span class="r1"><b>${esc(who(l))}</b><time>${ago(l.last_at)}</time></span>
-  <div class="snip">${m?`<em>${by}:</em> ${esc(m.text)}`:'Нет сообщений'}</div>
+  <div class="snip">${m?`<em>${by}:</em> ${esc(String(m.text||'').replace(/\n?§media§\S+/g,''))}`:'Нет сообщений'}</div>
   <span class="marks"><span class="st ${l.status}">${ST[l.status]}</span>${l.priority==='hot'?'<span class="hot">Срочно</span>':''}${marks(l)}</span></span></button>`}).join(''):`<div class="empty">Пока нет заявок.<br>Напишите боту в Telegram или на вкладке «Проверить бота».</div>`;
 }
 $('#filters').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.x)return exportLeads();if(b){filter=b.dataset.f;renderList()}};
@@ -465,7 +466,7 @@ async function openLead(id,keep){openId=id;$('#t-leads').classList.add('open');r
  const chat=j.messages.filter(m=>m.text!=='/start').map(m=>{const d=new Date(m.created_at);let h='';const dl=dayLabel(d);if(dl!==lastDay){lastDay=dl;h=`<div class="day">${dl}</div>`}
   if(m.role==='system')return h+`<div class="msg system">${esc(m.text)} · ${tm(d)}</div>`;
   const lab={client:[ic('user'),who(l)],bot:[ic('bot'),'Бот ответил'],manager:[ic('user'),'Менеджер']}[m.role];
-  return h+`<div class="msg ${m.role}"><small>${lab[0]}${esc(lab[1])} · ${tm(d)}</small>${esc(m.text)}</div>`}).join('');
+  return h+`<div class="msg ${m.role}"><small>${lab[0]}${esc(lab[1])} · ${tm(d)}</small>${fmM(m.text)}</div>`}).join('');
  const mAt=l.measure_at?(()=>{const d=new Date(l.measure_at);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${tm(d)}`})():'';
  $('#main').innerHTML=`<div class="dhead"><button class="btn back" id="back">${ic('back')}Назад</button><span class="av" style="background:${color(l)}">${esc(ini(l))}</span>
  <div style="flex:1"><h2>${esc(who(l))}</h2><div class="sub">Заявка №${l.id} · ${l.phone?esc(l.phone)+' · ':''}${l.wa_chat?`<a href="https://wa.me/${esc(l.wa_chat.replace('@c.us',''))}" target="_blank" rel="noopener">написать в WhatsApp</a> · `:''}${l.tg_username&&l.tg_username!=='test_crm'?`<a href="https://t.me/${esc(l.tg_username)}" target="_blank" rel="noopener">написать в Telegram</a> · `:''}${l.tg_chat_id==0?'тест из CRM · ':''}${ic('pin','i')} ${esc([l.district,l.address].filter(Boolean).join(', ')||'адрес не указан')}</div></div>
@@ -619,7 +620,7 @@ async function openSheet(id,tab,draft,take){SH={id,tab:tab||'chat',msgs:[],draft
 function closeSheet(){SH=null;$('#sbk').classList.add('hidden');$('#sheet').classList.add('hidden')}
 async function planBot(id,on){try{await api('update',{id,patch:{bot_on:on}});await loadList();if(SH)renderSheet()}catch(e){toast(e.message)}}
 async function loadSheetMsgs(){if(!SH)return;try{const j=await api('lead',{id:SH.id});if(!SH)return;SH.msgs=j.messages||[];paintMsgs()}catch(e){toast(e.message)}}
-function paintMsgs(){const el=$('#smsgs');if(!el||!SH)return;const l=sheetLead()||{};el.innerHTML=SH.msgs.map(m=>m.role==='system'?`<div class="sys">${esc(m.text)}</div>`:`<div class="mrow ${m.role==='client'?'l':'r'}"><div class="mb2 ${m.role}">${esc(m.text)}</div><small>${m.role==='client'?esc(who(l)):m.role==='manager'?'Вы':'ИИ-бот'} · ${new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Almaty'})}</small></div>`).join('')||'<p class="note">Переписки пока нет</p>';el.scrollTop=el.scrollHeight}
+function paintMsgs(){const el=$('#smsgs');if(!el||!SH)return;const l=sheetLead()||{};el.innerHTML=SH.msgs.map(m=>m.role==='system'?`<div class="sys">${esc(m.text)}</div>`:`<div class="mrow ${m.role==='client'?'l':'r'}"><div class="mb2 ${m.role}">${fmM(m.text)}</div><small>${m.role==='client'?esc(who(l)):m.role==='manager'?'Вы':'ИИ-бот'} · ${new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Almaty'})}</small></div>`).join('')||'<p class="note">Переписки пока нет</p>';el.scrollTop=el.scrollHeight}
 function renderSheet(){const l=sheetLead();if(!l||!SH)return;const g=grpOf(l),gl={hot:'Замер назначен',remind:'Ждёт напоминания',bot:'Бот общается',info:'Интересуется'}[g];
  const wa=!!l.wa_chat,keep=$('#sin')?$('#sin').value:SH.draft;
  $('#shead').innerHTML=`<div class="sh1"><div style="min-width:0"><h2>${esc(who(l))} <small>· ${gl}</small></h2><p class="mono note">${esc(l.phone||(l.tg_username?'@'+l.tg_username:''))}</p></div>${phDigits(l).length>=10?`<a class="mb" href="tel:+${phDigits(l)}">Позвонить</a>`:''}</div>

@@ -14,6 +14,12 @@ async function wa(s: any, phone: string, message: string) {
   const r = await fetch(`${base}/sendMessage/${s.wa_token}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatId: norm(phone) + "@c.us", message }) });
   return r.ok;
 }
+async function waFile(s: any, phone: string, url: string, caption: string) {
+  const base = `${s.wa_api || `https://${String(s.wa_id).slice(0, 4)}.api.greenapi.com`}/waInstance${s.wa_id}`;
+  const fileName = url.split("/").pop()?.split("?")[0] || "file";
+  const r = await fetch(`${base}/sendFileByUrl/${s.wa_token}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatId: norm(phone) + "@c.us", urlFile: url, fileName, caption }) });
+  if (!r.ok) await wa(s, phone, caption + "\n" + url);
+}
 Deno.serve(async (req) => {
   const { data: s } = await sb.from("potolki_settings").select("webhook_secret,wa_id,wa_token,wa_api,wa_only").eq("id", 1).single();
   const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -26,9 +32,11 @@ Deno.serve(async (req) => {
 
   if (b.sweep) {
     const { data: calls } = await sb.from("potolki_messages").select("id,lead_id,text").eq("role", "system").like("text", "Бот позвал менеджера%").gte("created_at", since).order("id");
+    // голосовое, которое бот не смог расшифровать (он просит написать текстом), тоже считается вопросом к сметчику
+    const { data: vf } = await sb.from("potolki_messages").select("id,lead_id").eq("role", "bot").or("text.like.Пока не могу прослушать%,text.like.Не расслышал голосовое%").gte("created_at", since).order("id");
+    const all = [...(calls || []), ...(vf || []).map((v: any) => ({ id: v.id, lead_id: v.lead_id, text: "Бот позвал менеджера: клиент прислал голосовое, бот не смог его расшифровать" }))];
     const out: unknown[] = [];
-    for (const c of calls || []) {
-      if (/вложение/i.test(c.text)) continue;
+    for (const c of all) {
       const { data: done } = await sb.from("potolki_messages").select("id").eq("lead_id", c.lead_id).eq("role", "system").like("text", `ask-sent:${c.id}:%`).limit(1);
       if (done?.length) continue;
       const { data: l } = await sb.from("potolki_leads").select("*").eq("id", c.lead_id).single();
@@ -40,12 +48,13 @@ Deno.serve(async (req) => {
       if (!pick.length) pick = withPhone;
       if (only.length) pick = pick.filter((e: any) => only.includes(norm(e.phone)));
       if (!pick.length) continue;
-      const { data: ms } = await sb.from("potolki_messages").select("role,text").eq("lead_id", l.id).eq("role", "client").order("id", { ascending: false }).limit(2);
+      const { data: ms } = await sb.from("potolki_messages").select("role,text").eq("lead_id", l.id).eq("role", "client").order("id", { ascending: false }).limit(4);
+      const mediaUrl = /§media§(?:audio|video|image|file)§(\S+)/.exec((ms || []).map((m: any) => m.text).find((x: string) => /§media§/.test(x)) || "")?.[1];
       const q = (ms || []).reverse().map((m: any) => strip(m.text)).filter(Boolean).join(" / ").slice(0, 400);
       const reason = strip(c.text.replace(/^Бот позвал менеджера:\s*/, "")).slice(0, 200);
       const msg = `❓ Вопрос от клиента${l.district ? " (" + l.district + ")" : ""}\nКлиент: ${q || "—"}\n${reason ? "Бот не знает: " + reason + "\n" : ""}\nОтветьте одним сообщением. Первый ответ передам клиенту, остальным сообщу, что ответ уже получен.`;
       let sent = 0;
-      for (const e of pick) if (await wa(s, e.phone, msg)) sent++;
+      for (const e of pick) if (await wa(s, e.phone, msg)) { sent++; if (mediaUrl) await waFile(s, e.phone, mediaUrl, "Файл клиента к вопросу выше"); }
       if (sent) await sb.from("potolki_messages").insert({ lead_id: l.id, role: "system", text: `ask-sent:${c.id}:${pick.map((e: any) => e.id).join(",")}` });
       out.push({ lead: l.id, to: pick.map((e: any) => e.name), sent });
     }

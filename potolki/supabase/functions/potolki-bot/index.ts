@@ -37,14 +37,23 @@ const KZ = /[әіңғүұқөһӘІҢҒҮҰҚӨҺ]|салем|сәлем|қан�
 const OBJ = /дорог|дешевл|подума|жалоб|не устраива|обман|плох|скидк|торг|дешевле|қымбат|арзан|ойланам/i;
 const isHard = (t: string) => KZ.test(t) || OBJ.test(t) || t.length > 300;
 // выбор модели для ответов клиентам хранится в приватном бакете (без изменений схемы БД)
-async function modelPref(): Promise<string | null> {
+async function readCfg(): Promise<Record<string, any>> {
   try {
     const { data } = await sb.storage.from("potolki-kb").download("config.json");
-    if (!data) return null;
-    const j = JSON.parse(await data.text());
-    return PREFS.includes(j?.ai_model) ? j.ai_model : null;
-  } catch { return null; }
+    return data ? (JSON.parse(await data.text()) || {}) : {};
+  } catch { return {}; }
 }
+async function writeCfg(patch: Record<string, any>) {
+  const cfg = { ...(await readCfg()), ...patch };
+  const up = await sb.storage.from("potolki-kb").upload("config.json", new Blob([JSON.stringify(cfg)], { type: "application/json" }), { upsert: true, contentType: "application/json" });
+  if (up.error) throw new Error("Не удалось сохранить настройку: " + up.error.message);
+}
+async function modelPref(): Promise<string | null> {
+  const j = await readCfg();
+  return PREFS.includes(j?.ai_model) ? j.ai_model : null;
+}
+// тихий режим без тестового номера: «номер-заглушка», чтобы бот не отвечал никому
+const SILENT_STUB = "0000000000";
 
 async function tg(token: string, method: string, body: Record<string, unknown>) {
   const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
@@ -541,7 +550,22 @@ async function crm(s: Settings, b: any, role: string) {
         for (const m of ms || []) if (!last[m.lead_id]) last[m.lead_id] = m;
       }
       const { data: est } = await sb.from("potolki_estimators").select("id,name").order("id");
-      return { role, leads: (leads || []).map((l: any) => ({ ...l, last: last[l.id] || null })), estimators: est, company: s.company, bot_username: s.bot_username };
+      return { role, bot_mode: waOnly(s).length ? "silent" : "all", leads: (leads || []).map((l: any) => ({ ...l, last: last[l.id] || null })), estimators: est, company: s.company, bot_username: s.bot_username };
+    }
+    case "bot_mode": {
+      // быстрый переключатель: «all» — бот отвечает всем клиентам WhatsApp; «silent» — молчит, но записывает и сортирует
+      if (b.mode === "all") {
+        if (s.wa_only) await writeCfg({ wa_test: s.wa_only });
+        await sb.from("potolki_settings").update({ wa_only: null, updated_at: new Date().toISOString() }).eq("id", 1);
+        return { ok: true, bot_mode: "all" };
+      }
+      if (b.mode === "silent") {
+        const cfg = await readCfg();
+        const v = String(cfg.wa_test || "").trim() || SILENT_STUB;
+        await sb.from("potolki_settings").update({ wa_only: v, updated_at: new Date().toISOString() }).eq("id", 1);
+        return { ok: true, bot_mode: "silent" };
+      }
+      throw new Error("Неизвестный режим");
     }
     case "lead": {
       const { data: lead } = await sb.from("potolki_leads").select("*").eq("id", b.id).single();
@@ -613,8 +637,7 @@ async function crm(s: Settings, b: any, role: string) {
       }
       if (typeof b.ai_model === "string") {
         if (b.ai_model !== "default" && !PREFS.includes(b.ai_model)) throw new Error("Неизвестная модель");
-        const up = await sb.storage.from("potolki-kb").upload("config.json", new Blob([JSON.stringify({ ai_model: b.ai_model === "default" ? null : b.ai_model })], { type: "application/json" }), { upsert: true, contentType: "application/json" });
-        if (up.error) throw new Error("Не удалось сохранить модель: " + up.error.message);
+        await writeCfg({ ai_model: b.ai_model === "default" ? null : b.ai_model });
       }
       if (typeof b.ai_rules === "string") patch.ai_rules = b.ai_rules.slice(0, 20000);
       if (typeof b.greeting === "string") patch.greeting = b.greeting.slice(0, 500);

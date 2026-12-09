@@ -176,6 +176,28 @@ button{cursor:pointer}
 }
 
 
+
+/* Bot mode switch */
+.mode-bar{margin:8px 12px 0;padding:9px 12px;border-radius:12px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;border:1px solid transparent;cursor:pointer;width:calc(100% - 24px);text-align:left;font-family:inherit}
+.mode-bar.all{background:rgba(0,168,132,.14);border-color:rgba(0,168,132,.45);color:var(--text,#e9edef)}
+.mode-bar.silent{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.55);color:var(--text,#e9edef)}
+.mode-bar .md-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.mode-bar.all .md-dot{background:#00a884;box-shadow:0 0 0 4px rgba(0,168,132,.2)}
+.mode-bar.silent .md-dot{background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.2)}
+.mode-bar small{display:block;font-weight:500;font-size:11.5px;opacity:.8}
+.mode-bar .md-sw{margin-left:auto;flex:none;font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;background:rgba(127,127,127,.18)}
+.mode-bar.hidden,.mode-sheet.hidden{display:none}
+.mode-sheet{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.mode-sheet .ms-box{background:#fff;color:#111;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px 22px;font-size:14px;line-height:1.5}
+.mode-sheet h3{margin:0 0 8px;font-size:18px}
+.mode-sheet .ms-warn{background:#fff7e6;border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;margin:10px 0}
+.mode-sheet .ms-btns{display:flex;gap:8px;margin-top:12px}
+.mode-sheet button{flex:1;padding:13px;border-radius:12px;border:0;font-weight:800;font-size:15px;font-family:inherit}
+.mode-sheet .ms-cancel{background:#eceff1;color:#111}
+.mode-sheet .ms-ok{background:#00a884;color:#fff}
+.mode-sheet .ms-ok.amber{background:#d97706}
+.mode-sheet .ms-ok:disabled{opacity:.45}
+
 /* Install app banner */
 .inst-bar{margin:8px 12px 0;padding:12px 14px;border-radius:14px;background:#00a884;color:#fff;display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 14px rgba(0,168,132,.35);border:0;width:calc(100% - 24px);text-align:left;font-family:inherit}
 .inst-bar .ib-ic{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:18px;flex:none}
@@ -1114,6 +1136,19 @@ button{cursor:pointer}
     </button>
   </div>
 
+  <button type="button" class="mode-bar hidden" id="modeBar">
+    <span class="md-dot"></span>
+    <span id="modeText">Режим бота…</span>
+    <span class="md-sw" id="modeSw">Сменить</span>
+  </button>
+  <div class="mode-sheet hidden" id="modeSheet" role="dialog" aria-modal="true">
+    <div class="ms-box">
+      <h3 id="msTitle"></h3>
+      <div id="msBody"></div>
+      <div class="ms-btns"><button type="button" class="ms-cancel" id="msCancel">Отмена</button><button type="button" class="ms-ok" id="msOk"></button></div>
+    </div>
+  </div>
+
   <div class="inst-bar hidden" id="instBar" role="button" tabindex="0">
     <span class="ib-ic">⬇</span>
     <span>Скачать приложение<small>Иконка на телефоне, открывается в один тап</small></span>
@@ -1370,10 +1405,47 @@ button{cursor:pointer}
     try { fetch(API.replace('potolki-bot', 'potolki-notify'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sweep: true, code: CODE }) }).catch(() => {}); } catch (_) {}
     if (Date.now() - lastLearn > 120000) { lastLearn = Date.now(); try { fetch(API.replace('potolki-bot', 'potolki-learn'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sweep: true, code: CODE }) }).catch(() => {}); } catch (_) {} }
   }
+  let BOT_MODE = '';
+  function renderMode(m) {
+    if (!m) return;
+    BOT_MODE = m;
+    const bar = $('#modeBar');
+    bar.classList.remove('hidden', 'all', 'silent'); bar.classList.add(m);
+    $('#modeText').innerHTML = m === 'all'
+      ? 'Бот отвечает клиентам<small>Пишет в WhatsApp сам, сортирует и напоминает</small>'
+      : 'Бот молчит<small>Только записывает чаты и сортирует их по группам</small>';
+    $('#modeSw').textContent = ROLE === 'owner' ? (m === 'all' ? 'Выключить' : 'Включить') : 'только владелец';
+  }
+  function openModeSheet() {
+    if (ROLE !== 'owner') { toast('Режим бота меняет только владелец'); return; }
+    const toAll = BOT_MODE !== 'all';
+    $('#msTitle').textContent = toAll ? 'Включить ответы бота?' : 'Выключить ответы бота?';
+    $('#msBody').innerHTML = toAll
+      ? 'Бот начнёт сам отвечать <b>всем новым клиентам</b> в WhatsApp: приветствовать, называть цены, записывать на замер и отправлять напоминания.<div class="ms-warn">⚠️ Клиенты увидят сообщения от бота сразу. В чатах, где уже отвечал сотрудник, бот молчит, пока его не вернут кнопкой в чате.</div>'
+      : 'Бот перестанет писать клиентам. Чаты по-прежнему будут <b>записываться в CRM и сортироваться</b> по группам: Интересуются, Напомнить, Замер.<div class="ms-warn">⚠️ Отвечать клиентам придётся сотрудникам. Автонапоминания клиентам тоже остановятся.</div>';
+    const ok = $('#msOk');
+    ok.textContent = toAll ? 'Да, включить' : 'Да, выключить';
+    ok.classList.toggle('amber', !toAll);
+    // защита от случайного касания: кнопка активна через 2 секунды
+    ok.disabled = true; let n = 2; const base = ok.textContent; ok.textContent = base + ' (' + n + ')';
+    const t = setInterval(() => { n--; if (n <= 0) { clearInterval(t); ok.disabled = false; ok.textContent = base; } else ok.textContent = base + ' (' + n + ')'; }, 1000);
+    ok.onclick = async () => {
+      ok.disabled = true;
+      try { const r = await api('bot_mode', { mode: toAll ? 'all' : 'silent' }); renderMode(r.bot_mode); closeModeSheet(); toast(toAll ? 'Бот отвечает клиентам' : 'Бот молчит, чаты записываются'); }
+      catch (e) { toast(e.message); ok.disabled = false; }
+    };
+    $('#msCancel').onclick = () => { clearInterval(t); closeModeSheet(); };
+    $('#modeSheet').onclick = e => { if (e.target.id === 'modeSheet') { clearInterval(t); closeModeSheet(); } };
+    $('#modeSheet').classList.remove('hidden');
+  }
+  function closeModeSheet() { $('#modeSheet').classList.add('hidden'); }
+  $('#modeBar').onclick = openModeSheet;
+
   async function sync() {
     const j = await api('list');
     sweepNotify(); loadAvatars();
     ROLE = j.role || 'owner';
+    renderMode(j.bot_mode);
     LEADS = j.leads.filter(l => l.tg_username !== 'test_crm');
     EST = j.estimators || [];
     if (j.company) $('#brandName').textContent = j.company;

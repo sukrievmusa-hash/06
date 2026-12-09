@@ -311,7 +311,7 @@ async function runAgent(s: Settings, leadId: number): Promise<string> {
   const messages: any[] = hist.map((h) => ({ role: h.role, content: h.content }));
   for (let round = 0; round < 6; round++) {
     const { data: lead } = await sb.from("potolki_leads").select("*").eq("id", leadId).single();
-    const j = await callAi(ai.api_key, ai.model, { max_tokens: 600, system: systemPrompt(s, lead, firstReply), tools: galTitles.length ? [...TOOLS, SHOW_PHOTOS] : TOOLS, messages });
+    const j = await callAi(ai.api_key, ai.model, { max_tokens: 3000, system: systemPrompt(s, lead, firstReply), tools: galTitles.length ? [...TOOLS, SHOW_PHOTOS] : TOOLS, messages });
     await sb.from("potolki_usage").insert({ lead_id: leadId, input_tokens: j.usage?.input_tokens || 0, output_tokens: j.usage?.output_tokens || 0 });
     const uses = (j.content || []).filter((c: any) => c.type === "tool_use");
     const text = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();

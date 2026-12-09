@@ -78,8 +78,10 @@ Deno.serve(async (req) => {
       // ответ сметчика на вопрос бота: первый ответ уходит клиенту (potolki-ask)
       const m = u.messageData;
       const tx = String(m?.textMessageData?.textMessage || m?.extendedTextMessageData?.text || "").trim();
-      if (tx) {
-        const ar = await fetch(`${URL_}/functions/v1/potolki-ask`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: req.headers.get("authorization") || "" }, body: JSON.stringify({ answer: { phone: chatId.replace("@c.us", ""), text: tx } }) }).then((r) => r.json()).catch(() => ({}));
+      const fm = m?.fileMessageData;
+      const file = fm?.downloadUrl ? { url: String(fm.downloadUrl), kind: String(m.typeMessage || ""), caption: String(fm.caption || "") } : undefined;
+      if (tx || file) {
+        const ar = await fetch(`${URL_}/functions/v1/potolki-ask`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: req.headers.get("authorization") || "" }, body: JSON.stringify({ answer: { phone: chatId.replace("@c.us", ""), text: tx || String(fm?.caption || ""), file } }) }).then((r) => r.json()).catch(() => ({}));
         if (ar?.handled) return new Response(JSON.stringify({ ok: true, ask: true }), { headers: { "Content-Type": "application/json" } });
       }
     }

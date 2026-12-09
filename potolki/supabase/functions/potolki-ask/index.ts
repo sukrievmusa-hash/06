@@ -63,8 +63,9 @@ Deno.serve(async (req) => {
 
   if (b.answer) {
     const ph = norm(b.answer.phone), text = String(b.answer.text || "").trim();
+    const file = b.answer.file?.url ? b.answer.file : null;
     const est = withPhone.find((e: any) => norm(e.phone) === ph);
-    if (!est || !text) return json({ ok: true, handled: false });
+    if (!est || (!text && !file)) return json({ ok: true, handled: false });
     const { data: asks } = await sb.from("potolki_messages").select("id,lead_id,text").eq("role", "system").like("text", "ask-sent:%").gte("created_at", since).order("id", { ascending: false });
     for (const a of asks || []) {
       const [, callId, ids] = String(a.text).split(":");
@@ -73,9 +74,23 @@ Deno.serve(async (req) => {
       if (closed?.length) continue;
       const { data: l } = await sb.from("potolki_leads").select("*").eq("id", a.lead_id).single();
       await sb.from("potolki_messages").insert({ lead_id: a.lead_id, role: "system", text: `ask-closed:${callId}:${est.name}` });
-      if (l?.wa_chat) await wa(s, String(l.wa_chat).replace("@c.us", ""), text);
-      await sb.from("potolki_messages").insert({ lead_id: a.lead_id, role: "manager", text });
-      await sb.from("potolki_messages").insert({ lead_id: a.lead_id, role: "system", text: `Ответ на вопрос дал сметчик ${est.name}, передан клиенту` });
+      const kindOf: Record<string, [string, string]> = { audioMessage: ["audio", "🎤 Голосовое сообщение"], videoMessage: ["video", "🎥 Видео"], imageMessage: ["image", "📷 Фото"], documentMessage: ["file", "📎 Файл"] };
+      const [kind, label] = file ? (kindOf[file.kind] || ["file", "📎 Файл"]) : ["", ""];
+      let heard = "";
+      if (file && kind === "audio") {
+        try { // расшифровка голосового для CRM (если есть ключ Groq)
+          const { data: st } = await sb.from("potolki_settings").select("stt_key").eq("id", 1).single();
+          if (st?.stt_key) {
+            const f = await fetch(file.url); const blob = await f.blob();
+            const fd = new FormData(); fd.append("file", new File([blob], "a.ogg", { type: blob.type || "audio/ogg" })); fd.append("model", "whisper-large-v3-turbo"); fd.append("response_format", "json");
+            const gr = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${st.stt_key}` }, body: fd });
+            if (gr.ok) heard = String((await gr.json()).text || "").trim().slice(0, 500);
+          }
+        } catch (_) { /* без расшифровки */ }
+      }
+      if (l?.wa_chat) { const chat = String(l.wa_chat).replace("@c.us", ""); if (file) await waFile(s, chat, file.url, text); else await wa(s, chat, text); }
+      await sb.from("potolki_messages").insert({ lead_id: a.lead_id, role: "manager", text: file ? `${label}${text ? " " + text : ""}\n§media§${kind}§${file.url}` : text });
+      await sb.from("potolki_messages").insert({ lead_id: a.lead_id, role: "system", text: `Ответ на вопрос дал сметчик ${est.name}, передан клиенту${heard ? ". Голосовое: «" + heard + "»" : ""}` });
       await sb.from("potolki_leads").update({ last_at: new Date().toISOString() }).eq("id", a.lead_id);
       await wa(s, est.phone, "Спасибо, ответ передан клиенту ✅");
       for (const o of ids.split(",")) { const e2 = withPhone.find((e: any) => String(e.id) === o); if (e2 && e2.id !== est.id) await wa(s, e2.phone, `Ответ на вопрос клиента уже дал ${est.name}. Спасибо!`); }

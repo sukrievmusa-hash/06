@@ -39,6 +39,12 @@ Deno.serve(async (req) => {
   const okCode = b.code && (b.code === s?.access_code || (s?.staff_code && b.code === s.staff_code));
   if (!s || !(auth === s.webhook_secret || okCode)) return json({ ok: false }, 401);
   if (b.sweep) {
+    // заодно: ИИ ставит этапы клиентам по смыслу переписки (отдельная функция)
+    try {
+      const st = fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/potolki-stage`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.webhook_secret }, body: JSON.stringify({ sweep: true }) }).catch(() => {});
+      // @ts-ignore EdgeRuntime
+      if (typeof EdgeRuntime !== "undefined" && EdgeRuntime.waitUntil) EdgeRuntime.waitUntil(st);
+    } catch (_) { /* не критично */ }
     const since = new Date(Date.now() - 2 * 864e5).toISOString();
     const { data: leads } = await sb.from("potolki_leads").select("*").not("estimator_id", "is", null).not("status", "in", "(deal,lost)").gte("updated_at", since).order("updated_at", { ascending: false }).limit(40);
     const { data: ests } = await sb.from("potolki_estimators").select("id,name,phone");

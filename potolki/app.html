@@ -268,6 +268,9 @@ button{cursor:pointer}
 .initials-ico.ok{color:var(--ok)}
 .initials-ico.danger{color:var(--danger)}
 .initials-ico.muted{color:var(--mute)}
+.wa-av.wa-av{background:#6b7b84 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23dfe5e7' d='M12 12.4a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6zm0 2.2c-4 0-8 2-8 5.2V21h16v-1.2c0-3.2-4-5.2-8-5.2z'/></svg>") center 60%/66% no-repeat;border-radius:50%;overflow:hidden;font-size:0!important;color:transparent!important}
+.wa-av.wa-av.photo{background-size:cover;background-position:center}
+.initials-ico.wa-av{width:46px;height:46px;padding:0;align-self:center}
 
 .card-main{
   flex:1;
@@ -1044,7 +1047,7 @@ button{cursor:pointer}
     radial-gradient(ellipse at 30% 20%, #c0683a 0%, #a24a27 55%, #8c3d1f 100%);
 }
 .wa .wa-hd{background:#1c1c1e;border-bottom:0;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}
-.wa .wa-hd-ava{width:46px;height:46px;background:#000;color:#fff;font-size:15px;letter-spacing:.5px}
+.wa .wa-hd-ava{width:46px;height:46px;color:#fff;font-size:15px;letter-spacing:.5px}
 .wa .wa-info b,.wa .wa-info strong,.wa #waTitle{font-size:18px;font-weight:600;color:#fff}
 .wa .wa-info small,.wa #waSub{font-size:13px;color:#a9a9ad}
 .wa .wa-msgs{padding:10px 10px 12px}
@@ -1350,7 +1353,7 @@ button{cursor:pointer}
   }
   async function sync() {
     const j = await api('list');
-    sweepNotify();
+    sweepNotify(); loadAvatars();
     ROLE = j.role || 'owner';
     LEADS = j.leads.filter(l => l.tg_username !== 'test_crm');
     EST = j.estimators || [];
@@ -1388,6 +1391,24 @@ button{cursor:pointer}
 
   const digits = c => (c.phone || '').replace(/\D/g, '');
 
+  let AV = {};
+  const avKey = c => c.raw.wa_chat ? String(c.raw.wa_chat).replace('@c.us', '') : c.raw.tg_chat_id > 0 ? 'tg' + c.raw.tg_chat_id : digits(c);
+  const avUrl = c => AV[avKey(c)] || '';
+  const avStyle = c => avUrl(c) ? ` style="background-image:url('${avUrl(c)}')"` : '';
+  const avCls = c => 'wa-av' + (avUrl(c) ? ' photo' : '');
+  function applyAva(el, c) {
+    el.textContent = ''; el.className = 'wa-hd-ava ' + avCls(c); el.style.backgroundImage = avUrl(c) ? `url('${avUrl(c)}')` : '';
+  }
+  let lastAv = 0;
+  async function loadAvatars(force) {
+    if (!force && Date.now() - lastAv < 45000) return; lastAv = Date.now();
+    try {
+      const r = await fetch(API.replace('potolki-bot', 'potolki-avatar'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: CODE }) });
+      const j = await r.json();
+      if (j && j.avatars && JSON.stringify(j.avatars) !== JSON.stringify(AV)) { AV = j.avatars; render(); if (mode === 'client') { const c = CLIENTS.find(x => x.id === currentId); if (c) { applyAva($('#waAva'), c); renderMsgs(); } } }
+      if (j && j.pending) setTimeout(() => loadAvatars(true), 2500);
+    } catch (_) {}
+  }
   function initials(name) {
     const parts = String(name || 'К').replace(/^@/, '').trim().split(/\s+/);
     if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
@@ -1534,7 +1555,7 @@ button{cursor:pointer}
       }
       return `
         <div class="chat-card" data-open="${c.id}">
-          <div class="initials-ico ${icoTone}">${esc(ini)}</div>
+          <div class="initials-ico ${icoTone} ${avCls(c)}"${avStyle(c)}></div>
           <div class="card-main">
             <div class="card-line1">
               <div class="card-title-wrap">
@@ -1597,6 +1618,8 @@ button{cursor:pointer}
   function renderMsgs() {
     const list = activeMsgs();
     const avaMark = currentAvaText();
+    const _c = mode === 'client' ? CLIENTS.find(x => x.id === currentId) : null;
+    const avaC = _c ? avCls(_c) : '', avaS = _c ? avStyle(_c) : '';
     const box = $('#waMsgs');
     const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
     const prevIds = renderedIds; renderedIds = new Set(list.map(m => m.id));
@@ -1613,7 +1636,7 @@ button{cursor:pointer}
         ? `<div class="msg-bar" data-bar-id="${esc(m.id)}"><button type="button" class="rep-btn" data-reply-id="${esc(m.id)}">Ответить</button></div>` : '';
       const bodyHtml = `<div class="bub ${m.who} ${tailCls}">${showLabel ? `<div class="bub-who">${esc(m.label)}</div>` : ''}${quoteHtml}<span>${esc(m.text)}</span><span class="bub-meta num">${esc(m.time)}${ticks}</span></div>`;
       const contentBlock = m.who === 'in'
-        ? `<div class="in-row">${isLastInGroup ? `<div class="msg-ava">${esc(avaMark)}</div>` : `<div class="msg-ava-spacer"></div>`}${bodyHtml}</div>`
+        ? `<div class="in-row">${isLastInGroup ? `<div class="msg-ava${mode === 'client' ? ' ' + avaC : ''}"${mode === 'client' ? avaS : ''}>${mode === 'client' ? '' : esc(avaMark)}</div>` : `<div class="msg-ava-spacer"></div>`}${bodyHtml}</div>`
         : bodyHtml;
       const isNew = prevIds && !prevIds.has(m.id) && (m.pending || m.who === 'in' || mode === 'ai');
       return `${bar}<div class="msg-wrap ${firstCls}${selectedMsgId === m.id ? ' sel' : ''}${isNew ? ' pop' : ''}" data-msg-id="${esc(m.id)}"><div class="swipe-ico">↩</div>${contentBlock}</div>`;
@@ -1643,7 +1666,7 @@ button{cursor:pointer}
   function refreshHeader(c) {
     const m = cardStyleMeta(c);
     $('#waTask').innerHTML = `<span>${esc(m.line3)}</span><span class="badge ${m.tone}">${esc(m.badge)}</span>`;
-    $('#waAva').textContent = initials(c.name);
+    applyAva($('#waAva'), c);
     $('#waTitle').textContent = c.name;
     const lastIn = [...(CHATS[c.id] || [])].reverse().find(m => m.who === 'in' && m.at);
     let seen = '';
@@ -1697,7 +1720,7 @@ button{cursor:pointer}
     clearReply(); closePanels();
     $('#waCall').classList.add('hidden');
     $('#waCard').classList.add('hidden');
-    $('#waAva').textContent = 'ИИ';
+    $('#waAva').className = 'wa-hd-ava'; $('#waAva').style.backgroundImage = ''; $('#waAva').textContent = 'ИИ';
     $('#waTitle').textContent = 'ИИ-аналитик';
     $('#waSub').textContent = 'Отвечает по вашим клиентам и воронке';
     $('#waTask').innerHTML = `<span>Спросите про клиентов, сроки, воронку</span><span class="badge ok">ИИ</span>`;

@@ -279,7 +279,8 @@ ol.howto{margin:8px 0;padding-left:22px}
 .gal figcaption{padding:6px 8px;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gal button{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1}
 .staff .own{display:none!important}
-.hbtn.inst{gap:6px;display:flex;align-items:center;font-weight:600}
+.hbtn.inst{gap:6px;display:flex;align-items:center;font-weight:800;background:#00a884!important;color:#fff!important;border-color:#00a884!important;box-shadow:0 3px 10px rgba(0,168,132,.35)}
+.btn.inst{background:#00a884!important;color:#fff!important;border-color:#00a884!important;font-weight:800;font-size:16px;padding:14px}
 @media(max-width:820px){.hbtn.inst span{display:none}}
 .top{padding-top:env(safe-area-inset-top)}
 .ios{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--panel);color:var(--ink);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);z-index:95}
@@ -346,7 +347,7 @@ ol.howto{margin:8px 0;padding-left:22px}
   <input class="inp" id="codeIn" inputmode="numeric" autocomplete="one-time-code" placeholder="Код доступа" aria-label="Код доступа">
   <button class="btn red">Войти</button>
   <div class="err" id="loginErr"></div>
-  <button type="button" class="btn inst hidden" id="inst2">⬇ Установить как приложение</button>
+  <button type="button" class="btn inst hidden" id="inst2">⬇ Скачать приложение на телефон</button>
  </form>
  </div>
 </div>
@@ -364,7 +365,7 @@ ol.howto{margin:8px 0;padding-left:22px}
    <button data-t="settings" class="own"><svg class="i tic"><use href="#i-set"/></svg><span>Настройки</span></button>
   </nav>
   <span class="upd" id="upd"></span>
-  <button class="hbtn inst hidden" id="inst" title="Установить приложение">⬇ <span>Приложение</span></button>
+  <button class="hbtn inst hidden" id="inst" title="Установить приложение">⬇ <span>Скачать приложение</span></button>
   <button class="hbtn" id="help" aria-label="Подсказка по CRM" title="Подсказка">?</button>
   <div class="theme" id="theme"><button aria-label="Сменить тему" aria-haspopup="true"><span class="sw3"></span><span>Тема</span></button><div class="menu" role="menu">
    <button data-th="light"><i style="background:#fff"></i>Светлая</button><button data-th="dark"><i style="background:#182025"></i>Тёмная</button><button data-th="blue"><i style="background:#1f6feb"></i>Синяя</button><button data-th="green"><i style="background:#1d8a4e"></i>Зелёная</button><button data-th="warm"><i style="background:#c2410c"></i>Тёплая</button></div></div>
@@ -774,7 +775,7 @@ const showInst=v=>document.querySelectorAll('.inst').forEach(b=>b.classList.togg
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;showInst(true)});
 addEventListener('appinstalled',()=>{deferredInstall=null;showInst(false);toast('Приложение установлено')});
-if(isIOS&&!standalone())showInst(true);
+if(!standalone())showInst(true);
 async function install(){
  if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice.catch(()=>null);if(r&&r.outcome==='accepted'){deferredInstall=null;showInst(false)}return}
  const d=document.createElement('div');d.className='ios';

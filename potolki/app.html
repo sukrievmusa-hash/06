@@ -175,6 +175,17 @@ button{cursor:pointer}
   font-weight:800;
 }
 
+
+/* Install app banner */
+.inst-bar{margin:8px 12px 0;padding:12px 14px;border-radius:14px;background:#00a884;color:#fff;display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 14px rgba(0,168,132,.35);border:0;width:calc(100% - 24px);text-align:left;font-family:inherit}
+.inst-bar .ib-ic{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:18px;flex:none}
+.inst-bar small{display:block;font-weight:500;font-size:12px;opacity:.9}
+.inst-bar .ib-x{margin-left:auto;background:none;border:0;color:#fff;font-size:20px;opacity:.8;padding:4px 6px;cursor:pointer}
+.inst-bar.hidden,.inst-tip.hidden{display:none}
+.inst-tip{position:fixed;left:12px;right:12px;bottom:16px;z-index:9999;background:#fff;color:#111;border-radius:16px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.35);font-size:14px;line-height:1.5}
+.inst-tip b{display:block;font-size:16px;margin-bottom:6px}
+.inst-tip button{margin-top:10px;width:100%;padding:11px;border:0;border-radius:10px;background:#00a884;color:#fff;font-weight:800;font-size:15px}
+
 /* Compact Owner Alert Strip */
 .owner-ping{
   margin:8px 12px 0;
@@ -1101,6 +1112,12 @@ button{cursor:pointer}
       <span>Пойти</span>
       <span class="c-num num" id="now-measure">0</span>
     </button>
+  </div>
+
+  <div class="inst-bar hidden" id="instBar" role="button" tabindex="0">
+    <span class="ib-ic">⬇</span>
+    <span>Скачать приложение<small>Иконка на телефоне, открывается в один тап</small></span>
+    <button type="button" class="ib-x" id="instX" aria-label="Скрыть">×</button>
   </div>
 
   <div class="owner-ping" id="ownerPing">
@@ -2136,6 +2153,24 @@ button{cursor:pointer}
     if (mode === 'client' && currentId) loadChat(currentId, false);
   }, 6000);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  (function installBar() {
+    const bar = document.getElementById('instBar');
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let deferred = null;
+    const hiddenUntil = +localStorage.getItem('potolki_inst_hide') || 0;
+    const show = v => bar.classList.toggle('hidden', !v || standalone || Date.now() < hiddenUntil);
+    show(true);
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; show(true); });
+    addEventListener('appinstalled', () => { deferred = null; show(false); toast('Приложение установлено'); });
+    document.getElementById('instX').onclick = e => { e.stopPropagation(); localStorage.setItem('potolki_inst_hide', Date.now() + 3 * 864e5); show(false); };
+    bar.onclick = async () => {
+      if (deferred) { deferred.prompt(); const r = await deferred.userChoice.catch(() => null); if (r && r.outcome === 'accepted') { deferred = null; show(false); } return; }
+      const d = document.createElement('div'); d.className = 'inst-tip';
+      d.innerHTML = isIOS ? '<b>Установка на iPhone</b>1. Откройте эту страницу в Safari.<br>2. Нажмите «Поделиться» (квадрат со стрелкой внизу).<br>3. Выберите «На экран Домой» и нажмите «Добавить».<button>Понятно</button>' : '<b>Установка приложения</b>Откройте меню браузера (три точки справа вверху) и выберите «Установить приложение» или «Добавить на главный экран».<button>Понятно</button>';
+      d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d);
+    };
+  })();
 })();
 </script>
 </body>

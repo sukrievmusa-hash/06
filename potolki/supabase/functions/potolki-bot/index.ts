@@ -28,13 +28,21 @@ async function settings(): Promise<Settings> {
 }
 
 const MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5"];
+const SONNET = "claude-sonnet-5-5";
+const PREFS = [...MODELS, "auto"];
+// Sonnet дороже Haiku примерно втрое: в учёт пишем «эквивалент» токенов по тарифу Haiku, чтобы вкладка «Оплата» считала верно
+const costFactor = (m: string) => /sonnet/i.test(m) ? 3 : 1;
+// «Авто»: трудные случаи отдаём Sonnet (казахский язык, возражения и жалобы, длинные сообщения)
+const KZ = /[әіңғүұқөһӘІҢҒҮҰҚӨҺ]|салем|сәлем|қанша|канша|керек|бағасы|кышкы|рахмет|ассалау/i;
+const OBJ = /дорог|дешевл|подума|жалоб|не устраива|обман|плох|скидк|торг|дешевле|қымбат|арзан|ойланам/i;
+const isHard = (t: string) => KZ.test(t) || OBJ.test(t) || t.length > 300;
 // выбор модели для ответов клиентам хранится в приватном бакете (без изменений схемы БД)
 async function modelPref(): Promise<string | null> {
   try {
     const { data } = await sb.storage.from("potolki-kb").download("config.json");
     if (!data) return null;
     const j = JSON.parse(await data.text());
-    return MODELS.includes(j?.ai_model) ? j.ai_model : null;
+    return PREFS.includes(j?.ai_model) ? j.ai_model : null;
   } catch { return null; }
 }
 
@@ -305,7 +313,9 @@ async function runAgent(s: Settings, leadId: number): Promise<string> {
   const { data: ai } = await sb.rpc("potolki_ai");
   if (!ai?.api_key) throw new Error("no ai key");
   const pref = await modelPref();
-  const model: string = pref && !/^deepseek/i.test(ai.model) ? pref : ai.model;
+  const deepseekPlatform = /^deepseek/i.test(ai.model);
+  const autoMode = pref === "auto" && !deepseekPlatform;
+  const fixedModel: string = pref && pref !== "auto" && !deepseekPlatform ? pref : ai.model;
   const { data: gal } = await sb.from("potolki_gallery").select("title").limit(300);
   const galTitles = Array.from(new Set((gal || []).map((g: any) => String(g.title))));
   (s as any)._gal = galTitles;
@@ -324,10 +334,22 @@ async function runAgent(s: Settings, leadId: number): Promise<string> {
   const messages: any[] = hist.map((h) => ({ role: h.role, content: h.content }));
   for (let round = 0; round < 6; round++) {
     const { data: lead } = await sb.from("potolki_leads").select("*").eq("id", leadId).single();
-    const j = await callAi(ai.api_key, model, { max_tokens: 3000, system: systemPrompt(s, lead, firstReply), tools: galTitles.length ? [...TOOLS, SHOW_PHOTOS] : TOOLS, messages });
-    await sb.from("potolki_usage").insert({ lead_id: leadId, input_tokens: j.usage?.input_tokens || 0, output_tokens: j.usage?.output_tokens || 0 });
-    const uses = (j.content || []).filter((c: any) => c.type === "tool_use");
-    const text = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
+    const lastClient = [...hist].reverse().find((h) => h.role === "user")?.content || "";
+    let useModel: string = autoMode ? (isHard(String(lastClient)) ? SONNET : ai.model) : fixedModel;
+    const body = { max_tokens: 3000, system: systemPrompt(s, lead, firstReply), tools: galTitles.length ? [...TOOLS, SHOW_PHOTOS] : TOOLS, messages };
+    const logUse = (r: any, m: string) => sb.from("potolki_usage").insert({ lead_id: leadId, input_tokens: Math.round((r.usage?.input_tokens || 0) * costFactor(m)), output_tokens: Math.round((r.usage?.output_tokens || 0) * costFactor(m)) });
+    let j = await callAi(ai.api_key, useModel, body);
+    await logUse(j, useModel);
+    let uses = (j.content || []).filter((c: any) => c.type === "tool_use");
+    let text = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
+    if (autoMode && useModel !== SONNET && (j.stop_reason === "max_tokens" || (!uses.length && !text))) {
+      // дешёвая модель не справилась: повторяем на Sonnet
+      useModel = SONNET;
+      j = await callAi(ai.api_key, useModel, body);
+      await logUse(j, useModel);
+      uses = (j.content || []).filter((c: any) => c.type === "tool_use");
+      text = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
+    }
     if (!uses.length) return text || "Подскажите, пожалуйста, чуть подробнее?";
     messages.push({ role: "assistant", content: (j.content || []).filter((c: any) => c.type !== "thinking" && c.type !== "redacted_thinking") });
     const results: any[] = [];
@@ -567,7 +589,7 @@ async function crm(s: Settings, b: any, role: string) {
       const { data: est } = await sb.from("potolki_estimators").select("*").order("id");
       const { data: aiCfg } = await sb.rpc("potolki_ai");
       return {
-        ai_model: (await modelPref()) || "default", ai_model_default: aiCfg?.model || "", ai_models: MODELS,
+        ai_model: (await modelPref()) || "default", ai_model_default: aiCfg?.model || "", ai_models: PREFS,
         company: s.company, price_from: s.price_from, ai_rules: s.ai_rules || "", greeting: s.greeting || "", tone: s.tone || "friendly", bot_username: s.bot_username, connected: !!s.tg_token, wa_id: s.wa_id || null, city: city(s), catalog: s.catalog || [], catalog_sample: !!s.catalog_sample, wa_only: waOnly(s).join(", "), staff_code: s.staff_code || "", stt_set: !!s.stt_key,
         owner_link: s.bot_username ? `https://t.me/${s.bot_username}?start=own_${s.webhook_secret.slice(0, 10)}` : null,
         owners: (s.owner_chat_ids || []).length,
@@ -587,7 +609,7 @@ async function crm(s: Settings, b: any, role: string) {
         patch.catalog_sample = false; // владелец сохранил свои цены
       }
       if (typeof b.ai_model === "string") {
-        if (b.ai_model !== "default" && !MODELS.includes(b.ai_model)) throw new Error("Неизвестная модель");
+        if (b.ai_model !== "default" && !PREFS.includes(b.ai_model)) throw new Error("Неизвестная модель");
         const up = await sb.storage.from("potolki-kb").upload("config.json", new Blob([JSON.stringify({ ai_model: b.ai_model === "default" ? null : b.ai_model })], { type: "application/json" }), { upsert: true, contentType: "application/json" });
         if (up.error) throw new Error("Не удалось сохранить модель: " + up.error.message);
       }

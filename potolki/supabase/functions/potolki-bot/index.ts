@@ -27,6 +27,17 @@ async function settings(): Promise<Settings> {
   return data as Settings;
 }
 
+const MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5"];
+// выбор модели для ответов клиентам хранится в приватном бакете (без изменений схемы БД)
+async function modelPref(): Promise<string | null> {
+  try {
+    const { data } = await sb.storage.from("potolki-kb").download("config.json");
+    if (!data) return null;
+    const j = JSON.parse(await data.text());
+    return MODELS.includes(j?.ai_model) ? j.ai_model : null;
+  } catch { return null; }
+}
+
 async function tg(token: string, method: string, body: Record<string, unknown>) {
   const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -293,6 +304,8 @@ async function notifyEstimator(s: Settings, l: Lead, e: any) {
 async function runAgent(s: Settings, leadId: number): Promise<string> {
   const { data: ai } = await sb.rpc("potolki_ai");
   if (!ai?.api_key) throw new Error("no ai key");
+  const pref = await modelPref();
+  const model: string = pref && !/^deepseek/i.test(ai.model) ? pref : ai.model;
   const { data: gal } = await sb.from("potolki_gallery").select("title").limit(300);
   const galTitles = Array.from(new Set((gal || []).map((g: any) => String(g.title))));
   (s as any)._gal = galTitles;
@@ -311,7 +324,7 @@ async function runAgent(s: Settings, leadId: number): Promise<string> {
   const messages: any[] = hist.map((h) => ({ role: h.role, content: h.content }));
   for (let round = 0; round < 6; round++) {
     const { data: lead } = await sb.from("potolki_leads").select("*").eq("id", leadId).single();
-    const j = await callAi(ai.api_key, ai.model, { max_tokens: 3000, system: systemPrompt(s, lead, firstReply), tools: galTitles.length ? [...TOOLS, SHOW_PHOTOS] : TOOLS, messages });
+    const j = await callAi(ai.api_key, model, { max_tokens: 3000, system: systemPrompt(s, lead, firstReply), tools: galTitles.length ? [...TOOLS, SHOW_PHOTOS] : TOOLS, messages });
     await sb.from("potolki_usage").insert({ lead_id: leadId, input_tokens: j.usage?.input_tokens || 0, output_tokens: j.usage?.output_tokens || 0 });
     const uses = (j.content || []).filter((c: any) => c.type === "tool_use");
     const text = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
@@ -552,7 +565,9 @@ async function crm(s: Settings, b: any, role: string) {
     }
     case "settings": {
       const { data: est } = await sb.from("potolki_estimators").select("*").order("id");
+      const { data: aiCfg } = await sb.rpc("potolki_ai");
       return {
+        ai_model: (await modelPref()) || "default", ai_model_default: aiCfg?.model || "", ai_models: MODELS,
         company: s.company, price_from: s.price_from, ai_rules: s.ai_rules || "", greeting: s.greeting || "", tone: s.tone || "friendly", bot_username: s.bot_username, connected: !!s.tg_token, wa_id: s.wa_id || null, city: city(s), catalog: s.catalog || [], catalog_sample: !!s.catalog_sample, wa_only: waOnly(s).join(", "), staff_code: s.staff_code || "", stt_set: !!s.stt_key,
         owner_link: s.bot_username ? `https://t.me/${s.bot_username}?start=own_${s.webhook_secret.slice(0, 10)}` : null,
         owners: (s.owner_chat_ids || []).length,
@@ -570,6 +585,11 @@ async function crm(s: Settings, b: any, role: string) {
         if (b.catalog.length > 40) throw new Error("В каталоге не больше 40 позиций");
         patch.catalog = b.catalog.map((c: any) => ({ name: String(c?.name || "").trim().slice(0, 60), price: Math.max(0, Math.round(+c?.price || 0)), unit: ["м²", "пог. м", "шт"].includes(c?.unit) ? c.unit : "м²", note: String(c?.note || "").trim().slice(0, 120) })).filter((c: CatItem) => c.name && c.price > 0);
         patch.catalog_sample = false; // владелец сохранил свои цены
+      }
+      if (typeof b.ai_model === "string") {
+        if (b.ai_model !== "default" && !MODELS.includes(b.ai_model)) throw new Error("Неизвестная модель");
+        const up = await sb.storage.from("potolki-kb").upload("config.json", new Blob([JSON.stringify({ ai_model: b.ai_model === "default" ? null : b.ai_model })], { type: "application/json" }), { upsert: true, contentType: "application/json" });
+        if (up.error) throw new Error("Не удалось сохранить модель: " + up.error.message);
       }
       if (typeof b.ai_rules === "string") patch.ai_rules = b.ai_rules.slice(0, 20000);
       if (typeof b.greeting === "string") patch.greeting = b.greeting.slice(0, 500);

@@ -72,5 +72,12 @@ Deno.serve(async (req) => {
     }
   } catch (e) { console.error("wa-tag", e); }
   const r = await fetch(`${URL_}/functions/v1/potolki-bot?wa=1`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: req.headers.get("authorization") || "" }, body: raw });
-  return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json" } });
+  const txt = await r.text();
+  // после ответа бота: разослать уведомления сметчикам о новых назначениях
+  try {
+    const sweep = fetch(`${URL_}/functions/v1/potolki-notify`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: req.headers.get("authorization") || "" }, body: JSON.stringify({ sweep: true }) }).catch(() => {});
+    // @ts-ignore EdgeRuntime
+    if (typeof EdgeRuntime !== "undefined" && EdgeRuntime.waitUntil) EdgeRuntime.waitUntil(sweep);
+  } catch (_) { /* не критично */ }
+  return new Response(txt, { status: r.status, headers: { "Content-Type": "application/json" } });
 });

@@ -1343,8 +1343,14 @@ button{cursor:pointer}
     };
   }
 
+  let lastSweep = 0;
+  function sweepNotify() {
+    if (Date.now() - lastSweep < 30000) return; lastSweep = Date.now();
+    try { fetch(API.replace('potolki-bot', 'potolki-notify'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sweep: true, code: CODE }) }).catch(() => {}); } catch (_) {}
+  }
   async function sync() {
     const j = await api('list');
+    sweepNotify();
     ROLE = j.role || 'owner';
     LEADS = j.leads.filter(l => l.tg_username !== 'test_crm');
     EST = j.estimators || [];

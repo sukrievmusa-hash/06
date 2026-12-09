@@ -544,6 +544,32 @@ button{cursor:pointer}
   display:none;
 }
 
+
+/* WhatsApp-like motion */
+.msg-wrap{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.msg-wrap.swiping{transition:none}
+.msg-wrap.snap{transition:transform .24s cubic-bezier(.2,.9,.3,1.2)}
+.msg-wrap .swipe-ico{position:absolute;left:-46px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:var(--surface-2,#2a3942);color:var(--accent,#25d366);display:flex;align-items:center;justify-content:center;font-size:16px;opacity:0;transform:scale(.4);pointer-events:none}
+.msg-wrap.swiping .swipe-ico{opacity:var(--p,0);transform:scale(calc(.4 + var(--p,0)*.6))}
+.msg-wrap.sel{background:rgba(37,211,102,.16);margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+.msg-wrap.pop{animation:msgpop .26s cubic-bezier(.2,.9,.3,1.25) backwards}
+.msg-wrap.pop .bub.out{transform-origin:100% 100%}
+.msg-wrap.pop .bub.in{transform-origin:0 100%}
+@keyframes msgpop{from{opacity:0;transform:translateY(10px) scale(.88)}to{opacity:1;transform:none}}
+@keyframes btnpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes slideup{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes menupop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.circle-btn{animation:btnpop .2s cubic-bezier(.2,.9,.3,1.3);transition:transform .12s}
+.circle-btn:active{transform:scale(.9)}
+.icon-btn:active{transform:scale(.86);transition:transform .1s}
+.reply-strip{animation:slideup .2s ease-out}
+.wa-panel{animation:slideup .2s ease-out}
+#waMenu{transform-origin:100% 0;animation:menupop .16s ease-out}
+.chat-card{transition:transform .12s,background .15s}
+.chat-card:active{transform:scale(.985);background:var(--surface-2,rgba(255,255,255,.05))}
+.dock button:active{transform:scale(.9)}
+.dock button{transition:transform .12s,background .15s,color .15s}
+
 /* Full-screen Mobile WhatsApp Chat Screen */
 .wa{
   position:fixed;
@@ -556,9 +582,12 @@ button{cursor:pointer}
   display:flex;
   flex-direction:column;
   transform:translateX(100%);
-  transition:transform .2s ease;
+  transition:transform .32s cubic-bezier(.22,.9,.3,1);
+  will-change:transform;
 }
 .wa.open{transform:translateX(0)}
+.wa.dragging{transition:none}
+#waEdge{position:absolute;left:0;top:60px;bottom:70px;width:14px;z-index:5;touch-action:none}
 
 .wa-hd{
   background:var(--surface);
@@ -1069,6 +1098,7 @@ button{cursor:pointer}
 
 <!-- Full-Screen Mobile WhatsApp Chat Screen -->
 <section class="wa" id="waScreen">
+  <div id="waEdge"></div>
   <header class="wa-hd">
     <button type="button" class="wa-back" id="waBack" aria-label="Назад">←</button>
     <div class="wa-hd-ava" id="waAva">АН</div>
@@ -1294,6 +1324,7 @@ button{cursor:pointer}
   let currentId = null;
   let drawerOpen = false;
   let selectedMsgId = null;
+  let renderedIds = null;
   let replyTo = null;
   let undoFn = null;
 
@@ -1510,6 +1541,7 @@ button{cursor:pointer}
     const avaMark = currentAvaText();
     const box = $('#waMsgs');
     const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    const prevIds = renderedIds; renderedIds = new Set(list.map(m => m.id));
     box.innerHTML = list.length ? list.map((m, i) => {
       const prev = list[i - 1], next = list[i + 1];
       const isFirst = !prev || prev.who !== m.who;
@@ -1525,9 +1557,10 @@ button{cursor:pointer}
       const contentBlock = m.who === 'in'
         ? `<div class="in-row">${isLastInGroup ? `<div class="msg-ava">${esc(avaMark)}</div>` : `<div class="msg-ava-spacer"></div>`}${bodyHtml}</div>`
         : bodyHtml;
-      return `${bar}<div class="msg-wrap ${firstCls}" data-msg-id="${esc(m.id)}">${contentBlock}</div>`;
+      const isNew = prevIds && !prevIds.has(m.id) && (m.pending || m.who === 'in' || mode === 'ai');
+      return `${bar}<div class="msg-wrap ${firstCls}${selectedMsgId === m.id ? ' sel' : ''}${isNew ? ' pop' : ''}" data-msg-id="${esc(m.id)}"><div class="swipe-ico">↩</div>${contentBlock}</div>`;
     }).join('') : '<div class="empty">Переписки пока нет</div>';
-    if (stick) box.scrollTop = box.scrollHeight;
+    if (stick) { if (prevIds && prevIds.size) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' }); else box.scrollTop = box.scrollHeight; }
   }
 
   function setReply(msg) {
@@ -1573,7 +1606,7 @@ button{cursor:pointer}
   async function openClientChat(id, takeover = false, draft = '') {
     const c = CLIENTS.find(x => x.id === id);
     if (!c) return;
-    mode = 'client'; currentId = id; drawerOpen = false; selectedMsgId = null;
+    mode = 'client'; currentId = id; drawerOpen = false; selectedMsgId = null; renderedIds = null;
     clearReply(); closePanels();
     $('#waDrawer').classList.add('hidden');
     $('#waCardArrow').textContent = 'Этап и дата ▾';
@@ -1596,7 +1629,7 @@ button{cursor:pointer}
     return `Сейчас в работе ${act.length} клиентов.\n• Бот ведёт: ${b.length}, ждут человека: ${b.filter(isNowTask).length}\n• Напомнить: ${r.length}, на сегодня и просрочено: ${dueR.length} (${names(dueR)})\n• Замеры: ${m.length}, сегодня: ${go.length} (${names(go)})\nДоговоров: ${CLIENTS.filter(c => c.bucket === 'deal').length}, отказов: ${CLIENTS.filter(c => c.bucket === 'lost').length}.`;
   }
   function openAiChat() {
-    mode = 'ai'; currentId = null; selectedMsgId = null;
+    mode = 'ai'; currentId = null; selectedMsgId = null; renderedIds = null;
     clearReply(); closePanels();
     $('#waCall').classList.add('hidden');
     $('#waCard').classList.add('hidden');
@@ -1613,7 +1646,7 @@ button{cursor:pointer}
 
   function closeWa() {
     stopRec(false);
-    mode = null; currentId = null; selectedMsgId = null;
+    mode = null; currentId = null; selectedMsgId = null; renderedIds = null;
     clearReply(); closePanels();
     $('#waScreen').classList.remove('open');
   }
@@ -1738,18 +1771,54 @@ button{cursor:pointer}
   $('#recCancel').onclick = () => stopRec(false);
   $('#recSend').onclick = () => stopRec(true);
 
-  let touchStartX = 0, touchMsgId = null;
-  $('#waMsgs').addEventListener('touchstart', e => {
+  const vib = n => { try { navigator.vibrate && navigator.vibrate(n); } catch (_) {} };
+  const msgsEl = $('#waMsgs');
+  let g = null, noClick = false;
+  msgsEl.addEventListener('contextmenu', e => e.preventDefault());
+  msgsEl.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const wrap = e.target.closest('.msg-wrap');
     if (!wrap) return;
-    touchStartX = e.touches[0].clientX; touchMsgId = wrap.dataset.msgId;
-  }, { passive: true });
-  $('#waMsgs').addEventListener('touchend', e => {
-    if (!touchMsgId) return;
-    if (Math.abs(e.changedTouches[0].clientX - touchStartX) > 45) { const m = activeMsgs().find(x => x.id === touchMsgId); if (m) setReply(m); }
-    touchMsgId = null;
-  }, { passive: true });
-  $('#waMsgs').addEventListener('click', e => {
+    g = { wrap, id: wrap.dataset.msgId, x: e.clientX, y: e.clientY, mode: null, vib: false, d: 0 };
+    g.lp = setTimeout(() => {
+      if (!g || g.mode) return;
+      g.mode = 'lp'; noClick = true; selectedMsgId = g.id; vib(15); renderMsgs();
+    }, 450);
+  });
+  msgsEl.addEventListener('pointermove', e => {
+    if (!g) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.mode) {
+      if (Math.abs(dy) > 8 || dx < -10) { clearTimeout(g.lp); g = null; return; }
+      if (dx > 10 && dx > Math.abs(dy) * 1.5) {
+        clearTimeout(g.lp); g.mode = 'swipe'; noClick = true;
+        g.wrap.classList.remove('snap'); g.wrap.classList.add('swiping');
+        try { msgsEl.setPointerCapture(e.pointerId); } catch (_) {}
+      } else return;
+    }
+    if (g.mode === 'swipe') {
+      const d = Math.max(0, dx); g.d = d;
+      const x = d < 64 ? d : 64 + (d - 64) * 0.15;
+      g.wrap.style.transform = `translateX(${x}px)`;
+      const p = Math.min(1, d / 64); g.wrap.style.setProperty('--p', p);
+      if (p >= 1 && !g.vib) { g.vib = true; vib(12); } else if (p < 1) g.vib = false;
+    }
+  });
+  const endG = () => {
+    if (!g) return;
+    clearTimeout(g.lp);
+    if (g.mode === 'swipe') {
+      const w = g.wrap, id = g.id, hit = g.d >= 64;
+      w.classList.add('snap'); w.style.transform = '';
+      setTimeout(() => { w.classList.remove('swiping', 'snap'); w.style.removeProperty('--p'); }, 260);
+      if (hit) { const m = activeMsgs().find(x => x.id === id); if (m) setReply(m); }
+    }
+    g = null;
+    setTimeout(() => { noClick = false; }, 0);
+  };
+  msgsEl.addEventListener('pointerup', endG);
+  msgsEl.addEventListener('pointercancel', endG);
+  msgsEl.addEventListener('click', e => {
     const repBtn = e.target.closest('button[data-reply-id]');
     if (repBtn) {
       const m = activeMsgs().find(x => x.id === repBtn.dataset.replyId);
@@ -1757,9 +1826,32 @@ button{cursor:pointer}
       if (m) setReply(m);
       return;
     }
-    const wrap = e.target.closest('.msg-wrap');
-    if (wrap) { const id = wrap.dataset.msgId; selectedMsgId = selectedMsgId === id ? null : id; renderMsgs(); }
+    if (noClick) return;
+    if (selectedMsgId) { selectedMsgId = null; renderMsgs(); }
   });
+
+  // edge swipe back (like WhatsApp / iOS)
+  const edge = $('#waEdge'), waScr = $('#waScreen');
+  let eg = null;
+  edge.addEventListener('pointerdown', e => {
+    eg = { x: e.clientX, t: performance.now(), dx: 0 };
+    try { edge.setPointerCapture(e.pointerId); } catch (_) {}
+    waScr.classList.add('dragging');
+  });
+  edge.addEventListener('pointermove', e => {
+    if (!eg) return;
+    eg.dx = Math.max(0, e.clientX - eg.x);
+    waScr.style.transform = `translateX(${eg.dx}px)`;
+  });
+  const endEdge = () => {
+    if (!eg) return;
+    const { dx, t } = eg, v = dx / Math.max(1, performance.now() - t);
+    eg = null;
+    waScr.classList.remove('dragging'); waScr.style.transform = '';
+    if (dx > waScr.offsetWidth * 0.3 || (dx > 40 && v > 0.5)) closeWa();
+  };
+  edge.addEventListener('pointerup', endEdge);
+  edge.addEventListener('pointercancel', endEdge);
 
   $('#waMoreBtn').onclick = e => { e.stopPropagation(); $('#waMenu').classList.toggle('hidden'); };
   $('#menuToggleBot').onclick = () => {

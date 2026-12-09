@@ -354,6 +354,7 @@ ol.howto{margin:8px 0;padding-left:22px}
 <div id="app" class="app hidden">
  <header class="top">
   <div class="brand"><div class="logo"><svg class="i"><use href="#i-chat"/></svg></div><span><span id="company">CRM</span><small>CRM · ИИ-менеджер</small></span></div>
+  <a class="hbtn" href="app.html" style="text-decoration:none;display:inline-flex;align-items:center;padding:0 12px;white-space:nowrap">← Клиенты</a>
   <nav class="tabs">
    <button data-t="dash" class="on"><svg class="i tic"><use href="#i-dash"/></svg><span>Обзор</span></button>
    <button data-t="board"><svg class="i tic"><use href="#i-board"/></svg><span>Воронка</span></button>
@@ -799,7 +800,7 @@ document.addEventListener('click',()=>$('#theme').classList.remove('open'));
 /* tabs + polling */
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)goTab(b.dataset.t)};
 setInterval(()=>{if(!lastUpd)return;const s=Math.round((Date.now()-lastUpd)/1000);$('#upd').textContent=s<5?'Обновлено только что':`Обновлено ${s} сек назад`},1000);
-function start(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');tReset();if(ROLE==='owner')renderSettings().then(()=>{if(!$('#t-dash').classList.contains('hidden'))renderDash()}).catch(()=>{});else renderStaffTest();renderDash();
+function start(){if(location.hash!=='#admin'){location.replace('app.html');return}$('#login').classList.add('hidden');$('#app').classList.remove('hidden');tReset();if(ROLE==='owner')renderSettings().then(()=>{if(!$('#t-dash').classList.contains('hidden'))renderDash()}).catch(()=>{});else renderStaffTest();renderDash();
  let done=false;try{done=localStorage.getItem('potolki_tour_done')==='1'}catch(e){}if(!done)setTimeout(tour,600);
  setInterval(async()=>{if(!CODE||document.hidden)return;try{await loadList();if(openId)await openLead(openId,true)}catch(e){}},5000)}
 if(CODE)loadList().then(start).catch(()=>logout());else logout();

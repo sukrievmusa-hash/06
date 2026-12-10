@@ -1,6 +1,7 @@
 // Автовозврат бота (потолки): менеджер перехватил чат, потом замолчал, а у клиента остался вопрос.
 // Если последнее сообщение от клиента ждёт ответа дольше N минут (potolki-kb/config.json revive_min, по умолчанию 30),
-// ИИ проверяет, нужен ли ответ, и бот возвращается в чат и отвечает. Вызов: Bearer webhook_secret (из potolki-remind по расписанию).
+// ИИ проверяет, нужен ли ответ, и бот возвращается в чат и отвечает. В тихом режиме (номер не в wa_only) бот всё равно догоняет клиента
+// одним ответом (решение владельца 10.12), но в чат не возвращается. Вызов: Bearer webhook_secret (из potolki-remind по расписанию).
 import { createClient } from "npm:@supabase/supabase-js@2";
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const sb = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -23,8 +24,23 @@ async function needsReply(chat: string): Promise<{ yes: boolean; why: string }> 
   const t = (j.content || []).map((c: any) => c.text || "").join("");
   try { const o = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); return { yes: !!o.reply, why: String(o.why || "").slice(0, 120) }; } catch { return { yes: false, why: "непонятный ответ ИИ" }; }
 }
+async function writeReply(s: any, talk: any[]): Promise<string> {
+  const { data: ai } = await sb.rpc("potolki_ai");
+  if (!ai?.api_key) throw new Error("ИИ не настроен");
+  const chat = talk.map((m: any) => `${m.role === "client" ? "Клиент" : m.role === "manager" ? "Менеджер" : "Бот"}: ${strip(m.text)}`).join("\n");
+  const cat = (s.catalog || []).map((c: any) => `${c.name}: ${c.price} ₸/${c.unit}${c.note ? " (" + c.note + ")" : ""}`).join("; ");
+  const system = `${s.ai_rules || ""}\n\nКаталог цен: ${cat}\n\nМенеджер компании переписывался с клиентом и перестал отвечать, а клиент ждёт. Напиши клиенту следующее сообщение от лица компании: ответь на его последний вопрос или продолжи разговор с того места, где остановился менеджер, коротко и дружелюбно, на языке клиента. Веди к бесплатному замеру. Не противоречь менеджеру, не повторяй сказанное и не извиняйся за задержку длинно. Если не знаешь точного ответа, скажи, что менеджер уточнит. Не выдумывай цен и условий вне правил и каталога. Выведи ТОЛЬКО текст сообщения.`;
+  const deepseek = /^deepseek/i.test(ai.model);
+  const r = await fetch(deepseek ? "https://api.deepseek.com/anthropic/v1/messages" : "https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": ai.api_key, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ model: ai.model, max_tokens: 1000, system, messages: [{ role: "user", content: `Переписка:\n${chat}\n\nНапиши следующее сообщение клиенту.` }] }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error("ИИ " + r.status);
+  await sb.from("potolki_usage").insert({ input_tokens: j.usage?.input_tokens || 0, output_tokens: j.usage?.output_tokens || 0 });
+  const t = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("").trim();
+  if (!t) throw new Error("ИИ не вернул ответ");
+  return t.slice(0, 2000);
+}
 Deno.serve(async (req) => {
-  const { data: s } = await sb.from("potolki_settings").select("access_code,webhook_secret,wa_only,wa_id").eq("id", 1).single();
+  const { data: s } = await sb.from("potolki_settings").select("access_code,webhook_secret,wa_only,wa_id,wa_token,wa_api,ai_rules,catalog").eq("id", 1).single();
   const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!s || auth !== s.webhook_secret) return json({ ok: false }, 401);
   const b = await req.json().catch(() => ({}));
@@ -35,9 +51,12 @@ Deno.serve(async (req) => {
   let q = sb.from("potolki_leads").select("id,wa_chat,status,bot_on,last_at").eq("bot_on", false).not("wa_chat", "is", null).not("status", "in", "(deal,lost,done)").gte("last_at", new Date(Date.now() - 2 * 864e5).toISOString()).limit(150);
   if (b.id) q = q.eq("id", Number(b.id));
   const { data: leads } = await q;
+  const { data: est } = await sb.from("potolki_estimators").select("phone");
+  const staff = new Set((est || []).map((e: any) => waOnly(e.phone)[0]).filter(Boolean));
   const out: unknown[] = [];
   for (const l of leads || []) {
-    if (only.length && !only.includes(String(l.wa_chat).replace("@c.us", ""))) continue; // тихий режим: только разрешённые номера
+    if (staff.has(String(l.wa_chat).replace("@c.us", ""))) continue; // чаты со сметчиками не трогаем
+    const quiet = only.length > 0 && !only.includes(String(l.wa_chat).replace("@c.us", "")); // тихий режим: бот догоняет одним сообщением
     const { data: ms } = await sb.from("potolki_messages").select("id,role,text,created_at").eq("lead_id", l.id).order("id", { ascending: false }).limit(40);
     const list = ms || [];
     const talk = list.filter((m: any) => m.role !== "system");
@@ -50,9 +69,21 @@ Deno.serve(async (req) => {
     const v = await needsReply(chat);
     await sb.from("potolki_messages").insert({ lead_id: l.id, role: "system", text: `revive:${last.id}:${v.yes ? "yes" : "no"}` });
     if (!v.yes) { out.push({ id: l.id, revived: false, why: v.why }); continue; }
-    await sb.from("potolki_messages").insert({ lead_id: l.id, role: "system", text: `Бот вернулся сам: менеджер не отвечал ${Math.round(wait / 60000)} мин, а у клиента остался вопрос (${v.why})` });
-    const r = await fetch(`${URL_}/functions/v1/potolki-bot`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: s.access_code, op: "update", id: l.id, patch: { bot_on: true } }) });
-    out.push({ id: l.id, revived: r.ok, why: v.why });
+    await sb.from("potolki_messages").insert({ lead_id: l.id, role: "system", text: `${quiet ? "Бот догнал клиента" : "Бот вернулся сам"}: менеджер не отвечал ${Math.round(wait / 60000)} мин, а у клиента остался вопрос (${v.why})` });
+    if (!quiet) {
+      const r = await fetch(`${URL_}/functions/v1/potolki-bot`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: s.access_code, op: "update", id: l.id, patch: { bot_on: true } }) });
+      out.push({ id: l.id, revived: r.ok, why: v.why });
+      continue;
+    }
+    try {
+      const reply = await writeReply(s, talk.slice(0, 30).reverse());
+      const base = `${s.wa_api || `https://${String(s.wa_id).slice(0, 4)}.api.greenapi.com`}/waInstance${s.wa_id}`;
+      const sr = await fetch(`${base}/sendMessage/${s.wa_token}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatId: l.wa_chat, message: reply }) });
+      if (!sr.ok) throw new Error("Green API " + sr.status);
+      await sb.from("potolki_messages").insert({ lead_id: l.id, role: "bot", text: reply });
+      await sb.from("potolki_leads").update({ last_at: new Date().toISOString() }).eq("id", l.id);
+      out.push({ id: l.id, revived: true, quiet: true, why: v.why });
+    } catch (e) { console.error("revive", l.id, e); out.push({ id: l.id, error: String(e).slice(0, 100) }); }
   }
   return json({ ok: true, results: out });
 });

@@ -24,11 +24,11 @@ Deno.serve(async (req) => {
   const call: Record<number, { id: number; text: string; at: string }> = {}, done: Record<number, number> = {};
   const since = new Date(Date.now() - 30 * 86400000).toISOString();
   for (let from = 0; from < 5000; from += 1000) {
-    const { data } = await sb.from("potolki_messages").select("id,lead_id,text,created_at").eq("role", "system").or("text.like.Бот позвал менеджера%,text.like.ИИ по кнопке менеджера%").gte("created_at", since).order("id", { ascending: false }).range(from, from + 999);
+    const { data } = await sb.from("potolki_messages").select("id,lead_id,text,created_at").eq("role", "system").or("text.like.Бот позвал менеджера%,text.like.ИИ по кнопке менеджера%,text.like.Подсказка боту:%").gte("created_at", since).order("id", { ascending: false }).range(from, from + 999);
     if (!data || !data.length) break;
     for (const m of data) {
       const t = String(m.text || "");
-      if (t.startsWith("ИИ по кнопке")) { if (!done[m.lead_id]) done[m.lead_id] = m.id; }
+      if (t.startsWith("ИИ по кнопке") || t.startsWith("Подсказка боту:")) { if (!done[m.lead_id]) done[m.lead_id] = m.id; }
       else if (!call[m.lead_id]) call[m.lead_id] = { id: m.id, text: t.replace(/^Бот позвал менеджера:\s*/, "").slice(0, 200), at: m.created_at };
     }
     if (data.length < 1000) break;

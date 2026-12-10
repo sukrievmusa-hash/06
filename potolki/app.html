@@ -283,6 +283,16 @@ button{cursor:pointer}
   font-weight:800;
 }
 
+#funnel{margin:6px 12px 2px;display:flex;flex-direction:column;gap:5px}
+.fn-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--ink);opacity:.75;padding:0 2px}
+.fn-row{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:15px;overflow:hidden;text-align:left}
+.fn-row .fn-bar{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.16;border-radius:12px 0 0 12px;transition:width .3s}
+.fn-row>*{position:relative}
+.fn-row b{font-size:20px;font-variant-numeric:tabular-nums}
+.fn-row.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.fn-row.go{border-color:#e0a100}
+.fn-row.go .fn-bar{background:#e0a100;opacity:.22}
+.fn-sub{display:flex;gap:5px}.fn-sub .fn-row{min-height:36px;font-size:14px}
 .group-title{
   padding:10px 16px 4px;
   font-size:11.5px;
@@ -1141,6 +1151,8 @@ button{cursor:pointer}
     <a class="gear" href="index.html#admin" aria-label="Настройки" title="Настройки">⚙</a>
   </header>
 
+  <div id="funnel"></div>
+
   <div class="wa-chips" id="nowStrip">
     <button type="button" class="wa-chip on" data-jump="all">
       <span>Все</span>
@@ -1512,7 +1524,7 @@ button{cursor:pointer}
 
   let tab = 'bot';
   let urgentOnly = false;
-  let botsOnly = false;
+  let botsOnly = false, funSel = null;
   let mode = null;
   let currentId = null;
   let drawerOpen = false;
@@ -1566,6 +1578,7 @@ button{cursor:pointer}
       if (c.remindState === 'replied') return { tone: 'danger', line2: l2, line3: 'Ответил · ' + c.actionLine, badge: 'Отклик' };
       return { tone: c.nextDate && c.nextDate <= today() ? 'warn' : 'ok', line2: l2, line3: `Напомнить · ${fmtDate(c.nextDate)}${c.note ? ' · ' + c.note : ''}`, badge: fmtDate(c.nextDate) };
     }
+    if (c.bucket === 'deal' || c.bucket === 'lost') return { tone: c.bucket === 'deal' ? 'ok' : 'muted', line2: l2, line3: (c.bucket === 'deal' ? 'Договор' : 'Отказ') + (c.note ? ' · ' + c.note : ''), badge: '' };
     const isToday = c.nextDate && c.nextDate <= today();
     return { tone: isToday ? 'ok' : 'warn', line2: l2, line3: c.note || `${c.nextDate ? 'Замер на ' + fmtDate(c.nextDate) : 'Дата замера не выбрана'}${c.timeSlot ? ' в ' + c.timeSlot : ''}${c.master ? ' · ' + c.master : ''}`, badge: c.timeSlot || fmtDate(c.nextDate) };
   }
@@ -1612,6 +1625,7 @@ button{cursor:pointer}
 
   function setTab(nextTab, onlyUrgent = false) {
     tab = nextTab;
+    funSel = null;
     botsOnly = false;
     urgentOnly = onlyUrgent;
     $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -1759,6 +1773,18 @@ button{cursor:pointer}
       ch.classList.toggle('on', target === 'botson' ? botsOnly : botsOnly ? false : target === 'all' ? !urgentOnly : (urgentOnly && tab === target));
     });
 
+    const dlg = active.filter(c => c.bucket === 'bot'), rem = active.filter(c => c.bucket === 'remind');
+    const meas = active.filter(c => c.bucket === 'measure' && !c.measured), go = meas.filter(c => c.nextDate && c.nextDate <= today());
+    const mdone = active.filter(c => c.measured);
+    const deals = CLIENTS.filter(c => c.bucket === 'deal'), losts = CLIENTS.filter(c => c.bucket === 'lost');
+    const FUN = { dlg: ['💬 Ведут диалог', dlg], rem: ['🔔 Просили напомнить', rem], meas: ['📍 Замер назначен', meas], go: ['🚗 Ехать на замер сегодня', go], mdone: ['✅ Замер сделан', mdone], deal: ['🤝 Договор', deals], lost: ['✖ Отказ', losts] };
+    const mx = Math.max(1, dlg.length, rem.length, meas.length, mdone.length);
+    const frow = (k, cls) => `<button type="button" class="fn-row ${cls || ''}${funSel === k ? ' on' : ''}" data-fun="${k}"><span class="fn-bar" style="width:${Math.round(FUN[k][1].length / mx * 100)}%"></span><span>${FUN[k][0]}</span><b>${FUN[k][1].length}</b></button>`;
+    $('#funnel').innerHTML = `<div class="fn-head"><span>Воронка · всего ${CLIENTS.length}</span></div>`
+      + frow('dlg') + frow('rem') + frow('meas') + (go.length ? frow('go', 'go') : '') + frow('mdone')
+      + `<div class="fn-sub">${frow('deal')}${frow('lost')}</div>`;
+    $('#nowStrip').style.display = funSel ? 'none' : '';
+    document.querySelector('.section-bar').style.display = funSel ? 'none' : '';
     const metaByTab = { bot: ['Бот', 'Без ответа и ждут ответа'], remind: ['Напомнить', 'Клиент ответил'], measure: ['Замер назначен', 'Пойти сегодня'] };
     $('#secTitle').textContent = metaByTab[tab][0];
     $('#urgentLabel').textContent = metaByTab[tab][1];
@@ -1771,12 +1797,12 @@ button{cursor:pointer}
     $('#urgentBtn').classList.toggle('active', urgentOnly);
 
     const shown = botsOnly ? botsList : urgentOnly ? urgList : baseList;
-    if (!shown.length && !(tab === 'bot' && !botsOnly && hList.length)) {
+    if (!funSel && !shown.length && !(tab === 'bot' && !botsOnly && hList.length)) {
       $('#content').innerHTML = `<div class="empty">${botsOnly ? 'Сейчас бот никому не отвечает' : urgentOnly ? 'Срочных задач сейчас нет' : 'В этом списке пока пусто'}</div>`;
       return;
     }
 
-    const helpCard = c => !!(c.help && !c.measured && tab === 'bot' && !botsOnly);
+    const helpCard = c => !!(c.help && !c.measured && tab === 'bot' && !botsOnly && !funSel);
     const renderCard = c => {
       const m = cardStyleMeta(c);
       const ini = initials(c.name);
@@ -1818,6 +1844,12 @@ button{cursor:pointer}
           </div>
         </div>`;
     };
+
+    if (funSel) {
+      const arr = FUN[funSel][1].slice().sort((a, b) => String(b.raw.last_at).localeCompare(String(a.raw.last_at)));
+      $('#content').innerHTML = arr.length ? `<div class="group-title">${FUN[funSel][0]} · ${arr.length}</div><div class="list">${arr.map(renderCard).join('')}</div>` : '<div class="empty">Здесь пока никого нет</div>';
+      return;
+    }
 
     if (botsOnly) {
       $('#content').innerHTML = `<div class="group-title">Бот отвечает сейчас · ${shown.length}</div><div class="list">${shown.map(renderCard).join('')}</div>`;
@@ -2339,6 +2371,7 @@ button{cursor:pointer}
   $('#camBtn').onclick = () => { closePanels(); if (mode !== 'client') return toast('Фото можно отправить клиенту в его чате'); camIn.click(); };
   $('#replyCancel').onclick = clearReply;
 
+  $('#funnel').onclick = e => { const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
   $('#nowStrip').onclick = e => {
     const p = e.target.closest('button[data-jump]');
     if (!p) return;

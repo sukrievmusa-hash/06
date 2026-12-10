@@ -314,6 +314,9 @@ button{cursor:pointer}
 #qmDate{height:46px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
 .qm-go{height:50px;border:0;border-radius:12px;background:#d4231a;color:#fff;font:inherit;font-weight:700;font-size:16px}
 .qm-lost,.qm-x{height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
+.mh-st{font-size:15px;padding:6px 10px;border-radius:8px}
+.mh-st.ok{background:#1d8a4e22}.mh-st.no{background:#d4231a22}
+.mh-btn.red{flex:1;width:100%}
 .mh-card[data-card]{cursor:pointer}
 .mh-card{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
 .mh-m{border-color:#d4231a66}
@@ -1827,13 +1830,15 @@ button{cursor:pointer}
         <button type="button" class="mh-link" data-m-chat="${c.id}">Открыть чат ›</button></div>`;
     };
     const measList = active.filter(c => c.bucket === 'measure' && !c.measured).sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
-    const stChip = c => c.raw.status === 'measure' ? '📅 Замер назначен' : c.raw.status === 'ready' ? '🛠 В работе' : '📍 Нужен замер';
-    const measHtml = c => `<div class="mh-card mh-m${c.nextDate && c.nextDate <= today() ? ' now' : ''}" data-card="${c.id}"><div class="mh-top"><b>${esc(c.name)}</b><span class="mh-chip">${stChip(c)}${c.timeSlot ? ' · ' + esc(c.timeSlot) : ''}</span></div>
+    const hasDate = c => c.raw.status === 'measure' || !!c.nextDate;
+    const stLine = c => c.raw.status === 'measure'
+      ? `<div class="mh-st ok">🟢 Замер назначен: <b>${c.nextDate ? fmtDate(c.nextDate) : 'дата не выбрана'}${c.timeSlot ? ' в ' + esc(c.timeSlot) : ''}</b></div>`
+      : `<div class="mh-st no">🔴 Замер ещё не назначен${c.nextDate ? ` (клиент ждёт: ${fmtDate(c.nextDate)})` : ''}</div>`;
+    const measHtml = c => `<div class="mh-card mh-m${c.nextDate && c.nextDate <= today() ? ' now' : ''}" data-card="${c.id}"><div class="mh-top"><b>${esc(c.name)}</b></div>
+        ${stLine(c)}
         <div class="mh-info"><div>📍 ${esc(c.place || 'адрес не указан')}</div><div>📐 ${esc(c.area !== 'площадь ?' ? c.area : 'м² не указаны')}${c.sum ? ` · <b>${esc(c.sum)}</b>` : ''}</div>${c.phone ? `<div>📱 ${esc(c.phone)}</div>` : ''}${c.raw.stage ? `<div>🧱 ${esc(c.raw.stage)}</div>` : ''}${c.raw.note ? `<div class="mh-note">📝 ${esc(String(c.raw.note).slice(0, 90))}</div>` : ''}</div>
-        <div class="mh-row3"><label class="mh-dt"><span>${c.nextDate ? fmtDate(c.nextDate) : 'Дата'}</span><input type="date" data-mdate="${c.id}" value="${esc(c.nextDate || '')}"></label>
-        <button type="button" class="mh-btn" data-m-set="${c.id}">📅 Замер назначен</button></div>
-        <div class="mh-row2">${digits(c).length >= 10 ? `<a class="mh-btn2 call" href="tel:+${digits(c)}">📞 Позвонить</a>` : ''}<button type="button" class="mh-btn2 ok" data-m-done="${c.id}">✅ Замер сделан</button></div>
-        <button type="button" class="mh-link" data-m-chat="${c.id}">Открыть чат ›</button></div>`;
+        <div class="mh-row2">${digits(c).length >= 10 ? `<a class="mh-btn2 call" href="tel:+${digits(c)}">📞 Позвонить</a>` : ''}<button type="button" class="mh-btn2" data-m-chat="${c.id}">💬 Чат</button></div>
+        <div class="mh-row2">${c.raw.status === 'measure' ? `<button type="button" class="mh-btn2" data-m-set="${c.id}">✏️ Изменить дату</button><button type="button" class="mh-btn2 ok" data-m-done="${c.id}">✅ Замер сделан</button>` : `<button type="button" class="mh-btn red" data-m-set="${c.id}">📅 Назначить замер</button>`}</div></div>`;
     const td = today(), tm = addDays(1);
     const mGroups = [['⚠️ Просрочено', measList.filter(c => c.nextDate && c.nextDate < td)], ['Сегодня', measList.filter(c => c.nextDate === td)], ['Завтра', measList.filter(c => c.nextDate === tm)], ['Позже', measList.filter(c => c.nextDate && c.nextDate > tm)], ['Без даты — назначьте', measList.filter(c => !c.nextDate)]].filter(g => g[1].length);
     const todayN = measList.filter(c => c.nextDate && c.nextDate <= td).length;
@@ -2518,8 +2523,8 @@ button{cursor:pointer}
     if (!q('button,a,input,label,textarea') && (b = q('[data-card]'))) { openClientChat(+b.dataset.card, false); return; }
     if ((b = q('[data-m-chat]'))) { openClientChat(+b.dataset.mChat, false); return; }
     if ((b = q('[data-m-take]'))) { save(+b.dataset.mTake, { status: 'ready', bot_on: false }, 'Взяли в работу, бот выключен'); return; }
-    if ((b = q('[data-m-done]'))) { save(+b.dataset.mDone, { status: 'done', bot_on: false }, 'Замер сделан'); return; }
-    if ((b = q('[data-m-set]'))) { const id = +b.dataset.mSet, d = ($('#funnel').querySelector(`[data-mdate="${id}"]`) || {}).value || today(); save(id, { status: 'measure', temp: 'hot', next_at: d, bot_on: false }, 'Замер назначен на ' + fmtDate(d)); return; }
+    if ((b = q('[data-m-done]'))) { const cc = CLIENTS.find(x => x.id === +b.dataset.mDone); if (!confirm('Замер у клиента «' + (cc ? cc.name : '') + '» уже сделан?\nОн уйдёт из списка замеров.')) return; save(+b.dataset.mDone, { status: 'done', bot_on: false }, 'Замер сделан'); return; }
+    if ((b = q('[data-m-set]'))) { openMeasSheet(+b.dataset.mSet); return; }
   });
   $('#funnel').onclick = e => { if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; } else { tab = prevTab || 'measure'; allOpen = false; } funSel = null; botsOnly = false; $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab)); render(); window.scrollTo(0, 0); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
   $('#nowStrip').onclick = e => {
@@ -2556,7 +2561,7 @@ button{cursor:pointer}
     let el = document.getElementById('qmSheet'); if (el) el.remove();
     el = document.createElement('div'); el.id = 'qmSheet';
     const d0 = c.nextDate && c.nextDate >= today() ? c.nextDate : addDays(1);
-    el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">${esc(c.name)}</div><div class="qm-s">Назначить замер. Клиент перейдёт в «Замеры», бот в чате выключится.</div>
+    el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">${esc(c.name)}</div><div class="qm-s">Выберите день замера. Клиент будет в «Замеры» на эту дату, бот в его чате выключится.</div>
       <div class="qm-chips"><button type="button" data-d="0">Сегодня</button><button type="button" data-d="1">Завтра</button><button type="button" data-d="2">Послезавтра</button></div>
       <input type="date" id="qmDate" value="${d0}"><button type="button" class="qm-go" id="qmGo">📅 Назначить замер</button>
       <button type="button" class="qm-lost" id="qmLost">Отказ</button><button type="button" class="qm-x" id="qmX">Отмена</button></div>`;

@@ -1554,7 +1554,7 @@ button{cursor:pointer}
     LEADS = j.leads.filter(l => l.tg_username !== 'test_crm');
     EST = j.estimators || [];
     if (j.company) $('#brandName').textContent = j.company;
-    CLIENTS = LEADS.map(toClient);
+    CLIENTS = LEADS.map(toClient).filter(c => c.hasChat);
     render();
     if (mode === 'client' && currentId) {
       const c = CLIENTS.find(x => x.id === currentId);

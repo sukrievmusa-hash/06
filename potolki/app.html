@@ -181,6 +181,8 @@ button{cursor:pointer}
 /* media in bubbles */
 .bub-img{display:block;max-width:100%;width:240px;max-height:300px;object-fit:cover;border-radius:8px;margin-bottom:4px;background:#0003}
 .bub-audio{display:block;width:230px;max-width:100%;height:38px;margin-bottom:4px}
+.day-sep{display:flex;justify-content:center;margin:12px 0 6px;position:sticky;top:4px;z-index:2}
+.day-sep span{background:var(--surface-2,rgba(127,127,127,.25));color:var(--ink);opacity:.9;font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .bub-geo{display:inline-block;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.2);color:inherit;font-weight:700;text-decoration:none}
 .bub a{color:inherit;text-decoration:underline}
 .bub-file{display:inline-block;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.2);color:inherit;font-weight:700;text-decoration:none;margin-bottom:4px}
@@ -2048,7 +2050,15 @@ button{cursor:pointer}
     const prevIds = renderedIds; renderedIds = new Set(list.map(m => m.id));
     box.innerHTML = list.length ? list.map((m, i) => {
       const prev = list[i - 1], next = list[i + 1];
-      const isFirst = !prev || prev.who !== m.who;
+      const dayOf = x => (x && x.at ? new Date(x.at) : new Date()).toLocaleDateString('sv-SE', tz);
+      const dKey = dayOf(m);
+      let sepHtml = '';
+      if (mode === 'client' && (!prev || dayOf(prev) !== dKey)) {
+        const tdy = today(), yst = addDays(-1);
+        const lab = dKey === tdy ? 'Сегодня' : dKey === yst ? 'Вчера' : new Date(dKey + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', ...(dKey.slice(0, 4) !== tdy.slice(0, 4) ? { year: 'numeric' } : {}) });
+        sepHtml = `<div class="day-sep"><span>${lab}</span></div>`;
+      }
+      const isFirst = !prev || prev.who !== m.who || !!sepHtml;
       const isLastInGroup = !next || next.who !== m.who;
       const tailCls = isFirst ? 'tail' : '';
       const firstCls = isFirst ? (m.who === 'in' ? 'first-in' : 'first-out') : '';
@@ -2062,7 +2072,7 @@ button{cursor:pointer}
         ? `<div class="in-row">${isLastInGroup ? `<div class="msg-ava${mode === 'client' ? ' ' + avaC : ''}"${mode === 'client' ? avaS : ''}>${mode === 'client' ? '' : esc(avaMark)}</div>` : `<div class="msg-ava-spacer"></div>`}${bodyHtml}</div>`
         : bodyHtml;
       const isNew = prevIds && !prevIds.has(m.id) && (m.pending || m.who === 'in' || mode === 'ai');
-      return `${bar}<div class="msg-wrap ${firstCls}${selectedMsgId === m.id ? ' sel' : ''}${isNew ? ' pop' : ''}" data-msg-id="${esc(m.id)}"><div class="swipe-ico">↩</div>${contentBlock}</div>`;
+      return `${sepHtml}${bar}<div class="msg-wrap ${firstCls}${selectedMsgId === m.id ? ' sel' : ''}${isNew ? ' pop' : ''}" data-msg-id="${esc(m.id)}"><div class="swipe-ico">↩</div>${contentBlock}</div>`;
     }).join('') : '<div class="empty">Переписки пока нет</div>';
     if (stick) { if (prevIds && prevIds.size) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' }); else box.scrollTop = box.scrollHeight; }
   }

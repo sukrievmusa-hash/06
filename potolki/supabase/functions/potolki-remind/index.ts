@@ -18,6 +18,9 @@ Deno.serve(async (req) => {
   const now = new Date(Date.now() + 5 * 3600_000), hour = now.getUTCHours();
   const today = now.toISOString().slice(0, 10), from = new Date(now.getTime() - 3 * 864e5).toISOString().slice(0, 10);
   if (!force && (hour < 9 || hour >= 20)) return json({ ok: true, skipped: "вне рабочего времени" });
+  // автовозврат бота, если менеджер перехватил чат и замолчал (отдельная функция, ждём её недолго)
+  let revive: unknown = null;
+  try { const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 25000); const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/potolki-revive`, { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.webhook_secret}` }, body: "{}" }); revive = await r.json().catch(() => null); clearTimeout(t); } catch (e) { revive = String(e).slice(0, 80); }
   let q = sb.from("potolki_leads").select("*").eq("temp", "remind").lte("next_at", today).gte("next_at", from).not("status", "in", "(deal,lost)");
   const id = Number(url.searchParams.get("id") || 0);
   if (id) q = q.eq("id", id);
@@ -50,5 +53,5 @@ Deno.serve(async (req) => {
       out.push({ id: l.id, sent: true, lang: kz ? "kz" : "ru" });
     } catch (e) { console.error("remind", l.id, e); out.push({ id: l.id, error: String(e).slice(0, 100) }); }
   }
-  return json({ ok: true, results: out });
+  return json({ ok: true, results: out, revive });
 });

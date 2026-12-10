@@ -1645,6 +1645,7 @@ button{cursor:pointer}
   }
 
   function setTab(nextTab, onlyUrgent = false) {
+    window.scrollTo(0, 0);
     tab = nextTab;
     funSel = null;
     allOpen = true;
@@ -1827,10 +1828,9 @@ button{cursor:pointer}
       + `<section>${hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : ''}</section></div>`;
     const tasks = (hList.length || measList.length) ? mainHtml : '';
     const act = document.activeElement, editing = act && act.tagName === 'INPUT' && act.closest && act.closest('#funnel');
-    if (!editing) $('#funnel').innerHTML = `<div class="fn-head"><span><b>Главное сейчас</b></span></div>`
-      + (tasks || '<div class="fn-row"><span>Сейчас ничего не нужно ✅</span></div>')
-      + `<button type="button" class="fn-more" data-tgl="1">${allOpen ? 'Скрыть воронку и все чаты ▴' : 'Воронка и все чаты ▾'}</button>`
-      + (allOpen ? `<div class="fn-head"><span>Воронка · всего ${CLIENTS.length}</span></div>` + frow('dlg') + frow('rem') + frow('meas') + frow('mdone') + `<div class="fn-sub">${frow('deal')}${frow('lost')}</div>` : '');
+    if (!editing) $('#funnel').innerHTML = allOpen
+      ? `<button type="button" class="fn-more" data-tgl="1">← Главное</button><div class="fn-head"><span>Воронка · всего ${CLIENTS.length}</span></div>` + frow('dlg') + frow('rem') + frow('meas') + frow('mdone') + `<div class="fn-sub">${frow('deal')}${frow('lost')}</div>`
+      : `<div class="fn-head"><span><b>Главное сейчас</b></span></div>` + (tasks || '<div class="fn-row"><span>Сейчас ничего не нужно ✅</span></div>') + `<button type="button" class="fn-more" data-tgl="1">Воронка и все чаты ▾</button>`;
     $('#nowStrip').style.display = (funSel || !allOpen) ? 'none' : '';
     document.querySelector('.section-bar').style.display = (funSel || !allOpen) ? 'none' : '';
     const metaByTab = { bot: ['Бот', 'Без ответа и ждут ответа'], remind: ['Напомнить', 'Клиент ответил'], measure: ['Замер назначен', 'Пойти сегодня'] };

@@ -113,19 +113,23 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // Вложения (фото, видео, файлы, голосовые) хранятся в тексте сообщения как «подпись\n§media§вид§ссылка»; CRM показывает их превью.
 const MARK = "§media§";
 const stripMedia = (t: string) => String(t || "").replace(/\n?§media§\S+/g, "");
-async function keepFile(url: string, mime: string): Promise<string> {
+async function keepFile(url: string, mime: string, attempt = 0): Promise<string> {
   try {
     const r = await fetch(url);
     if (!r.ok) throw new Error(String(r.status));
     const buf = new Uint8Array(await r.arrayBuffer());
-    if (buf.length > 25 * 1024 * 1024) throw new Error("big");
+    if (buf.length > 50 * 1024 * 1024) throw new Error("big");
     const mt = (mime || r.headers.get("content-type") || "application/octet-stream").split(";")[0].trim();
     const ext = (mt.split("/")[1] || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 5) || "bin";
     const path = `in/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const up = await sb.storage.from("potolki-out").upload(path, buf, { contentType: mt, upsert: false });
     if (up.error) throw up.error;
     return `${SUPABASE_URL}/storage/v1/object/public/potolki-out/${path}`;
-  } catch (e) { console.error("keepFile", e); return url; }
+  } catch (e) {
+    console.error("keepFile", attempt, e);
+    if (attempt < 2 && String(e) !== "Error: big") { await sleep(1500 * (attempt + 1)); return keepFile(url, mime, attempt + 1); }
+    return url;
+  }
 }
 type Media = { label: string; cap: string; marker: string };
 async function waMedia(m: any): Promise<Media | null> {
@@ -378,7 +382,10 @@ async function runAgent(s: Settings, leadId: number): Promise<string> {
   const hist: any[] = [];
   for (const m of (msgs || []).reverse()) {
     const role = m.role === "client" ? "user" : "assistant";
-    const clean = stripMedia(m.text);
+    let clean = stripMedia(m.text);
+    // вложения: бот их не видит, но менеджер видит в CRM — пусть бот не пишет клиенту «не могу открыть»
+    const mm = /^(🎥 Видео|🎤 Голосовое сообщение|📷 Фото|📎 [^:\n]+|Стикер)(?::\s*([\s\S]*))?$/.exec(clean.trim());
+    if (mm) clean = `[${m.role === "client" ? "Клиент" : m.role === "bot" ? "Ты (бот)" : "Сотрудник"} отправил вложение: ${mm[1]}. Его видит менеджер в CRM; не пиши, что не можешь открыть, если нужно — спроси коротко текстом или позови менеджера]` + (mm[2] ? " " + mm[2] : "");
     const text = m.role === "manager" ? `[Менеджер компании написал] ${clean}` : clean;
     const last = hist[hist.length - 1];
     if (last && last.role === role) last.content += "\n" + text; else hist.push({ role, content: text });
@@ -457,7 +464,7 @@ async function runTool(s: Settings, leadId: number, name: string, input: any) {
       try {
         if (l.wa_chat) await waCall(s, "sendFileByUrl", { chatId: l.wa_chat, urlFile: g.url, fileName: "photo.jpg", caption: g.title });
         else if (l.tg_chat_id && s.tg_token) { const r = await tg(s.tg_token, "sendPhoto", { chat_id: l.tg_chat_id, photo: g.url, caption: g.title }); if (!r.ok) throw new Error(r.description); }
-        await addMsg(leadId, "bot", `📷 Фото: ${g.title}`);
+        await addMsg(leadId, "bot", `📷 Фото: ${g.title}\n${MARK}image§${g.url}`);
         sent.push(g.title);
       } catch (e) { console.error("photo", e); }
     }

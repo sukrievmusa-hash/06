@@ -181,6 +181,8 @@ button{cursor:pointer}
 /* media in bubbles */
 .bub-img{display:block;max-width:100%;width:240px;max-height:300px;object-fit:cover;border-radius:8px;margin-bottom:4px;background:#0003}
 .bub-audio{display:block;width:230px;max-width:100%;height:38px;margin-bottom:4px}
+.bub-geo{display:inline-block;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.2);color:inherit;font-weight:700;text-decoration:none}
+.bub a{color:inherit;text-decoration:underline}
 .bub-file{display:inline-block;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.2);color:inherit;font-weight:700;text-decoration:none;margin-bottom:4px}
 
 
@@ -1960,12 +1962,49 @@ button{cursor:pointer}
   }));
   function stripMedia(t) { return String(t || '').replace(/\n?§media§\S+/g, ''); }
   function parseMedia(t) { const r = /§media§(\w+)§(\S+)/.exec(String(t || '')); return r ? { kind: r[1], url: r[2] } : null; }
+  function fmtText(t) {
+    const g = /^📍 Геопозиция (https:\/\/maps\.google\.com\/\?q=(-?[\d.]+),(-?[\d.]+))\s*$/.exec(String(t || ''));
+    if (g) return `<a class="bub-geo" href="${esc(g[1])}" target="_blank" rel="noopener">📍 Открыть на карте</a>`;
+    if (/^📍 Геопозиция .*undefined/.test(String(t || ''))) return '📍 Геопозиция (координаты не сохранились)';
+    return esc(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.length > 40 ? u.slice(0, 38) + '…' : u}</a>`);
+  }
+  // Голосовые WhatsApp = Ogg/Opus. Safari и часть телефонов их не играют: тогда декодируем сами (WASM) и играем как WAV.
+  const CAN_OGG = (() => { try { return !!document.createElement('audio').canPlayType('audio/ogg; codecs=opus'); } catch (e) { return false; } })();
+  let oggLib = null;
+  function loadOgg() {
+    if (oggLib) return oggLib;
+    oggLib = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'ogg-opus-decoder.min.js'; sc.onload = () => ok(window['ogg-opus-decoder']); sc.onerror = () => { oggLib = null; no(new Error('Не загрузился декодер')); }; document.head.appendChild(sc); });
+    return oggLib;
+  }
+  function wavBlob(chs, rate) {
+    const n = chs[0].length, c = chs.length, buf = new ArrayBuffer(44 + n * c * 2), v = new DataView(buf);
+    const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * c * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, c, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * c * 2, true); v.setUint16(32, c * 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * c * 2, true);
+    let o = 44;
+    for (let i = 0; i < n; i++) for (let k = 0; k < c; k++) { const x = Math.max(-1, Math.min(1, chs[k][i])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true); o += 2; }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+  async function playOgg(btn) {
+    const url = btn.dataset.playOgg; const old = btn.textContent; btn.disabled = true; btn.textContent = 'Загружаю…';
+    try {
+      const lib = await loadOgg();
+      const data = new Uint8Array(await (await fetch(url)).arrayBuffer());
+      const dec = new lib.OggOpusDecoder(); await dec.ready;
+      const r = await dec.decodeFile(data); dec.free();
+      if (!r.samplesDecoded) throw new Error('пусто');
+      const au = document.createElement('audio'); au.className = 'bub-audio'; au.controls = true; au.src = URL.createObjectURL(wavBlob(r.channelData, r.sampleRate));
+      btn.replaceWith(au); au.play().catch(() => {});
+    } catch (e) { btn.disabled = false; btn.textContent = old; toast('Не удалось открыть голосовое. Скачайте его ссылкой ниже'); }
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-play-ogg]'); if (b) { e.stopPropagation(); playOgg(b); } }, true);
+  document.addEventListener('error', e => { const a = e.target; if (a && a.tagName === 'AUDIO' && a.dataset && a.dataset.ogg) { const b = document.createElement('button'); b.type = 'button'; b.className = 'bub-file'; b.dataset.playOgg = a.dataset.ogg; b.textContent = '▶ Прослушать голосовое'; a.replaceWith(b); } }, true);
   function mediaHtml(md) {
     if (!md) return '';
     const u = esc(md.url);
     if (md.kind === 'image') return `<a href="${u}" target="_blank" rel="noopener"><img class="bub-img" src="${u}" loading="lazy" alt="Фото"></a>`;
     if (md.kind === 'video') return `<video class="bub-img" src="${u}" controls preload="metadata" playsinline></video>`;
-    if (md.kind === 'audio') return `<audio class="bub-audio" src="${u}" controls preload="none"></audio>`;
+    if (md.kind === 'audio') return `${CAN_OGG || !/\.og[ga]$/i.test(md.url) ? `<audio class="bub-audio" data-ogg="${u}" src="${u}" controls preload="none"></audio>` : `<button type="button" class="bub-file" data-play-ogg="${u}">▶ Прослушать голосовое</button>`}<a class="bub-file" href="${u}" target="_blank" rel="noopener" download>⬇ Не играет? Скачать голосовое</a>`;
     return `<a class="bub-file" href="${u}" target="_blank" rel="noopener">⬇ Открыть файл</a>`;
   }
   function tickOf(ms, at) {
@@ -2013,7 +2052,7 @@ button{cursor:pointer}
       const ticks = m.who === 'out' ? `<span class="ticks t${m.pending ? 1 : (m.st || 1)}">${m.pending || (m.st || 1) < 2 ? '✓' : '✓✓'}</span>` : '';
       const bar = selectedMsgId === m.id
         ? `<div class="msg-bar" data-bar-id="${esc(m.id)}"><button type="button" class="rep-btn" data-reply-id="${esc(m.id)}">Ответить</button></div>` : '';
-      const bodyHtml = `<div class="bub ${m.who} ${tailCls}">${showLabel ? `<div class="bub-who">${esc(m.label)}</div>` : ''}${quoteHtml}${mediaHtml(m.media)}<span>${esc(m.text)}</span><span class="bub-meta num">${esc(m.time)}${ticks}</span></div>`;
+      const bodyHtml = `<div class="bub ${m.who} ${tailCls}">${showLabel ? `<div class="bub-who">${esc(m.label)}</div>` : ''}${quoteHtml}${mediaHtml(m.media)}<span>${fmtText(m.text)}</span><span class="bub-meta num">${esc(m.time)}${ticks}</span></div>`;
       const contentBlock = m.who === 'in'
         ? `<div class="in-row">${isLastInGroup ? `<div class="msg-ava${mode === 'client' ? ' ' + avaC : ''}"${mode === 'client' ? avaS : ''}>${mode === 'client' ? '' : esc(avaMark)}</div>` : `<div class="msg-ava-spacer"></div>`}${bodyHtml}</div>`
         : bodyHtml;
@@ -2409,7 +2448,7 @@ button{cursor:pointer}
     $('#waInput').value += b.dataset.em; syncSendBtn(); $('#waInput').focus();
   };
   // «вложение»: быстрые заготовки текста для клиента
-  $('#attachPanel').innerHTML = '<div class="grab-h"></div><div class="attach-grid"><button type="button" class="ai" data-t="gal"><span class="ic" style="color:#4a8cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span><span>Галерея</span></button><button type="button" class="ai" data-t="cam"><span class="ic" style="color:#ff4f81"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span>Камера</span></button><button type="button" class="ai" data-t="doc"><span class="ic" style="color:#8b6cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><span>Документ</span></button><button type="button" class="ai" data-t="rem"><span class="ic" style="color:#f5a524"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span>Напомнить</span></button><button type="button" class="ai" data-t="kz"><span class="ic" style="color:#2bb6a3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span>Еске салу</span></button><button type="button" class="ai" data-t="meas"><span class="ic" style="color:#25d366"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m8 12 2 2m1-5 2 2m1-5 2 2"/></svg></span><span>Замер</span></button><button type="button" class="ai" data-t="addr"><span class="ic" style="color:#ef5350"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Адрес</span></button></div>';
+  $('#attachPanel').innerHTML = '<div class="grab-h"></div><div class="attach-grid"><button type="button" class="ai" data-t="gal"><span class="ic" style="color:#4a8cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span><span>Галерея</span></button><button type="button" class="ai" data-t="cam"><span class="ic" style="color:#ff4f81"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span>Камера</span></button><button type="button" class="ai" data-t="doc"><span class="ic" style="color:#8b6cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><span>Документ</span></button><button type="button" class="ai" data-t="rem"><span class="ic" style="color:#f5a524"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span>Напомнить</span></button><button type="button" class="ai" data-t="kz"><span class="ic" style="color:#2bb6a3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span>Еске салу</span></button><button type="button" class="ai" data-t="meas"><span class="ic" style="color:#25d366"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m8 12 2 2m1-5 2 2m1-5 2 2"/></svg></span><span>Замер</span></button><button type="button" class="ai" data-t="addr"><span class="ic" style="color:#ef5350"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Адрес</span></button><button type="button" class="ai" data-t="geo"><span class="ic" style="color:#4a8cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></span><span>Моя геопозиция</span></button></div>';
   $('#attachBtn').onclick = () => { $('#emojiPanel').classList.add('hidden'); $('#attachPanel').classList.toggle('hidden'); };
   $('#attachPanel').onclick = e => {
     const b = e.target.closest('button[data-t]');
@@ -2419,6 +2458,22 @@ button{cursor:pointer}
       $('#attachPanel').classList.add('hidden');
       if (mode !== 'client') return toast('Файлы можно отправить клиенту в его чате');
       (b.dataset.t === 'gal' ? galIn : b.dataset.t === 'cam' ? camIn : fileIn).click(); return;
+    }
+    if (b.dataset.t === 'geo') {
+      $('#attachPanel').classList.add('hidden');
+      if (mode !== 'client') return toast('Геопозицию можно отправить клиенту в его чате');
+      if (!navigator.geolocation) return toast('Телефон не даёт определить геопозицию');
+      if (!confirm('Отправить клиенту вашу текущую геопозицию?')) return;
+      const id = currentId;
+      navigator.geolocation.getCurrentPosition(async pos => {
+        try {
+          const r = await fetch(API.replace('potolki-bot', 'potolki-geo'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: CODE, op: 'send', id, lat: pos.coords.latitude, lng: pos.coords.longitude }) });
+          const j = await r.json();
+          if (!r.ok || j.error) throw new Error(j.error || 'Ошибка');
+          toast('Геопозиция отправлена'); await sync(); await loadChat(id, true);
+        } catch (err) { toast(err.message); }
+      }, () => toast('Нет доступа к геопозиции. Разрешите её в браузере'), { enableHighAccuracy: true, timeout: 15000 });
+      return;
     }
     const nm = c.raw.name || '';
     const T = {

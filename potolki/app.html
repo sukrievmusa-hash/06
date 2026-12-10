@@ -319,6 +319,7 @@ button{cursor:pointer}
 .mh-st{font-size:15px;padding:6px 10px;border-radius:8px}
 .mh-st.ok{background:#1d8a4e22}.mh-st.no{background:#d4231a22}
 .mh-btn.red{flex:1;width:100%}
+.mh-bot{gap:4px;padding:10px 12px}
 .mh-card[data-card]{cursor:pointer}
 .mh-card{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
 .mh-m{border-color:#d4231a66}
@@ -1846,8 +1847,12 @@ button{cursor:pointer}
     const todayN = measList.filter(c => c.nextDate && c.nextDate <= td).length;
     const measSec = measList.length ? `<h2 class="mh-h mh-hm">📍 Нужен замер · ${measList.length}${todayN ? ` <span class="mh-today">на сегодня: ${todayN}</span>` : ''}</h2>${mGroups.map(([t, a]) => `<div class="mh-gt">${t} · ${a.length}</div>${a.map(measHtml).join('')}`).join('')}` : '';
     const helpSec = hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : '';
-    const tasks = tab === 'help' ? helpSec : measSec;
-    const emptyTxt = tab === 'help' ? 'Боту помощь не нужна ✅' : 'Замеров пока нет ✅';
+    const hIdSet = new Set(hList.map(c => c.id));
+    const botOnList = active.filter(c => botActive(c) && !hIdSet.has(c.id)).sort((a, b) => String(b.raw.last_at).localeCompare(String(a.raw.last_at)));
+    const botRow = c => { const l = c.raw.last; const who = l ? (l.role === 'client' ? 'Клиент: ' : l.role === 'manager' ? 'Вы: ' : 'Бот: ') : ''; return `<div class="mh-card mh-bot" data-card="${c.id}"><div class="mh-top"><b>🤖 ${esc(c.name)}</b><span class="mh-sub">${esc(c.stamp || '')}</span></div><div class="mh-sub2">${l ? esc(who) + clip(l.text) : 'Диалог начался'}</div></div>`; };
+    const botSec = `<h2 class="mh-h">🤖 Бот ведёт диалог · ${botOnList.length}</h2>` + (botOnList.length ? botOnList.map(botRow).join('') : '<div class="mh-sub2" style="padding:4px 2px 10px">Сейчас бот никому не отвечает</div>');
+    const tasks = tab === 'help' ? (helpSec || '<div class="fn-row"><span>Боту помощь не нужна ✅</span></div>') + botSec : measSec;
+    const emptyTxt = 'Замеров пока нет ✅';
     const act = document.activeElement, editing = act && act.tagName === 'INPUT' && act.closest && act.closest('#funnel');
     if (!editing) $('#funnel').innerHTML = allOpen
       ? `<button type="button" class="fn-more" data-tgl="1">← Назад к замерам и помощи боту</button><div class="fn-head"><span>Чаты клиентов без назначенного замера · ${CLIENTS.filter(c => !['deal', 'lost'].includes(c.bucket) && c.bucket !== 'measure').length}</span></div>`

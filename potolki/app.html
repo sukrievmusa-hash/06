@@ -1491,7 +1491,7 @@ button{cursor:pointer}
     try {
       const s = await api('settings');
       const cat = (s.catalog || []).filter(c => c && c.price > 0);
-      const mat = cat.find(c => /матов/i.test(c.name)) || cat[0];
+      const mat = cat.find(c => /под ключ/i.test(c.name)) || cat.find(c => /матов/i.test(c.name)) || cat[0];
       PRICE = mat ? Number(mat.price) : Number(s.price_from || 0);
     } catch (e) { PRICE = 0; }
   }

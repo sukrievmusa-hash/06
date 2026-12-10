@@ -181,8 +181,6 @@ button{cursor:pointer}
 /* media in bubbles */
 .bub-img{display:block;max-width:100%;width:240px;max-height:300px;object-fit:cover;border-radius:8px;margin-bottom:4px;background:#0003}
 .bub-audio{display:block;width:230px;max-width:100%;height:38px;margin-bottom:4px}
-.bub-geo{display:inline-block;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.2);color:inherit;font-weight:700;text-decoration:none}
-.bub a{color:inherit;text-decoration:underline}
 .bub-file{display:inline-block;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.2);color:inherit;font-weight:700;text-decoration:none;margin-bottom:4px}
 
 
@@ -296,6 +294,32 @@ button{cursor:pointer}
 .fn-row.go .fn-bar{background:#e0a100;opacity:.22}
 .fn-row small{font-size:12px;opacity:.7}
 .fn-more{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;padding:8px 2px;text-align:left}
+.mh-grid{display:grid;grid-template-columns:1fr;gap:6px}
+@media(min-width:900px){.mh-grid{grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
+.mh-h{font-size:16px;margin:8px 2px 4px;color:var(--ink)}
+.mh-hm{color:#ef6a62}
+.mh-today{font-size:13px;font-weight:700;background:#d4231a;color:#fff;border-radius:999px;padding:2px 10px;margin-left:6px}
+.mh-gt{font-size:13px;font-weight:700;opacity:.75;margin:10px 2px 6px;text-transform:uppercase;letter-spacing:.03em}
+.mh-row3{display:flex;gap:8px;align-items:center}
+.mh-dt{position:relative;flex:none;min-width:96px;height:44px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;font-size:14px;overflow:hidden}
+.mh-dt input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.mh-btn2.call{background:#1d8a4e;border-color:#1d8a4e;color:#fff;font-weight:700}
+.mh-btn2.ok{font-weight:700}
+.mh-card{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.mh-m{border-color:#d4231a66}
+.mh-m.now{border-color:#d4231a;box-shadow:0 0 0 1px #d4231a;background:#d4231a12}
+.mh-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:16px}
+.mh-sub,.mh-sub2{font-size:13px;opacity:.7}
+.mh-why{font-size:14px;color:#e0a100;font-weight:600}
+.mh-q{font-size:14px;opacity:.85;border-left:3px solid var(--line);padding-left:8px}
+.mh-row{display:flex;gap:8px}
+.mh-in{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;padding:0 10px}
+.mh-btn{height:44px;padding:0 14px;border:0;border-radius:10px;background:#d4231a;color:#fff;font:inherit;font-weight:700;font-size:15px;white-space:nowrap}
+.mh-row2{display:flex;gap:8px;flex-wrap:wrap}
+.mh-btn2{flex:1;min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:14px;display:grid;place-items:center;text-decoration:none}
+.mh-chip{font-size:12px;padding:3px 8px;border-radius:999px;background:#d4231a22;color:#ef6a62;white-space:nowrap}
+.mh-link{background:none;border:0;color:#ef6a62;font:inherit;font-size:14px;text-align:left;padding:2px 0}
+.mh-res{font-size:13px;opacity:.9}
 .fn-sub{display:flex;gap:5px}.fn-sub .fn-row{min-height:36px;font-size:14px}
 .group-title{
   padding:10px 16px 4px;
@@ -1520,6 +1544,8 @@ button{cursor:pointer}
   let tab = 'bot';
   let urgentOnly = false;
   let botsOnly = false, funSel = null, allOpen = false;
+  const HINT_RES = {}, HINT_DRAFT = {};
+  const HAPI = API.replace('potolki-bot', 'potolki-hint');
   let mode = null;
   let currentId = null;
   let drawerOpen = false;
@@ -1776,8 +1802,32 @@ button{cursor:pointer}
     const mx = Math.max(1, dlg.length, rem.length, meas.length, mdone.length);
     const frow = (k, cls) => `<button type="button" class="fn-row ${cls || ''}${funSel === k ? ' on' : ''}" data-fun="${k}"><span class="fn-bar" style="width:${Math.round(FUN[k][1].length / mx * 100)}%"></span><span>${FUN[k][0]}</span><b>${FUN[k][1].length}</b></button>`;
     const trow = (k, cls, btn) => `<button type="button" class="fn-row ${cls}${funSel === k ? ' on' : ''}" data-fun="${k}"><span>${FUN[k][0]}</span><span><b>${FUN[k][1].length}</b> <small>${btn}</small></span></button>`;
-    const tasks = (hList.length ? trow('help', 'go', 'Помочь ›') : '') + (go.length ? trow('go', 'go', 'Список ›') : '');
-    $('#funnel').innerHTML = `<div class="fn-head"><span><b>Что сделать сейчас</b></span></div>`
+    const clip = t => esc(String(t || '').replace(/\n?§media§\S+/g, ' [файл]').replace(/\s+/g, ' ').slice(0, 140));
+    const helpHtml = c => {
+      const r = HINT_RES[c.id], lastQ = c.raw.last && c.raw.last.role === 'client' ? c.raw.last.text : '';
+      return `<div class="mh-card"><div class="mh-top"><b>${esc(c.name)}</b><span class="mh-sub">${esc(c.phone || c.place || '')}</span></div>
+        <div class="mh-why">🆘 ${esc(c.help.text || 'Бот не справился')}</div>
+        ${lastQ ? `<div class="mh-q">«${clip(lastQ)}»</div>` : ''}
+        <div class="mh-row"><input class="mh-in" data-hint="${c.id}" placeholder="Что ответить клиенту?" value="${esc(HINT_DRAFT[c.id] || '')}"><button type="button" class="mh-btn" data-hint-send="${c.id}">Ответить боту</button></div>
+        ${r ? `<div class="mh-res">${r.quiet ? `Бот в тихом режиме, клиенту ничего не отправлено.<br>Ответ бота: «${esc(r.reply)}»<br><button type="button" class="mh-link" data-hint-manual="${c.id}">Отправить от себя</button>` : esc(r.msg || '')}</div>` : ''}
+        <button type="button" class="mh-link" data-m-chat="${c.id}">Открыть чат ›</button></div>`;
+    };
+    const measList = active.filter(c => c.bucket === 'measure' && !c.measured).sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
+    const stChip = c => c.raw.status === 'measure' ? '📅 Замер назначен' : c.raw.status === 'ready' ? '🛠 В работе' : '📍 Нужен замер';
+    const measHtml = c => `<div class="mh-card mh-m${c.nextDate && c.nextDate <= today() ? ' now' : ''}"><div class="mh-top"><b>${esc(c.name)}</b><span class="mh-chip">${stChip(c)}${c.timeSlot ? ' · ' + esc(c.timeSlot) : ''}</span></div>
+        <div class="mh-sub2">${[c.phone, c.place, c.area !== 'площадь ?' ? c.area : ''].filter(Boolean).map(esc).join(' · ') || 'Данных пока нет'}</div>
+        <div class="mh-row3"><label class="mh-dt"><span>${c.nextDate ? fmtDate(c.nextDate) : 'Дата'}</span><input type="date" data-mdate="${c.id}" value="${esc(c.nextDate || '')}"></label>
+        <button type="button" class="mh-btn" data-m-set="${c.id}">📅 Замер назначен</button></div>
+        <div class="mh-row2">${digits(c).length >= 10 ? `<a class="mh-btn2 call" href="tel:+${digits(c)}">📞 Позвонить</a>` : ''}<button type="button" class="mh-btn2 ok" data-m-done="${c.id}">✅ Замер сделан</button></div>
+        <button type="button" class="mh-link" data-m-chat="${c.id}">Открыть чат ›</button></div>`;
+    const td = today(), tm = addDays(1);
+    const mGroups = [['⚠️ Просрочено', measList.filter(c => c.nextDate && c.nextDate < td)], ['Сегодня', measList.filter(c => c.nextDate === td)], ['Завтра', measList.filter(c => c.nextDate === tm)], ['Позже', measList.filter(c => c.nextDate && c.nextDate > tm)], ['Без даты — назначьте', measList.filter(c => !c.nextDate)]].filter(g => g[1].length);
+    const todayN = measList.filter(c => c.nextDate && c.nextDate <= td).length;
+    const mainHtml = `<div class="mh-grid"><section>${measList.length ? `<h2 class="mh-h mh-hm">📍 Нужен замер · ${measList.length}${todayN ? ` <span class="mh-today">на сегодня: ${todayN}</span>` : ''}</h2>${mGroups.map(([t, a]) => `<div class="mh-gt">${t} · ${a.length}</div>${a.map(measHtml).join('')}`).join('')}` : ''}</section>`
+      + `<section>${hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : ''}</section></div>`;
+    const tasks = (hList.length || measList.length) ? mainHtml : '';
+    const act = document.activeElement, editing = act && act.tagName === 'INPUT' && act.closest && act.closest('#funnel');
+    if (!editing) $('#funnel').innerHTML = `<div class="fn-head"><span><b>Главное сейчас</b></span></div>`
       + (tasks || '<div class="fn-row"><span>Сейчас ничего не нужно ✅</span></div>')
       + `<button type="button" class="fn-more" data-tgl="1">${allOpen ? 'Скрыть воронку и все чаты ▴' : 'Воронка и все чаты ▾'}</button>`
       + (allOpen ? `<div class="fn-head"><span>Воронка · всего ${CLIENTS.length}</span></div>` + frow('dlg') + frow('rem') + frow('meas') + frow('mdone') + `<div class="fn-sub">${frow('deal')}${frow('lost')}</div>` : '');
@@ -1896,18 +1946,12 @@ button{cursor:pointer}
   }));
   function stripMedia(t) { return String(t || '').replace(/\n?§media§\S+/g, ''); }
   function parseMedia(t) { const r = /§media§(\w+)§(\S+)/.exec(String(t || '')); return r ? { kind: r[1], url: r[2] } : null; }
-  function fmtText(t) {
-    const g = /^📍 Геопозиция (https:\/\/maps\.google\.com\/\?q=(-?[\d.]+),(-?[\d.]+))\s*$/.exec(String(t || ''));
-    if (g) return `<a class="bub-geo" href="${esc(g[1])}" target="_blank" rel="noopener">📍 Открыть на карте</a>`;
-    if (/^📍 Геопозиция .*undefined/.test(String(t || ''))) return '📍 Геопозиция (координаты не сохранились)';
-    return esc(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.length > 40 ? u.slice(0, 38) + '…' : u}</a>`);
-  }
   function mediaHtml(md) {
     if (!md) return '';
     const u = esc(md.url);
     if (md.kind === 'image') return `<a href="${u}" target="_blank" rel="noopener"><img class="bub-img" src="${u}" loading="lazy" alt="Фото"></a>`;
     if (md.kind === 'video') return `<video class="bub-img" src="${u}" controls preload="metadata" playsinline></video>`;
-    if (md.kind === 'audio') return `<audio class="bub-audio" src="${u}" controls preload="none"></audio><a class="bub-file" href="${u}" target="_blank" rel="noopener" download>⬇ Не играет? Скачать голосовое</a>`;
+    if (md.kind === 'audio') return `<audio class="bub-audio" src="${u}" controls preload="none"></audio>`;
     return `<a class="bub-file" href="${u}" target="_blank" rel="noopener">⬇ Открыть файл</a>`;
   }
   function tickOf(ms, at) {
@@ -1955,7 +1999,7 @@ button{cursor:pointer}
       const ticks = m.who === 'out' ? `<span class="ticks t${m.pending ? 1 : (m.st || 1)}">${m.pending || (m.st || 1) < 2 ? '✓' : '✓✓'}</span>` : '';
       const bar = selectedMsgId === m.id
         ? `<div class="msg-bar" data-bar-id="${esc(m.id)}"><button type="button" class="rep-btn" data-reply-id="${esc(m.id)}">Ответить</button></div>` : '';
-      const bodyHtml = `<div class="bub ${m.who} ${tailCls}">${showLabel ? `<div class="bub-who">${esc(m.label)}</div>` : ''}${quoteHtml}${mediaHtml(m.media)}<span>${fmtText(m.text)}</span><span class="bub-meta num">${esc(m.time)}${ticks}</span></div>`;
+      const bodyHtml = `<div class="bub ${m.who} ${tailCls}">${showLabel ? `<div class="bub-who">${esc(m.label)}</div>` : ''}${quoteHtml}${mediaHtml(m.media)}<span>${esc(m.text)}</span><span class="bub-meta num">${esc(m.time)}${ticks}</span></div>`;
       const contentBlock = m.who === 'in'
         ? `<div class="in-row">${isLastInGroup ? `<div class="msg-ava${mode === 'client' ? ' ' + avaC : ''}"${mode === 'client' ? avaS : ''}>${mode === 'client' ? '' : esc(avaMark)}</div>` : `<div class="msg-ava-spacer"></div>`}${bodyHtml}</div>`
         : bodyHtml;
@@ -2351,7 +2395,7 @@ button{cursor:pointer}
     $('#waInput').value += b.dataset.em; syncSendBtn(); $('#waInput').focus();
   };
   // «вложение»: быстрые заготовки текста для клиента
-  $('#attachPanel').innerHTML = '<div class="grab-h"></div><div class="attach-grid"><button type="button" class="ai" data-t="gal"><span class="ic" style="color:#4a8cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span><span>Галерея</span></button><button type="button" class="ai" data-t="cam"><span class="ic" style="color:#ff4f81"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span>Камера</span></button><button type="button" class="ai" data-t="doc"><span class="ic" style="color:#8b6cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><span>Документ</span></button><button type="button" class="ai" data-t="rem"><span class="ic" style="color:#f5a524"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span>Напомнить</span></button><button type="button" class="ai" data-t="kz"><span class="ic" style="color:#2bb6a3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span>Еске салу</span></button><button type="button" class="ai" data-t="meas"><span class="ic" style="color:#25d366"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m8 12 2 2m1-5 2 2m1-5 2 2"/></svg></span><span>Замер</span></button><button type="button" class="ai" data-t="addr"><span class="ic" style="color:#ef5350"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Адрес</span></button><button type="button" class="ai" data-t="geo"><span class="ic" style="color:#4a8cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></span><span>Моя геопозиция</span></button></div>';
+  $('#attachPanel').innerHTML = '<div class="grab-h"></div><div class="attach-grid"><button type="button" class="ai" data-t="gal"><span class="ic" style="color:#4a8cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span><span>Галерея</span></button><button type="button" class="ai" data-t="cam"><span class="ic" style="color:#ff4f81"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span>Камера</span></button><button type="button" class="ai" data-t="doc"><span class="ic" style="color:#8b6cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><span>Документ</span></button><button type="button" class="ai" data-t="rem"><span class="ic" style="color:#f5a524"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span>Напомнить</span></button><button type="button" class="ai" data-t="kz"><span class="ic" style="color:#2bb6a3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span>Еске салу</span></button><button type="button" class="ai" data-t="meas"><span class="ic" style="color:#25d366"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m8 12 2 2m1-5 2 2m1-5 2 2"/></svg></span><span>Замер</span></button><button type="button" class="ai" data-t="addr"><span class="ic" style="color:#ef5350"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Адрес</span></button></div>';
   $('#attachBtn').onclick = () => { $('#emojiPanel').classList.add('hidden'); $('#attachPanel').classList.toggle('hidden'); };
   $('#attachPanel').onclick = e => {
     const b = e.target.closest('button[data-t]');
@@ -2361,22 +2405,6 @@ button{cursor:pointer}
       $('#attachPanel').classList.add('hidden');
       if (mode !== 'client') return toast('Файлы можно отправить клиенту в его чате');
       (b.dataset.t === 'gal' ? galIn : b.dataset.t === 'cam' ? camIn : fileIn).click(); return;
-    }
-    if (b.dataset.t === 'geo') {
-      $('#attachPanel').classList.add('hidden');
-      if (mode !== 'client') return toast('Геопозицию можно отправить клиенту в его чате');
-      if (!navigator.geolocation) return toast('Телефон не даёт определить геопозицию');
-      if (!confirm('Отправить клиенту вашу текущую геопозицию?')) return;
-      const id = currentId;
-      navigator.geolocation.getCurrentPosition(async pos => {
-        try {
-          const r = await fetch(API.replace('potolki-bot', 'potolki-geo'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: CODE, op: 'send', id, lat: pos.coords.latitude, lng: pos.coords.longitude }) });
-          const j = await r.json();
-          if (!r.ok || j.error) throw new Error(j.error || 'Ошибка');
-          toast('Геопозиция отправлена'); await sync(); await loadChat(id, true);
-        } catch (err) { toast(err.message); }
-      }, () => toast('Нет доступа к геопозиции. Разрешите её в браузере'), { enableHighAccuracy: true, timeout: 15000 });
-      return;
     }
     const nm = c.raw.name || '';
     const T = {
@@ -2392,7 +2420,38 @@ button{cursor:pointer}
   $('#camBtn').onclick = () => { closePanels(); if (mode !== 'client') return toast('Фото можно отправить клиенту в его чате'); camIn.click(); };
   $('#replyCancel').onclick = clearReply;
 
-  $('#funnel').onclick = e => { if (e.target.closest('[data-tgl]')) { allOpen = !allOpen; funSel = null; render(); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
+  $('#funnel').addEventListener('change', e => { const i = e.target.closest('input[data-mdate]'); if (i && i.value) save(+i.dataset.mdate, { next_at: i.value }, 'Дата замера: ' + fmtDate(i.value)); });
+  $('#funnel').addEventListener('input', e => { const i = e.target.closest('input[data-hint]'); if (i) HINT_DRAFT[i.dataset.hint] = i.value; });
+  $('#funnel').addEventListener('keydown', e => { if (e.key === 'Enter') { const i = e.target.closest('input[data-hint]'); if (i) { const b = $('#funnel').querySelector(`[data-hint-send="${i.dataset.hint}"]`); if (b) b.click(); } } });
+  $('#funnel').addEventListener('click', async e => {
+    const q = sel => e.target.closest(sel);
+    let b;
+    if ((b = q('[data-hint-send]'))) {
+      const id = +b.dataset.hintSend, txt = (HINT_DRAFT[id] || '').trim();
+      if (!txt) { toast('Напишите, что ответить клиенту'); return; }
+      b.disabled = true; b.textContent = 'Отправляю…';
+      try {
+        const r = await fetch(HAPI, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: CODE, lead_id: id, text: txt }) });
+        const j = await r.json();
+        if (!r.ok || j.error) throw new Error(j.error || 'Ошибка');
+        HINT_DRAFT[id] = '';
+        if (j.quiet) HINT_RES[id] = { quiet: true, reply: j.reply }; else { delete HINT_RES[id]; toast('Ответ ушёл клиенту, бот продолжает диалог'); }
+        await sync();
+      } catch (err) { toast(err.message); }
+      render(); return;
+    }
+    if ((b = q('[data-hint-manual]'))) {
+      const id = +b.dataset.hintManual, r = HINT_RES[id];
+      if (!r || !confirm('Отправить этот текст клиенту от имени менеджера? Бот в этом чате выключится.')) return;
+      try { await api('reply', { id, text: r.reply }); await api('update', { id, patch: { bot_on: false } }); delete HINT_RES[id]; toast('Отправлено'); await sync(); } catch (err) { toast(err.message); }
+      return;
+    }
+    if ((b = q('[data-m-chat]'))) { openClientChat(+b.dataset.mChat, false); return; }
+    if ((b = q('[data-m-take]'))) { save(+b.dataset.mTake, { status: 'ready', bot_on: false }, 'Взяли в работу, бот выключен'); return; }
+    if ((b = q('[data-m-done]'))) { save(+b.dataset.mDone, { status: 'done', bot_on: false }, 'Замер сделан'); return; }
+    if ((b = q('[data-m-set]'))) { const id = +b.dataset.mSet, d = ($('#funnel').querySelector(`[data-mdate="${id}"]`) || {}).value || today(); save(id, { status: 'measure', temp: 'hot', next_at: d, bot_on: false }, 'Замер назначен на ' + fmtDate(d)); return; }
+  });
+  $('#funnel').onclick = e => { if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { allOpen = !allOpen; funSel = null; render(); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
   $('#nowStrip').onclick = e => {
     const p = e.target.closest('button[data-jump]');
     if (!p) return;

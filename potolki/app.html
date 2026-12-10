@@ -1862,13 +1862,14 @@ button{cursor:pointer}
     const measSec = measList.length ? `<h2 class="mh-h mh-hm">📍 Нужен замер · ${measList.length}${todayN ? ` <span class="mh-today">на сегодня: ${todayN}</span>` : ''}</h2>${mGroups.map(([t, a]) => `<div class="mh-gt">${t} · ${a.length}</div>${a.map(measHtml).join('')}`).join('')}` : '';
     const helpSec = hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : '';
     const hIdSet = new Set(hList.map(c => c.id));
-    const botOnList = active.filter(c => botActive(c) && !hIdSet.has(c.id)).sort((a, b) => String(b.raw.last_at).localeCompare(String(a.raw.last_at)));
+    const lastT = c => String((c.raw.last && c.raw.last.created_at) || c.raw.last_at || '');
+    const botOnList = active.filter(c => botActive(c) && !hIdSet.has(c.id)).sort((a, b) => lastT(b).localeCompare(lastT(a)));
     const botRow = c => {
       const l = c.raw.last, mine = l && l.role !== 'client';
       const prev = l ? (mine ? `<span class="wr-tk${c.raw.out ? '' : ''}">✓✓</span> ` : '') + (l.role === 'manager' ? 'Вы: ' : '') + clip(l.text) : 'Диалог начался';
       return `<div class="wr" data-card="${c.id}"><div class="initials-ico ${avCls(c)}"${avStyle(c)}></div><div class="wr-main"><div class="wr-l1"><b>${esc(c.name)}</b><span class="wr-t${l && !mine ? ' new' : ''}">${esc(c.stamp || '')}</span></div><div class="wr-l2"><span class="wr-p">${prev}</span><span class="wr-bot" title="Бот ведёт">🤖</span></div></div></div>`;
     };
-    const botOffList = active.filter(c => !botActive(c) && !hIdSet.has(c.id)).sort((a, b) => String(b.raw.last_at).localeCompare(String(a.raw.last_at))).slice(0, 150);
+    const botOffList = active.filter(c => !botActive(c) && !hIdSet.has(c.id)).sort((a, b) => lastT(b).localeCompare(lastT(a))).slice(0, 150);
     const botRowOff = c => botRow(c).replace('<span class="wr-bot" title="Бот ведёт">🤖</span>', '<span class="wr-bot" title="Бот молчит" style="opacity:.55">💤</span>');
     const bvOn = botView !== 'off';
     const botSeg = `<div class="bv-seg"><button type="button" data-botview="on" class="${bvOn ? 'on' : ''}">🤖 Бот ведёт · ${botOnList.length}</button><button type="button" data-botview="off" class="${bvOn ? '' : 'on'}">💤 Бот не ведёт · ${botOffList.length}</button></div>`;

@@ -305,6 +305,7 @@ button{cursor:pointer}
 .mh-dt input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .mh-btn2.call{background:#1d8a4e;border-color:#1d8a4e;color:#fff;font-weight:700}
 .mh-btn2.ok{font-weight:700}
+.mh-card[data-card]{cursor:pointer}
 .mh-card{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
 .mh-m{border-color:#d4231a66}
 .mh-m.now{border-color:#d4231a;box-shadow:0 0 0 1px #d4231a;background:#d4231a12}
@@ -1809,7 +1810,7 @@ button{cursor:pointer}
     const clip = t => esc(String(t || '').replace(/\n?§media§\S+/g, ' [файл]').replace(/\s+/g, ' ').slice(0, 140));
     const helpHtml = c => {
       const r = HINT_RES[c.id], lastQ = c.raw.last && c.raw.last.role === 'client' ? c.raw.last.text : '';
-      return `<div class="mh-card"><div class="mh-top"><b>${esc(c.name)}</b><span class="mh-sub">${esc(c.phone || c.place || '')}</span></div>
+      return `<div class="mh-card" data-card="${c.id}"><div class="mh-top"><b>${esc(c.name)}</b><span class="mh-sub">${esc(c.phone || c.place || '')}</span></div>
         <div class="mh-why">🆘 ${esc(c.help.text || 'Бот не справился')}</div>
         ${lastQ ? `<div class="mh-q">«${clip(lastQ)}»</div>` : ''}
         <div class="mh-row"><input class="mh-in" data-hint="${c.id}" placeholder="Что ответить клиенту?" value="${esc(HINT_DRAFT[c.id] || '')}"><button type="button" class="mh-btn" data-hint-send="${c.id}">Ответить боту</button></div>
@@ -1818,7 +1819,7 @@ button{cursor:pointer}
     };
     const measList = active.filter(c => c.bucket === 'measure' && !c.measured).sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
     const stChip = c => c.raw.status === 'measure' ? '📅 Замер назначен' : c.raw.status === 'ready' ? '🛠 В работе' : '📍 Нужен замер';
-    const measHtml = c => `<div class="mh-card mh-m${c.nextDate && c.nextDate <= today() ? ' now' : ''}"><div class="mh-top"><b>${esc(c.name)}</b><span class="mh-chip">${stChip(c)}${c.timeSlot ? ' · ' + esc(c.timeSlot) : ''}</span></div>
+    const measHtml = c => `<div class="mh-card mh-m${c.nextDate && c.nextDate <= today() ? ' now' : ''}" data-card="${c.id}"><div class="mh-top"><b>${esc(c.name)}</b><span class="mh-chip">${stChip(c)}${c.timeSlot ? ' · ' + esc(c.timeSlot) : ''}</span></div>
         <div class="mh-info"><div>📍 ${esc(c.place || 'адрес не указан')}</div><div>📐 ${esc(c.area !== 'площадь ?' ? c.area : 'м² не указаны')}${c.sum ? ` · <b>${esc(c.sum)}</b>` : ''}</div>${c.phone ? `<div>📱 ${esc(c.phone)}</div>` : ''}${c.raw.stage ? `<div>🧱 ${esc(c.raw.stage)}</div>` : ''}${c.raw.note ? `<div class="mh-note">📝 ${esc(String(c.raw.note).slice(0, 90))}</div>` : ''}</div>
         <div class="mh-row3"><label class="mh-dt"><span>${c.nextDate ? fmtDate(c.nextDate) : 'Дата'}</span><input type="date" data-mdate="${c.id}" value="${esc(c.nextDate || '')}"></label>
         <button type="button" class="mh-btn" data-m-set="${c.id}">📅 Замер назначен</button></div>
@@ -2450,6 +2451,7 @@ button{cursor:pointer}
       try { await api('reply', { id, text: r.reply }); await api('update', { id, patch: { bot_on: false } }); delete HINT_RES[id]; toast('Отправлено'); await sync(); } catch (err) { toast(err.message); }
       return;
     }
+    if (!q('button,a,input,label,textarea') && (b = q('[data-card]'))) { openClientChat(+b.dataset.card, false); return; }
     if ((b = q('[data-m-chat]'))) { openClientChat(+b.dataset.mChat, false); return; }
     if ((b = q('[data-m-take]'))) { save(+b.dataset.mTake, { status: 'ready', bot_on: false }, 'Взяли в работу, бот выключен'); return; }
     if ((b = q('[data-m-done]'))) { save(+b.dataset.mDone, { status: 'done', bot_on: false }, 'Замер сделан'); return; }

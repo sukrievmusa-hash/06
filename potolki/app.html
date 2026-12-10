@@ -183,6 +183,23 @@ button{cursor:pointer}
 .bub-audio{display:block;width:230px;max-width:100%;height:38px;margin-bottom:4px}
 .bub-file{display:inline-block;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.2);color:inherit;font-weight:700;text-decoration:none;margin-bottom:4px}
 
+
+/* Selection mode: enable bot for individual chats */
+.bot-ind{font-size:12px;margin-left:4px}
+.sel-ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:10px;display:flex;align-items:center;justify-content:center}
+.sel-ck.on{background:var(--ok,#2e9e5b);border-color:var(--ok,#2e9e5b)}
+.sel-ck.on::after{content:"✓";color:#fff;font-size:14px;line-height:1}
+.chat-card.selected{outline:2px solid var(--ok,#2e9e5b)}
+.sel-top{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border-bottom:1px solid var(--line);font-weight:600}
+.sel-top .sp{flex:1}
+.sel-top button{background:none;border:0;color:inherit;font:inherit;padding:6px 8px}
+.sel-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+.sel-bar button{flex:1;padding:13px 10px;border-radius:12px;border:0;font:inherit;font-weight:600}
+.sel-bar .on{background:var(--ok,#2e9e5b);color:#fff}
+.sel-bar .off{background:var(--surface-2,#2a2a2a);color:inherit;border:1px solid var(--line)}
+.sel-bar button:disabled{opacity:.45}
+.sel-hint{font-size:12px;opacity:.6;text-align:center;padding:4px 0 8px}
+
 /* Bot mode switch */
 .mode-bar{margin:8px 12px 0;padding:9px 12px;border-radius:12px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;border:1px solid transparent;cursor:pointer;width:calc(100% - 24px);text-align:left;font-family:inherit}
 .mode-bar.all{background:rgba(0,168,132,.14);border-color:rgba(0,168,132,.45);color:var(--text,#e9edef)}
@@ -1316,6 +1333,8 @@ button{cursor:pointer}
   </form>
 </section>
 
+<div class="sel-top hidden" id="selTop"><button type="button" id="selCancel">✕</button><span id="selCount">Выбрано: 0</span><span class="sp"></span><button type="button" id="selAll">Все в списке</button></div>
+<div class="sel-bar hidden" id="selBar"><button type="button" class="on" id="selOn">🤖 Включить бота</button><button type="button" class="off" id="selOff">Выключить бота</button></div>
 <div class="toast hidden" id="toast">
   <span id="toastMsg"></span>
   <button type="button" id="toastUndo" class="hidden">Отменить</button>
@@ -1375,6 +1394,7 @@ button{cursor:pointer}
   // ---------- клиенты из базы ----------
   let LEADS = [], EST = [], PRICE = 0, ROLE = 'owner';
   let CLIENTS = [];
+  let WA_LIST = [], selMode = false, lpFired = false; const SEL = new Set();
   const tempOf = l => l.temp || (['ready', 'measure'].includes(l.status) || l.priority === 'hot' ? 'hot' : l.status === 'done' || l.priority === 'warm' ? 'remind' : 'info');
   const whoName = l => l.name || (l.tg_username ? '@' + l.tg_username : (l.phone || 'Клиент №' + l.id));
   const money = n => Math.round(n / 1000) * 1000;
@@ -1452,7 +1472,7 @@ button{cursor:pointer}
     const j = await api('list');
     try {
       const x = await call(PAPI.replace('potolki-plan', 'potolki-last'), undefined, {});
-      j.leads.forEach(l => { const e = x.map[l.id]; l.last = e ? e.last : (l.last || null); l.out = e ? e.out : !!l.last && l.last.role !== 'client'; });
+      WA_LIST = x.wa_only || []; j.leads.forEach(l => { const e = x.map[l.id]; l.last = e ? e.last : (l.last || null); l.out = e ? e.out : !!l.last && l.last.role !== 'client'; });
     } catch (e) { j.leads.forEach(l => { l.out = !!l.last && l.last.role !== 'client'; }); }
     sweepNotify(); loadAvatars();
     ROLE = j.role || 'owner';
@@ -1599,6 +1619,81 @@ button{cursor:pointer}
     return `<strong>Сводка:</strong> ${parts.length ? parts.join(' · ') : 'срочного нет'}`;
   }
 
+  // ---------- выбор чатов: включить / выключить бота для отдельных клиентов ----------
+  const waNum = c => String(c.raw.wa_chat || '').replace(/\D/g, '');
+  const botActive = c => !!(c.raw.bot_on && c.hasChat && !['deal', 'lost'].includes(c.bucket) && (BOT_MODE === 'all' || WA_LIST.includes(waNum(c))));
+  function selUpdate() {
+    $('#selCount').textContent = 'Выбрано: ' + SEL.size;
+    $('#selOn').disabled = $('#selOff').disabled = !SEL.size;
+  }
+  function selEnter(id) {
+    if (ROLE !== 'owner') { toast('Включать бота для отдельных клиентов может только владелец'); return; }
+    selMode = true; SEL.clear(); if (id) SEL.add(id);
+    $('#selTop').classList.remove('hidden'); $('#selBar').classList.remove('hidden');
+    $('#aiFab').style.display = $('#nextUrgentFab').style.display = 'none';
+    selUpdate(); render();
+  }
+  function selExit() {
+    selMode = false; SEL.clear();
+    $('#selTop').classList.add('hidden'); $('#selBar').classList.add('hidden');
+    $('#aiFab').style.display = $('#nextUrgentFab').style.display = '';
+    render();
+  }
+  function selToggle(id) { if (SEL.has(id)) SEL.delete(id); else SEL.add(id); selUpdate(); render(); }
+  async function selApply(on) {
+    const cs = [...SEL].map(id => CLIENTS.find(x => x.id === id)).filter(c => c && c.hasChat && c.raw.wa_chat);
+    if (!cs.length) { toast('В выбранных нет WhatsApp-чатов'); return; }
+    const nums = cs.map(waNum).filter(Boolean);
+    const msg = on
+      ? (BOT_MODE === 'all' ? 'Включить бота для выбранных (' + cs.length + ')?' : 'Бот начнёт отвечать выбранным клиентам (' + cs.length + '), остальным по-прежнему молчит. Включить?')
+      : 'Выключить бота для выбранных (' + cs.length + ')? Дальше им отвечаете вы.';
+    if (!window.confirm(msg)) return;
+    $('#selOn').disabled = $('#selOff').disabled = true;
+    try {
+      if (BOT_MODE !== 'all') {
+        let list = WA_LIST.filter(n => n !== '0000000000');
+        list = on ? [...new Set([...list, ...nums])] : list.filter(n => !nums.includes(n));
+        await api('save_settings', { wa_only: list.length ? list.join(', ') : '0000000000' });
+        WA_LIST = list;
+      }
+      for (const c of cs) await api('update', { id: c.id, patch: { bot_on: on } });
+      selExit();
+      await sync();
+      toast(on ? 'Бот включён для выбранных: ' + cs.length : 'Бот выключен для выбранных: ' + cs.length);
+    } catch (e) { toast(e.message || 'Не получилось'); selUpdate(); }
+  }
+  $('#selCancel').onclick = selExit;
+  $('#selAll').onclick = () => {
+    const vis = [...document.querySelectorAll('#content .chat-card')].map(el => +el.dataset.open);
+    vis.forEach(id => SEL.add(id)); selUpdate(); render();
+  };
+  $('#selOn').onclick = () => selApply(true);
+  $('#selOff').onclick = () => selApply(false);
+  // долгое нажатие по карточке → режим выбора
+  (() => {
+    let timer = null, sx = 0, sy = 0;
+    const clear = () => { clearTimeout(timer); timer = null; };
+    document.addEventListener('pointerdown', e => {
+      const card = e.target.closest('#content .chat-card');
+      if (!card || e.target.closest('button, a')) return;
+      sx = e.clientX; sy = e.clientY; lpFired = false;
+      clear(); timer = setTimeout(() => {
+        lpFired = true;
+        if (navigator.vibrate) navigator.vibrate(30);
+        if (!selMode) selEnter(+card.dataset.open); else selToggle(+card.dataset.open);
+      }, 550);
+    });
+    document.addEventListener('pointermove', e => { if (timer && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) clear(); });
+    ['pointerup', 'pointercancel', 'scroll'].forEach(ev => document.addEventListener(ev, clear, true));
+    document.addEventListener('contextmenu', e => { if (e.target.closest('#content .chat-card')) e.preventDefault(); });
+    // в режиме выбора тап по карточке отмечает, а не открывает чат
+    document.addEventListener('click', e => {
+      const card = e.target.closest('#content .chat-card');
+      if (lpFired) { lpFired = false; if (card) { e.stopPropagation(); e.preventDefault(); } return; }
+      if (selMode && card) { e.stopPropagation(); e.preventDefault(); selToggle(+card.dataset.open); }
+    }, true);
+  })();
+
   function render() {
     const active = CLIENTS.filter(c => !['deal', 'lost'].includes(c.bucket));
     const bList = active.filter(c => c.bucket === 'bot');
@@ -1656,13 +1751,14 @@ button{cursor:pointer}
           : `<button type="button" class="mini-btn primary" data-open="${c.id}">Чат</button>`;
       }
       return `
-        <div class="chat-card" data-open="${c.id}">
+        <div class="chat-card${selMode && SEL.has(c.id) ? ' selected' : ''}" data-open="${c.id}">
+          ${selMode ? `<span class="sel-ck ${SEL.has(c.id) ? 'on' : ''}"></span>` : ''}
           <div class="initials-ico ${icoTone} ${avCls(c)}"${avStyle(c)}></div>
           <div class="card-main">
             <div class="card-line1">
               <div class="card-title-wrap">
                 <span class="status-dot ${dotTone}"></span>
-                <span class="client-name">${esc(c.name)}</span>
+                <span class="client-name">${esc(c.name)}</span>${botActive(c) ? '<span class="bot-ind" title="Бот отвечает этому клиенту">🤖</span>' : ''}
                 <span class="place-txt">· ${esc(c.place || c.phone)}</span>
               </div>
               <span class="card-time num">${esc(c.stamp || '')}</span>

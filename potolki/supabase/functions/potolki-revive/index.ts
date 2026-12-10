@@ -16,7 +16,7 @@ async function needsReply(chat: string): Promise<{ yes: boolean; why: string }> 
   if (!ai?.api_key) return { yes: true, why: "нет ИИ, отвечаем по умолчанию" };
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST", headers: { "content-type": "application/json", "x-api-key": ai.api_key, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 200, system: "Ты проверяешь переписку компании натяжных потолков с клиентом. Менеджер перестал отвечать. Ответь строго JSON {\"reply\":true|false,\"why\":\"коротко\"}. reply=true, если в последних сообщениях клиента есть вопрос, просьба или незакрытая тема, на которую компания ещё не ответила. reply=false, если клиент только поблагодарил, попрощался, сказал «подумаю», поставил реакцию или ответ уже дан.", messages: [{ role: "user", content: chat }] }),
+    body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 200, system: "Ты проверяешь переписку компании натяжных потолков с клиентом. Менеджер перестал отвечать. Ответь строго JSON {\"reply\":true|false,\"why\":\"коротко\"}. reply=true, если в последних сообщениях клиента есть вопрос, просьба или незакрытая тема, на которую компания ещё не ответила. reply=false, если в переписке уже договариваются о замере (дата, время, адрес встречи) или замер уже назначен — дальше общается только человек. reply=false, если клиент только поблагодарил, попрощался, сказал «подумаю», поставил реакцию или ответ уже дан.", messages: [{ role: "user", content: chat }] }),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) return { yes: false, why: "ошибка ИИ " + r.status };
@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
   if (c.revive_off) return json({ ok: true, skipped: "выключено" });
   const wait = Math.max(5, Number(c.revive_min) || 30) * 60_000;
   const only = waOnly(s.wa_only);
-  let q = sb.from("potolki_leads").select("id,wa_chat,status,bot_on,last_at").eq("bot_on", false).not("wa_chat", "is", null).not("status", "in", "(deal,lost,done)").gte("last_at", new Date(Date.now() - 2 * 864e5).toISOString()).limit(150);
+  let q = sb.from("potolki_leads").select("id,wa_chat,status,bot_on,last_at,temp").eq("bot_on", false).not("wa_chat", "is", null).not("status", "in", "(deal,lost,done,measure)").gte("last_at", new Date(Date.now() - 2 * 864e5).toISOString()).limit(150);
   if (b.id) q = q.eq("id", Number(b.id));
   const { data: leads } = await q;
   const { data: est } = await sb.from("potolki_estimators").select("phone");
@@ -56,6 +56,7 @@ Deno.serve(async (req) => {
   const out: unknown[] = [];
   for (const l of leads || []) {
     if (staff.has(String(l.wa_chat).replace("@c.us", ""))) continue; // чаты со сметчиками не трогаем
+    if (l.temp === "hot") continue; // замер назначен: дальше общается только человек, бот молчит окончательно
     const quiet = only.length > 0 && !only.includes(String(l.wa_chat).replace("@c.us", "")); // тихий режим: бот догоняет одним сообщением
     const { data: ms } = await sb.from("potolki_messages").select("id,role,text,created_at").eq("lead_id", l.id).order("id", { ascending: false }).limit(40);
     const list = ms || [];

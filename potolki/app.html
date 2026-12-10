@@ -300,6 +300,7 @@ button{cursor:pointer}
 .fn-more{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;padding:8px 2px;text-align:left}
 .mh-grid{display:grid;grid-template-columns:1fr;gap:6px}
 @media(min-width:900px){.mh-grid{grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
+.bv-seg{display:flex;gap:6px;margin:10px 0 8px}.bv-seg button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--line,#444);background:transparent;color:var(--ink);font-weight:600;font-size:14px}.bv-seg button.on{background:#25d366;border-color:#25d366;color:#fff}
 .mh-h{font-size:16px;margin:8px 2px 4px;color:var(--ink)}
 .mh-hm{color:#ef6a62}
 .mh-today{font-size:13px;font-weight:700;background:#d4231a;color:#fff;border-radius:999px;padding:2px 10px;margin-left:6px}
@@ -1575,7 +1576,7 @@ button{cursor:pointer}
 
   let tab = 'measure', prevTab = 'measure';
   let urgentOnly = false;
-  let botsOnly = false, funSel = null, allOpen = false;
+  let botsOnly = false, funSel = null, allOpen = false, botView = 'on';
   const HINT_RES = {}, HINT_DRAFT = {};
   const HAPI = API.replace('potolki-bot', 'potolki-hint');
   let mode = null;
@@ -1867,7 +1868,13 @@ button{cursor:pointer}
       const prev = l ? (mine ? `<span class="wr-tk${c.raw.out ? '' : ''}">✓✓</span> ` : '') + (l.role === 'manager' ? 'Вы: ' : '') + clip(l.text) : 'Диалог начался';
       return `<div class="wr" data-card="${c.id}"><div class="initials-ico ${avCls(c)}"${avStyle(c)}></div><div class="wr-main"><div class="wr-l1"><b>${esc(c.name)}</b><span class="wr-t${l && !mine ? ' new' : ''}">${esc(c.stamp || '')}</span></div><div class="wr-l2"><span class="wr-p">${prev}</span><span class="wr-bot" title="Бот ведёт">🤖</span></div></div></div>`;
     };
-    const botSec = `<h2 class="mh-h">🤖 Бот ведёт диалог · ${botOnList.length}</h2>` + (botOnList.length ? `<div class="wr-list">${botOnList.map(botRow).join('')}</div>` : '<div class="mh-sub2" style="padding:4px 2px 10px">Сейчас бот никому не отвечает</div>');
+    const botOffList = active.filter(c => !botActive(c) && !hIdSet.has(c.id)).sort((a, b) => String(b.raw.last_at).localeCompare(String(a.raw.last_at))).slice(0, 150);
+    const botRowOff = c => botRow(c).replace('<span class="wr-bot" title="Бот ведёт">🤖</span>', '<span class="wr-bot" title="Бот молчит" style="opacity:.55">💤</span>');
+    const bvOn = botView !== 'off';
+    const botSeg = `<div class="bv-seg"><button type="button" data-botview="on" class="${bvOn ? 'on' : ''}">🤖 Бот ведёт · ${botOnList.length}</button><button type="button" data-botview="off" class="${bvOn ? '' : 'on'}">💤 Бот не ведёт · ${botOffList.length}</button></div>`;
+    const botSec = botSeg + (bvOn
+      ? (botOnList.length ? `<div class="wr-list">${botOnList.map(botRow).join('')}</div>` : '<div class="mh-sub2" style="padding:4px 2px 10px">Сейчас бот никому не отвечает</div>')
+      : (botOffList.length ? `<div class="wr-list">${botOffList.map(botRowOff).join('')}</div>` : '<div class="mh-sub2" style="padding:4px 2px 10px">Бот ведёт все чаты</div>'));
     const tasks = tab === 'help' ? (helpSec || '<div class="fn-row"><span>Боту помощь не нужна ✅</span></div>') + botSec : measSec;
     const emptyTxt = 'Замеров пока нет ✅';
     const act = document.activeElement, editing = act && act.tagName === 'INPUT' && act.closest && act.closest('#funnel');
@@ -2577,7 +2584,7 @@ button{cursor:pointer}
     if ((b = q('[data-m-done]'))) { const cc = CLIENTS.find(x => x.id === +b.dataset.mDone); if (!confirm('Замер у клиента «' + (cc ? cc.name : '') + '» уже сделан?\nОн уйдёт из списка замеров.')) return; save(+b.dataset.mDone, { status: 'done', bot_on: false }, 'Замер сделан'); return; }
     if ((b = q('[data-m-set]'))) { openMeasSheet(+b.dataset.mSet); return; }
   });
-  $('#funnel').onclick = e => { if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; } else { tab = prevTab || 'measure'; allOpen = false; } funSel = null; botsOnly = false; $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab)); render(); window.scrollTo(0, 0); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
+  $('#funnel').onclick = e => { const bv = e.target.closest('[data-botview]'); if (bv) { botView = bv.dataset.botview; render(); return; } if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; } else { tab = prevTab || 'measure'; allOpen = false; } funSel = null; botsOnly = false; $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab)); render(); window.scrollTo(0, 0); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
   $('#nowStrip').onclick = e => {
     const p = e.target.closest('button[data-jump]');
     if (!p) return;

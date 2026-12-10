@@ -305,6 +305,13 @@ button{cursor:pointer}
 .mh-dt input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .mh-btn2.call{background:#1d8a4e;border-color:#1d8a4e;color:#fff;font-weight:700}
 .mh-btn2.ok{font-weight:700}
+.qm-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:80}
+.qm-box{position:fixed;left:0;right:0;bottom:0;z-index:81;background:var(--surface);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-width:560px;margin:0 auto}
+.qm-t{font-size:18px;font-weight:700}.qm-s{font-size:13px;opacity:.7}
+.qm-chips{display:flex;gap:8px}.qm-chips button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
+#qmDate{height:46px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+.qm-go{height:50px;border:0;border-radius:12px;background:#d4231a;color:#fff;font:inherit;font-weight:700;font-size:16px}
+.qm-lost,.qm-x{height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
 .mh-card[data-card]{cursor:pointer}
 .mh-card{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
 .mh-m{border-color:#d4231a66}
@@ -1778,7 +1785,7 @@ button{cursor:pointer}
 
   function render() {
     const active = CLIENTS.filter(c => !['deal', 'lost'].includes(c.bucket));
-    const bList = active.filter(c => allOpen || c.bucket === 'bot' || c.bucket === 'remind');
+    const bList = active.filter(c => allOpen ? c.bucket !== 'measure' : (c.bucket === 'bot' || c.bucket === 'remind'));
     const rList = active.filter(c => c.bucket === 'remind');
     const mList = active.filter(c => c.bucket === 'measure');
     const byDate = (a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999') || String(b.raw.last_at).localeCompare(String(a.raw.last_at));
@@ -1834,7 +1841,7 @@ button{cursor:pointer}
     const emptyTxt = tab === 'help' ? 'Боту помощь не нужна ✅' : 'Замеров пока нет ✅';
     const act = document.activeElement, editing = act && act.tagName === 'INPUT' && act.closest && act.closest('#funnel');
     if (!editing) $('#funnel').innerHTML = allOpen
-      ? `<button type="button" class="fn-more" data-tgl="1">← Назад к замерам и помощи боту</button><div class="fn-head"><span>Воронка · всего ${CLIENTS.length}</span></div>` + frow('dlg') + frow('rem') + frow('meas') + frow('mdone') + `<div class="fn-sub">${frow('deal')}${frow('lost')}</div>`
+      ? `<button type="button" class="fn-more" data-tgl="1">← Назад к замерам и помощи боту</button><div class="fn-head"><span>Чаты клиентов без назначенного замера · ${CLIENTS.filter(c => !['deal', 'lost'].includes(c.bucket) && c.bucket !== 'measure').length}</span></div>`
       : (tasks || `<div class="fn-row"><span>${emptyTxt}</span></div>`) + `<button type="button" class="fn-more" data-tgl="1">Воронка и все чаты ▾</button>`;
     $('#nowStrip').style.display = (funSel || !allOpen) ? 'none' : '';
     document.querySelector('.section-bar').style.display = (funSel || !allOpen) ? 'none' : '';
@@ -1864,7 +1871,9 @@ button{cursor:pointer}
       const dotTone = m.tone === 'ok' ? 'ok' : m.tone === 'danger' ? 'danger' : m.tone === 'warn' ? 'warn' : 'muted';
       const line2Tone = m.tone === 'danger' ? 'danger' : m.tone === 'warn' ? 'warn' : '';
       let rightAction = '';
-      if (c.help && !c.measured) {
+      if (allOpen && c.bucket !== 'measure') {
+        rightAction = `<button type="button" class="mini-btn primary" data-qm="${c.id}">📅 Замер</button>`;
+      } else if (c.help && !c.measured) {
         rightAction = `<button type="button" class="mini-btn primary" data-open="${c.id}">Помочь</button>`;
       } else if (c.bucket === 'bot') {
         rightAction = `<button type="button" class="mini-btn primary" data-take="${c.id}">Подсказать</button>`;
@@ -2472,6 +2481,8 @@ button{cursor:pointer}
   document.addEventListener('click', e => {
     if (!e.target.closest('#waMenu') && !e.target.closest('#waMoreBtn')) $('#waMenu').classList.add('hidden');
     if (e.target.closest('a[href^="tel:"]') || e.target.closest('a.gear')) { e.stopPropagation(); return; }
+    const qm = e.target.closest('[data-qm]');
+    if (qm) { e.stopPropagation(); openMeasSheet(+qm.dataset.qm); return; }
     const take = e.target.closest('[data-take]');
     if (take) { e.stopPropagation(); openClientChat(+take.dataset.take, true); return; }
     const rem = e.target.closest('[data-remind]');
@@ -2485,6 +2496,22 @@ button{cursor:pointer}
     if (open && !e.target.closest('#waScreen')) openClientChat(+open.dataset.open, false);
   });
 
+  function openMeasSheet(id) {
+    const c = CLIENTS.find(x => x.id === id); if (!c) return;
+    let el = document.getElementById('qmSheet'); if (el) el.remove();
+    el = document.createElement('div'); el.id = 'qmSheet';
+    const d0 = c.nextDate && c.nextDate >= today() ? c.nextDate : addDays(1);
+    el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">${esc(c.name)}</div><div class="qm-s">Назначить замер. Клиент перейдёт в «Замеры», бот в чате выключится.</div>
+      <div class="qm-chips"><button type="button" data-d="0">Сегодня</button><button type="button" data-d="1">Завтра</button><button type="button" data-d="2">Послезавтра</button></div>
+      <input type="date" id="qmDate" value="${d0}"><button type="button" class="qm-go" id="qmGo">📅 Назначить замер</button>
+      <button type="button" class="qm-lost" id="qmLost">Отказ</button><button type="button" class="qm-x" id="qmX">Отмена</button></div>`;
+    document.body.appendChild(el);
+    const close = () => el.remove();
+    el.querySelector('.qm-bg').onclick = close; el.querySelector('#qmX').onclick = close;
+    el.querySelector('.qm-chips').onclick = e => { const b = e.target.closest('[data-d]'); if (b) el.querySelector('#qmDate').value = addDays(+b.dataset.d); };
+    el.querySelector('#qmGo').onclick = () => { const d = el.querySelector('#qmDate').value || addDays(1); close(); save(id, { status: 'measure', temp: 'hot', next_at: d, bot_on: false }, 'Замер назначен на ' + fmtDate(d) + ': клиент в «Замеры»'); };
+    el.querySelector('#qmLost').onclick = () => { if (!confirm('Закрыть клиента в отказ?')) return; close(); save(id, { status: 'lost', bot_on: false }, 'Клиент закрыт в отказ'); };
+  }
   $('#aiFab').onclick = openAiChat;
   $('#nextUrgentFab').onclick = () => {
     if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; }

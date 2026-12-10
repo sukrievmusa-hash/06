@@ -185,7 +185,7 @@ button{cursor:pointer}
 
 
 /* Selection mode: enable bot for individual chats */
-.bot-ind{font-size:12px;margin-left:4px}
+.bot-ind{font-size:14px;margin-left:4px;padding:6px 4px;cursor:pointer}
 .sel-ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:10px;display:flex;align-items:center;justify-content:center}
 .sel-ck.on{background:var(--ok,#2e9e5b);border-color:var(--ok,#2e9e5b)}
 .sel-ck.on::after{content:"✓";color:#fff;font-size:14px;line-height:1}
@@ -1333,7 +1333,7 @@ button{cursor:pointer}
   </form>
 </section>
 
-<div class="sel-top hidden" id="selTop"><button type="button" id="selCancel">✕</button><span id="selCount">Выбрано: 0</span><span class="sp"></span><button type="button" id="selAll">Все в списке</button></div>
+<div class="sel-top hidden" id="selTop"><button type="button" id="selCancel">✕</button><span id="selCount">Выбрано: 0</span><span class="sp"></span><button type="button" id="selAll">Все</button><button type="button" id="selOffAll">Выкл. у всех</button></div>
 <div class="sel-bar hidden" id="selBar"><button type="button" class="on" id="selOn">🤖 Включить бота</button><button type="button" class="off" id="selOff">Выключить бота</button></div>
 <div class="toast hidden" id="toast">
   <span id="toastMsg"></span>
@@ -1640,27 +1640,54 @@ button{cursor:pointer}
     render();
   }
   function selToggle(id) { if (SEL.has(id)) SEL.delete(id); else SEL.add(id); selUpdate(); render(); }
+  // применить включение/выключение бота к списку клиентов; возвращает функцию отмены
+  async function applyBot(cs, on) {
+    const nums = cs.map(waNum).filter(Boolean);
+    const prevList = [...WA_LIST], prevOn = cs.map(c => [c.id, !!c.raw.bot_on]);
+    if (BOT_MODE !== 'all') {
+      let list = WA_LIST.filter(n => n !== '0000000000');
+      list = on ? [...new Set([...list, ...nums])] : list.filter(n => !nums.includes(n));
+      await api('save_settings', { wa_only: list.length ? list.join(', ') : '0000000000' });
+      WA_LIST = list;
+    }
+    for (const c of cs) await api('update', { id: c.id, patch: { bot_on: on } });
+    await sync();
+    return async () => {
+      try {
+        if (BOT_MODE !== 'all') { const l = prevList.length ? prevList.join(', ') : '0000000000'; await api('save_settings', { wa_only: l }); WA_LIST = prevList; }
+        for (const [id, was] of prevOn) await api('update', { id, patch: { bot_on: was } });
+        await sync(); toast('Отменено');
+      } catch (e) { toast(e.message || 'Не получилось отменить'); }
+    };
+  }
   async function selApply(on) {
     const cs = [...SEL].map(id => CLIENTS.find(x => x.id === id)).filter(c => c && c.hasChat && c.raw.wa_chat);
     if (!cs.length) { toast('В выбранных нет WhatsApp-чатов'); return; }
-    const nums = cs.map(waNum).filter(Boolean);
-    const msg = on
-      ? (BOT_MODE === 'all' ? 'Включить бота для выбранных (' + cs.length + ')?' : 'Бот начнёт отвечать выбранным клиентам (' + cs.length + '), остальным по-прежнему молчит. Включить?')
-      : 'Выключить бота для выбранных (' + cs.length + ')? Дальше им отвечаете вы.';
-    if (!window.confirm(msg)) return;
+    if (on && !window.confirm(BOT_MODE === 'all' ? 'Включить бота для выбранных (' + cs.length + ')?' : 'Бот начнёт отвечать выбранным клиентам (' + cs.length + '), остальным по-прежнему молчит. Включить?')) return;
     $('#selOn').disabled = $('#selOff').disabled = true;
     try {
-      if (BOT_MODE !== 'all') {
-        let list = WA_LIST.filter(n => n !== '0000000000');
-        list = on ? [...new Set([...list, ...nums])] : list.filter(n => !nums.includes(n));
-        await api('save_settings', { wa_only: list.length ? list.join(', ') : '0000000000' });
-        WA_LIST = list;
-      }
-      for (const c of cs) await api('update', { id: c.id, patch: { bot_on: on } });
+      const undo = await applyBot(cs, on);
       selExit();
-      await sync();
-      toast(on ? 'Бот включён для выбранных: ' + cs.length : 'Бот выключен для выбранных: ' + cs.length);
+      toast(on ? 'Бот включён для выбранных: ' + cs.length : 'Бот выключен для выбранных: ' + cs.length, undo);
     } catch (e) { toast(e.message || 'Не получилось'); selUpdate(); }
+  }
+  // быстро выключить бота у одного клиента (тап по 🤖) без подтверждения, с отменой
+  async function quickOff(id) {
+    const c = CLIENTS.find(x => x.id === id);
+    if (!c || ROLE !== 'owner') return;
+    try { const undo = await applyBot([c], false); toast('Бот выключен: ' + c.name, undo); } catch (e) { toast(e.message || 'Не получилось'); }
+  }
+  // выключить бота у всех, кому он сейчас отвечает (сбросить список включённых)
+  async function offAll() {
+    if (BOT_MODE === 'all') { toast('Сейчас бот отвечает всем. Выключите его кнопкой «Бот отвечает» вверху.'); return; }
+    const cs = CLIENTS.filter(botActive);
+    try {
+      const prevList = [...WA_LIST];
+      await api('save_settings', { wa_only: '0000000000' }); WA_LIST = [];
+      await sync();
+      selExit();
+      toast('Бот выключен у всех (' + cs.length + ')', async () => { try { await api('save_settings', { wa_only: prevList.join(', ') || '0000000000' }); WA_LIST = prevList; await sync(); toast('Отменено'); } catch (e) { toast(e.message); } });
+    } catch (e) { toast(e.message || 'Не получилось'); }
   }
   $('#selCancel').onclick = selExit;
   $('#selAll').onclick = () => {
@@ -1669,6 +1696,7 @@ button{cursor:pointer}
   };
   $('#selOn').onclick = () => selApply(true);
   $('#selOff').onclick = () => selApply(false);
+  $('#selOffAll').onclick = offAll;
   // долгое нажатие по карточке → режим выбора
   (() => {
     let timer = null, sx = 0, sy = 0;
@@ -1689,6 +1717,8 @@ button{cursor:pointer}
     // в режиме выбора тап по карточке отмечает, а не открывает чат
     document.addEventListener('click', e => {
       const card = e.target.closest('#content .chat-card');
+      const ind = e.target.closest('#content .bot-ind');
+      if (ind && !selMode) { e.stopPropagation(); e.preventDefault(); quickOff(+ind.closest('.chat-card').dataset.open); return; }
       if (lpFired) { lpFired = false; if (card) { e.stopPropagation(); e.preventDefault(); } return; }
       if (selMode && card) { e.stopPropagation(); e.preventDefault(); selToggle(+card.dataset.open); }
     }, true);

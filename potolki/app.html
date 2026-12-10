@@ -1163,10 +1163,6 @@ button{cursor:pointer}
       <span>Подсказать</span>
       <span class="c-num num" id="now-bot">0</span>
     </button>
-    <button type="button" class="wa-chip" data-jump="remind">
-      <span>Отклик</span>
-      <span class="c-num num" id="now-remind">0</span>
-    </button>
     <button type="button" class="wa-chip" data-jump="measure">
       <span>Пойти</span>
       <span class="c-num num" id="now-measure">0</span>
@@ -1229,13 +1225,6 @@ button{cursor:pointer}
         <span class="b num" id="cnt-bot">0</span>
       </span>
       <span>Бот</span>
-    </button>
-    <button type="button" data-tab="remind">
-      <span class="dock-pill">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span class="b num" id="cnt-remind">0</span>
-      </span>
-      <span>Напомнить</span>
     </button>
     <button type="button" data-tab="measure">
       <span class="dock-pill">
@@ -1754,7 +1743,7 @@ button{cursor:pointer}
 
   function render() {
     const active = CLIENTS.filter(c => !['deal', 'lost'].includes(c.bucket));
-    const bList = active.filter(c => c.bucket === 'bot');
+    const bList = active.filter(c => c.bucket === 'bot' || c.bucket === 'remind');
     const rList = active.filter(c => c.bucket === 'remind');
     const mList = active.filter(c => c.bucket === 'measure');
     const byDate = (a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999') || String(b.raw.last_at).localeCompare(String(a.raw.last_at));
@@ -1762,13 +1751,11 @@ button{cursor:pointer}
 
     $('#pingText').innerHTML = pingText();
     $('#now-bot').textContent = bList.filter(isNowTask).length;
-    $('#now-remind').textContent = rList.filter(isNowTask).length;
     $('#now-measure').textContent = mList.filter(isNowTask).length;
 
     const setBadge = (el, val) => { el.textContent = val; el.setAttribute('data-zero', val === 0 ? '1' : '0'); };
     const hList = active.filter(c => c.help && !c.measured).sort((a, b) => String(a.help.at).localeCompare(String(b.help.at)));
     setBadge($('#cnt-bot'), new Set([...bList, ...hList].map(c => c.id)).size);
-    setBadge($('#cnt-remind'), rList.length);
     setBadge($('#cnt-measure'), mList.length);
 
     $('#nowStrip').querySelectorAll('.wa-chip').forEach(ch => {
@@ -1785,7 +1772,7 @@ button{cursor:pointer}
     const mx = Math.max(1, dlg.length, rem.length, meas.length, mdone.length);
     const frow = (k, cls) => `<button type="button" class="fn-row ${cls || ''}${funSel === k ? ' on' : ''}" data-fun="${k}"><span class="fn-bar" style="width:${Math.round(FUN[k][1].length / mx * 100)}%"></span><span>${FUN[k][0]}</span><b>${FUN[k][1].length}</b></button>`;
     const trow = (k, cls, btn) => `<button type="button" class="fn-row ${cls}${funSel === k ? ' on' : ''}" data-fun="${k}"><span>${FUN[k][0]}</span><span><b>${FUN[k][1].length}</b> <small>${btn}</small></span></button>`;
-    const tasks = (hList.length ? trow('help', 'go', 'Помочь ›') : '') + (go.length ? trow('go', 'go', 'Список ›') : '') + (remTd.length ? trow('remtd', 'go', 'Список ›') : '');
+    const tasks = (hList.length ? trow('help', 'go', 'Помочь ›') : '') + (go.length ? trow('go', 'go', 'Список ›') : '');
     $('#funnel').innerHTML = `<div class="fn-head"><span><b>Что сделать сейчас</b></span></div>`
       + (tasks || '<div class="fn-row"><span>Сейчас ничего не нужно ✅</span></div>')
       + `<button type="button" class="fn-more" data-tgl="1">${allOpen ? 'Скрыть воронку и все чаты ▴' : 'Воронка и все чаты ▾'}</button>`

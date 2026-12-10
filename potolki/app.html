@@ -1288,6 +1288,10 @@ button{cursor:pointer}
         <button type="button" class="btn primary" id="saveNoteBtn">Ок</button>
       </div>
       <div class="grid2">
+        <button type="button" class="btn" id="measSetBtn">📅 Назначить замер</button>
+        <button type="button" class="btn" id="measDoneBtn">✅ Замер сделан</button>
+      </div>
+      <div class="grid2">
         <button type="button" class="btn" id="dealBtn">В договор</button>
         <button type="button" class="btn" id="lostBtn">Отказ</button>
       </div>
@@ -1412,7 +1416,8 @@ button{cursor:pointer}
 
   function toClient(l) {
     const t = tempOf(l);
-    const bucket = ['deal', 'lost'].includes(l.status) ? l.status : t === 'hot' ? 'measure' : t === 'remind' ? 'remind' : 'bot';
+    const measured = l.status === 'done';
+    const bucket = ['deal', 'lost'].includes(l.status) ? l.status : measured ? 'measure' : t === 'hot' ? 'measure' : t === 'remind' ? 'remind' : 'bot';
     const last = l.last || null;
     const clientWaits = !!last && last.role === 'client';
     const area = l.area_m2 ? Number(l.area_m2) + ' м²' : (l.area_text || 'площадь ?');
@@ -1426,7 +1431,7 @@ button{cursor:pointer}
       id: l.id, name: whoName(l), phone: l.phone || '', raw: l,
       place: [l.district, l.address].filter(Boolean).join(', '),
       area, sum, stamp: fmtStamp(l.last_at), bucket,
-      botOn: !!l.bot_on, hasChat, help: l.help || null,
+      botOn: !!l.bot_on, hasChat, measured, help: l.help || null,
       sub: !last ? 'other' : (!l.out ? 'noreply' : clientWaits ? 'waiting' : 'other'),
       urgent: clientWaits && !l.bot_on,
       remindState: bucket === 'remind' ? (clientWaits ? 'replied' : 'scheduled') : 'auto',
@@ -1554,7 +1559,7 @@ button{cursor:pointer}
   function isNowTask(c) {
     if (c.bucket === 'bot') return c.sub === 'noreply' || c.sub === 'waiting';
     if (c.bucket === 'remind') return c.remindState === 'replied' || Boolean(c.nextDate && c.nextDate <= today());
-    if (c.bucket === 'measure') return Boolean(c.nextDate && c.nextDate <= today());
+    if (c.bucket === 'measure') return !c.measured && Boolean(c.nextDate && c.nextDate <= today());
     return false;
   }
 
@@ -1634,7 +1639,7 @@ button{cursor:pointer}
 
   // ---------- выбор чатов: включить / выключить бота для отдельных клиентов ----------
   const waNum = c => String(c.raw.wa_chat || '').replace(/\D/g, '');
-  const botActive = c => !!(c.raw.bot_on && c.hasChat && !['deal', 'lost'].includes(c.bucket) && (BOT_MODE === 'all' || WA_LIST.includes(waNum(c))));
+  const botActive = c => !!(c.raw.bot_on && !c.measured && c.hasChat && !['deal', 'lost'].includes(c.bucket) && (BOT_MODE === 'all' || WA_LIST.includes(waNum(c))));
   function selUpdate() {
     $('#selCount').textContent = 'Выбрано: ' + SEL.size;
     $('#selOn').disabled = $('#selOff').disabled = !SEL.size;
@@ -1751,7 +1756,7 @@ button{cursor:pointer}
     $('#now-measure').textContent = mList.filter(isNowTask).length;
 
     const setBadge = (el, val) => { el.textContent = val; el.setAttribute('data-zero', val === 0 ? '1' : '0'); };
-    const hList = active.filter(c => c.help).sort((a, b) => String(a.help.at).localeCompare(String(b.help.at)));
+    const hList = active.filter(c => c.help && !c.measured).sort((a, b) => String(a.help.at).localeCompare(String(b.help.at)));
     setBadge($('#cnt-help'), hList.length);
     $('#nowStrip').style.display = tab === 'help' ? 'none' : '';
     document.querySelector('.section-bar').style.display = tab === 'help' ? 'none' : '';
@@ -1814,7 +1819,7 @@ button{cursor:pointer}
               </div>
               <span class="card-time num">${esc(c.stamp || '')}</span>
             </div>
-            <div class="card-line2 ${tab === 'help' ? 'warn' : line2Tone}">${esc(tab === 'help' ? '🆘 ' + (c.help.text || 'Бот не справился') : m.line2)}</div>
+            <div class="card-line2 ${tab === 'help' ? 'warn' : line2Tone}">${esc(tab === 'help' ? '🆘 ' + (c.help.text || 'Бот не справился') : c.measured ? '✅ Замер сделан · дальше вы сами' : m.line2)}</div>
             <div class="card-line3">
               <span class="task-sub">${esc(m.line3)}</span>
               <span class="mini-acts">${rightAction}</span>
@@ -1847,7 +1852,11 @@ button{cursor:pointer}
       $('#content').innerHTML = html;
       return;
     }
-    $('#content').innerHTML = `<div class="list">${shown.map(renderCard).join('')}</div>`;
+    const mPend = shown.filter(c => !c.measured), mDone = shown.filter(c => c.measured);
+    let mh = '';
+    if (mPend.length) mh += (mDone.length ? '<div class="group-title">Замер назначен</div>' : '') + `<div class="list">${mPend.map(renderCard).join('')}</div>`;
+    if (mDone.length) mh += `<div class="group-title">Замер сделан · дальше вы сами · ${mDone.length}</div><div class="list">${mDone.map(renderCard).join('')}</div>`;
+    $('#content').innerHTML = mh;
   }
 
   // ---------- переписка ----------
@@ -2393,6 +2402,15 @@ button{cursor:pointer}
     const d = addDays(+b.dataset.days);
     $('#waDate').value = d;
     save(currentId, { next_at: d }, `Дата: ${fmtDate(d)}`);
+  };
+  $('#measSetBtn').onclick = () => {
+    if (mode !== 'client' || !currentId) return;
+    const c = CLIENTS.find(x => x.id === currentId);
+    save(currentId, { status: 'measure', temp: 'hot', next_at: $('#waDate').value || (c && c.nextDate) || today(), bot_on: false }, 'Замер назначен, бот выключен');
+  };
+  $('#measDoneBtn').onclick = () => {
+    if (mode !== 'client' || !currentId) return;
+    save(currentId, { status: 'done', temp: 'hot', bot_on: false }, 'Замер сделан, дальше вы сами');
   };
   $('#waDate').onchange = e => { if (mode === 'client' && currentId) save(currentId, { next_at: e.target.value || null }, 'Дата сохранена'); };
   $('#saveNoteBtn').onclick = () => { if (mode === 'client' && currentId) save(currentId, { note: $('#waNote').value.trim() || null }, 'Заметка сохранена'); };

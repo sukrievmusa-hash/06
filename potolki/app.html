@@ -1877,7 +1877,14 @@ button{cursor:pointer}
     const botSec = botSeg + (bvOn
       ? (botOnList.length ? `<div class="wr-list">${botOnList.map(botRow).join('')}</div>` : '<div class="mh-sub2" style="padding:4px 2px 10px">Сейчас бот никому не отвечает</div>')
       : (botOffList.length ? `<div class="wr-list">${botOffList.map(botRowOff).join('')}</div>` : '<div class="mh-sub2" style="padding:4px 2px 10px">Бот ведёт все чаты</div>'));
-    const tasks = tab === 'help' ? (helpSec || '<div class="fn-row"><span>Боту помощь не нужна ✅</span></div>') + botSec : measSec;
+    // «Забыли ответить»: клиенту уже отвечали, потом он написал, а ответа нет больше 30 минут и бот этот чат не ведёт
+    const nowMs = Date.now();
+    const forgot = active.filter(c => { const l = c.raw.last; if (!l || l.role !== 'client' || !c.raw.out || botActive(c) || c.raw.status === 'done' || hIdSet.has(c.id)) return false; const age = nowMs - new Date(l.created_at).getTime(); return age > 30 * 60000 && age < 14 * 864e5; }).sort((a, b) => lastT(b).localeCompare(lastT(a)));
+    const agoTxt = c => { const m = Math.round((nowMs - new Date(c.raw.last.created_at).getTime()) / 60000); return m < 60 ? m + ' мин' : m < 1440 ? Math.round(m / 60) + ' ч' : Math.round(m / 1440) + ' дн'; };
+    const forgotRow = c => botRow(c).replace('<span class="wr-bot" title="Бот ведёт">🤖</span>', `<span class="wr-bot" style="color:#d4231a;font-size:12px;font-weight:700">ждёт ${agoTxt(c)}</span>`);
+    const forgotSec = forgot.length ? `<h2 class="mh-h" style="color:#d4231a">😶 Забыли ответить · ${forgot.length}</h2><div class="mh-sub2" style="padding:0 2px 6px">Клиент написал, а ему не ответили больше 30 минут</div><div class="wr-list">${forgot.map(forgotRow).join('')}</div>` : '';
+    setBadge($('#cnt-help'), hList.length + forgot.length);
+    const tasks = tab === 'help' ? forgotSec + (helpSec || (forgot.length ? '' : '<div class="fn-row"><span>Боту помощь не нужна ✅</span></div>')) + botSec : measSec;
     const emptyTxt = 'Замеров пока нет ✅';
     const act = document.activeElement, editing = act && act.tagName === 'INPUT' && act.closest && act.closest('#funnel');
     if (!editing) $('#funnel').innerHTML = allOpen

@@ -292,6 +292,8 @@ button{cursor:pointer}
 .fn-row.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .fn-row.go{border-color:#e0a100}
 .fn-row.go .fn-bar{background:#e0a100;opacity:.22}
+.fn-row small{font-size:12px;opacity:.7}
+.fn-more{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;padding:8px 2px;text-align:left}
 .fn-sub{display:flex;gap:5px}.fn-sub .fn-row{min-height:36px;font-size:14px}
 .group-title{
   padding:10px 16px 4px;
@@ -1524,7 +1526,7 @@ button{cursor:pointer}
 
   let tab = 'bot';
   let urgentOnly = false;
-  let botsOnly = false, funSel = null;
+  let botsOnly = false, funSel = null, allOpen = false;
   let mode = null;
   let currentId = null;
   let drawerOpen = false;
@@ -1626,6 +1628,7 @@ button{cursor:pointer}
   function setTab(nextTab, onlyUrgent = false) {
     tab = nextTab;
     funSel = null;
+    allOpen = true;
     botsOnly = false;
     urgentOnly = onlyUrgent;
     $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -1777,14 +1780,18 @@ button{cursor:pointer}
     const meas = active.filter(c => c.bucket === 'measure' && !c.measured), go = meas.filter(c => c.nextDate && c.nextDate <= today());
     const mdone = active.filter(c => c.measured);
     const deals = CLIENTS.filter(c => c.bucket === 'deal'), losts = CLIENTS.filter(c => c.bucket === 'lost');
-    const FUN = { dlg: ['💬 Ведут диалог', dlg], rem: ['🔔 Просили напомнить', rem], meas: ['📍 Замер назначен', meas], go: ['🚗 Ехать на замер сегодня', go], mdone: ['✅ Замер сделан', mdone], deal: ['🤝 Договор', deals], lost: ['✖ Отказ', losts] };
+    const remTd = rem.filter(isNowTask);
+    const FUN = { help: ['🆘 Помочь боту', hList], remtd: ['🔔 Напомнить сегодня', remTd], dlg: ['💬 Ведут диалог', dlg], rem: ['🔔 Просили напомнить', rem], meas: ['📍 Замер назначен', meas], go: ['🚗 Ехать на замер сегодня', go], mdone: ['✅ Замер сделан', mdone], deal: ['🤝 Договор', deals], lost: ['✖ Отказ', losts] };
     const mx = Math.max(1, dlg.length, rem.length, meas.length, mdone.length);
     const frow = (k, cls) => `<button type="button" class="fn-row ${cls || ''}${funSel === k ? ' on' : ''}" data-fun="${k}"><span class="fn-bar" style="width:${Math.round(FUN[k][1].length / mx * 100)}%"></span><span>${FUN[k][0]}</span><b>${FUN[k][1].length}</b></button>`;
-    $('#funnel').innerHTML = `<div class="fn-head"><span>Воронка · всего ${CLIENTS.length}</span></div>`
-      + frow('dlg') + frow('rem') + frow('meas') + (go.length ? frow('go', 'go') : '') + frow('mdone')
-      + `<div class="fn-sub">${frow('deal')}${frow('lost')}</div>`;
-    $('#nowStrip').style.display = funSel ? 'none' : '';
-    document.querySelector('.section-bar').style.display = funSel ? 'none' : '';
+    const trow = (k, cls, btn) => `<button type="button" class="fn-row ${cls}${funSel === k ? ' on' : ''}" data-fun="${k}"><span>${FUN[k][0]}</span><span><b>${FUN[k][1].length}</b> <small>${btn}</small></span></button>`;
+    const tasks = (hList.length ? trow('help', 'go', 'Помочь ›') : '') + (go.length ? trow('go', 'go', 'Список ›') : '') + (remTd.length ? trow('remtd', 'go', 'Список ›') : '');
+    $('#funnel').innerHTML = `<div class="fn-head"><span><b>Что сделать сейчас</b></span></div>`
+      + (tasks || '<div class="fn-row"><span>Сейчас ничего не нужно ✅</span></div>')
+      + `<button type="button" class="fn-more" data-tgl="1">${allOpen ? 'Скрыть воронку и все чаты ▴' : 'Воронка и все чаты ▾'}</button>`
+      + (allOpen ? `<div class="fn-head"><span>Воронка · всего ${CLIENTS.length}</span></div>` + frow('dlg') + frow('rem') + frow('meas') + frow('mdone') + `<div class="fn-sub">${frow('deal')}${frow('lost')}</div>` : '');
+    $('#nowStrip').style.display = (funSel || !allOpen) ? 'none' : '';
+    document.querySelector('.section-bar').style.display = (funSel || !allOpen) ? 'none' : '';
     const metaByTab = { bot: ['Бот', 'Без ответа и ждут ответа'], remind: ['Напомнить', 'Клиент ответил'], measure: ['Замер назначен', 'Пойти сегодня'] };
     $('#secTitle').textContent = metaByTab[tab][0];
     $('#urgentLabel').textContent = metaByTab[tab][1];
@@ -1797,12 +1804,13 @@ button{cursor:pointer}
     $('#urgentBtn').classList.toggle('active', urgentOnly);
 
     const shown = botsOnly ? botsList : urgentOnly ? urgList : baseList;
+    if (!allOpen && !funSel) { $('#content').innerHTML = ''; return; }
     if (!funSel && !shown.length && !(tab === 'bot' && !botsOnly && hList.length)) {
       $('#content').innerHTML = `<div class="empty">${botsOnly ? 'Сейчас бот никому не отвечает' : urgentOnly ? 'Срочных задач сейчас нет' : 'В этом списке пока пусто'}</div>`;
       return;
     }
 
-    const helpCard = c => !!(c.help && !c.measured && tab === 'bot' && !botsOnly && !funSel);
+    const helpCard = c => !!(c.help && !c.measured && (funSel === 'help' || (tab === 'bot' && !botsOnly && !funSel)));
     const renderCard = c => {
       const m = cardStyleMeta(c);
       const ini = initials(c.name);
@@ -2371,7 +2379,7 @@ button{cursor:pointer}
   $('#camBtn').onclick = () => { closePanels(); if (mode !== 'client') return toast('Фото можно отправить клиенту в его чате'); camIn.click(); };
   $('#replyCancel').onclick = clearReply;
 
-  $('#funnel').onclick = e => { const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
+  $('#funnel').onclick = e => { if (e.target.closest('[data-tgl]')) { allOpen = !allOpen; funSel = null; render(); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
   $('#nowStrip').onclick = e => {
     const p = e.target.closest('button[data-jump]');
     if (!p) return;

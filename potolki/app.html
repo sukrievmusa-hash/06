@@ -803,6 +803,8 @@ button{cursor:pointer}
   flex:none;
 }
 
+.wa-open{display:block;margin:8px 12px;padding:13px 16px;border-radius:12px;background:#25d366;color:#fff;font-weight:700;font-size:16px;text-align:center;text-decoration:none;box-shadow:0 2px 8px rgba(37,211,102,.35)}
+.wa-open.hidden{display:none}
 .wa-bar{
   background:var(--surface);
   border-bottom:1px solid var(--line);
@@ -1318,6 +1320,7 @@ button{cursor:pointer}
 
   <div class="wa-task" id="waTask"></div>
   <div class="wa-bar" id="waBar"></div>
+  <a class="wa-open hidden" id="waOpen" target="_blank" rel="noopener">💬 Перейти в чат WhatsApp</a>
 
   <div class="wa-card" id="waCard">
     <div class="wa-card-head" id="waCardToggle">
@@ -2132,6 +2135,7 @@ button{cursor:pointer}
     $('#waBar').innerHTML = !c.hasChat ? `<span>Это тестовая заявка без мессенджера</span>` : c.botOn
       ? `<span>Бот активен (отвечает сам)</span><button type="button" class="btn warn" id="barTake">Перехватить</button>`
       : `<span>Вы отвечаете</span><button type="button" class="btn" id="barBot">✨ Вернуть ИИ</button>`;
+    { const wo = $('#waOpen'), raw = c.raw || {}, num = String(raw.wa_chat || '').replace('@c.us', '') || (digits(c).length >= 10 ? digits(c) : ''); if (wo && num) { wo.href = 'https://wa.me/' + num; wo.classList.remove('hidden'); } else if (wo) wo.classList.add('hidden'); }
     if ($('#barTake')) $('#barTake').onclick = () => save(c.id, { bot_on: false }, 'Диалог перехвачен');
     if ($('#barBot')) $('#barBot').onclick = () => returnToAi(c);
     $('#waSum').textContent = [c.area, c.sum, c.place].filter(Boolean).join(' · ');

@@ -17,7 +17,7 @@ function conv(m: any): string | null {
   if (t === "documentMessage") return mk("📎 " + (m.fileName || "Файл"), "file");
   if (t === "stickerMessage") return mk("Стикер", "image");
   if (t === "contactMessage") return "👤 Контакт: " + (m.nameContact || "");
-  if (t === "locationMessage") return `📍 Геопозиция https://maps.google.com/?q=${m.latitude},${m.longitude}`;
+  if (t === "locationMessage") return `📍 Геопозиция https://maps.google.com/?q=${(m.location||m).latitude},${(m.location||m).longitude}`;
   return null;
 }
 Deno.serve(async (req) => {

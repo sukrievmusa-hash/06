@@ -38,6 +38,27 @@ Deno.serve(async (req) => {
   const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const okCode = b.code && (b.code === s?.access_code || (s?.staff_code && b.code === s.staff_code));
   if (!s || !(auth === s.webhook_secret || okCode)) return json({ ok: false }, 401);
+  if (b.test) {
+    // Проверка уведомлений: тестовое сообщение каждому сметчику с номером (только владелец, режим wa_only не учитывается — владелец просит явно)
+    if (!(b.code && b.code === s.access_code)) return json({ ok: false, error: "Только владелец" }, 403);
+    if (!s.wa_id || !s.wa_token) return json({ ok: false, error: "WhatsApp не подключён" });
+    const { data: ests } = await sb.from("potolki_estimators").select("id,name,phone").order("id");
+    const base = `${s.wa_api || `https://${String(s.wa_id).slice(0, 4)}.api.greenapi.com`}/waInstance${s.wa_id}`;
+    const results: unknown[] = [];
+    for (const e of ests || []) {
+      const phone = norm(e.phone);
+      if (phone.length < 10) { results.push({ name: e.name, status: "skipped", info: "номер не указан" }); continue; }
+      try {
+        const c = await fetch(`${base}/checkWhatsapp/${s.wa_token}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phoneNumber: Number(phone) }) });
+        const cj = await c.json().catch(() => ({}));
+        if (c.ok && cj.existsWhatsapp === false) { results.push({ name: e.name, phone: "+" + phone, status: "error", info: "номера нет в WhatsApp" }); continue; }
+        const r = await fetch(`${base}/sendMessage/${s.wa_token}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatId: phone + "@c.us", message: `🔔 ТЕСТ уведомлений CRM. Если вы видите это сообщение, вам будут приходить заявки на замер. Отвечать не нужно.` }) });
+        if (r.ok) results.push({ name: e.name, phone: "+" + phone, status: "sent" });
+        else results.push({ name: e.name, phone: "+" + phone, status: "error", info: "Green API " + r.status });
+      } catch (err) { results.push({ name: e.name, phone: "+" + phone, status: "error", info: String(err).slice(0, 80) }); }
+    }
+    return json({ ok: true, results });
+  }
   if (b.sweep) {
     // заодно: ИИ ставит этапы клиентам по смыслу переписки (отдельная функция)
     try {

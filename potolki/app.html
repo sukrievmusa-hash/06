@@ -294,25 +294,6 @@ button{cursor:pointer}
 .fn-row.go .fn-bar{background:#e0a100;opacity:.22}
 .fn-row small{font-size:12px;opacity:.7}
 .fn-more{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;padding:8px 2px;text-align:left}
-.mh-grid{display:grid;grid-template-columns:1fr;gap:6px}
-@media(min-width:900px){.mh-grid{grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
-.mh-h{font-size:16px;margin:8px 2px 4px;color:var(--ink)}
-.mh-hm{color:#e0a100}
-.mh-card{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
-.mh-m{border-color:#e0a100;box-shadow:0 0 0 1px #e0a10066}
-.mh-m.now{background:#e0a10014}
-.mh-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:16px}
-.mh-sub,.mh-sub2{font-size:13px;opacity:.7}
-.mh-why{font-size:14px;color:#e0a100;font-weight:600}
-.mh-q{font-size:14px;opacity:.85;border-left:3px solid var(--line);padding-left:8px}
-.mh-row{display:flex;gap:8px}
-.mh-in{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;padding:0 10px}
-.mh-btn{height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:15px;white-space:nowrap}
-.mh-row2{display:flex;gap:8px;flex-wrap:wrap}
-.mh-btn2{flex:1;min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:14px;display:grid;place-items:center;text-decoration:none}
-.mh-chip{font-size:12px;padding:3px 8px;border-radius:999px;background:#e0a10026;color:#e0a100;white-space:nowrap}
-.mh-link{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;text-align:left;padding:2px 0}
-.mh-res{font-size:13px;opacity:.9}
 .fn-sub{display:flex;gap:5px}.fn-sub .fn-row{min-height:36px;font-size:14px}
 .group-title{
   padding:10px 16px 4px;
@@ -1537,8 +1518,6 @@ button{cursor:pointer}
   let tab = 'bot';
   let urgentOnly = false;
   let botsOnly = false, funSel = null, allOpen = false;
-  const HINT_RES = {}, HINT_DRAFT = {};
-  const HAPI = API.replace('potolki-bot', 'potolki-hint');
   let mode = null;
   let currentId = null;
   let drawerOpen = false;
@@ -1795,27 +1774,8 @@ button{cursor:pointer}
     const mx = Math.max(1, dlg.length, rem.length, meas.length, mdone.length);
     const frow = (k, cls) => `<button type="button" class="fn-row ${cls || ''}${funSel === k ? ' on' : ''}" data-fun="${k}"><span class="fn-bar" style="width:${Math.round(FUN[k][1].length / mx * 100)}%"></span><span>${FUN[k][0]}</span><b>${FUN[k][1].length}</b></button>`;
     const trow = (k, cls, btn) => `<button type="button" class="fn-row ${cls}${funSel === k ? ' on' : ''}" data-fun="${k}"><span>${FUN[k][0]}</span><span><b>${FUN[k][1].length}</b> <small>${btn}</small></span></button>`;
-    const clip = t => esc(String(t || '').replace(/\n?§media§\S+/g, ' [файл]').replace(/\s+/g, ' ').slice(0, 140));
-    const helpHtml = c => {
-      const r = HINT_RES[c.id], lastQ = c.raw.last && c.raw.last.role === 'client' ? c.raw.last.text : '';
-      return `<div class="mh-card"><div class="mh-top"><b>${esc(c.name)}</b><span class="mh-sub">${esc(c.phone || c.place || '')}</span></div>
-        <div class="mh-why">🆘 ${esc(c.help.text || 'Бот не справился')}</div>
-        ${lastQ ? `<div class="mh-q">«${clip(lastQ)}»</div>` : ''}
-        <div class="mh-row"><input class="mh-in" data-hint="${c.id}" placeholder="Что ответить клиенту?" value="${esc(HINT_DRAFT[c.id] || '')}"><button type="button" class="mh-btn" data-hint-send="${c.id}">Ответить боту</button></div>
-        ${r ? `<div class="mh-res">${r.quiet ? `Бот в тихом режиме, клиенту ничего не отправлено.<br>Ответ бота: «${esc(r.reply)}»<br><button type="button" class="mh-link" data-hint-manual="${c.id}">Отправить от себя</button>` : esc(r.msg || '')}</div>` : ''}
-        <button type="button" class="mh-link" data-m-chat="${c.id}">Открыть чат ›</button></div>`;
-    };
-    const measList = active.filter(c => c.bucket === 'measure' && !c.measured).sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
-    const stChip = c => c.raw.status === 'measure' ? `📅 Замер назначен${c.nextDate ? ' · ' + fmtDate(c.nextDate) : ''}` : c.raw.status === 'ready' ? '🛠 В работе' : '📍 Нужен замер';
-    const measHtml = c => `<div class="mh-card mh-m${c.nextDate && c.nextDate <= today() ? ' now' : ''}"><div class="mh-top"><b>${esc(c.name)}</b><span class="mh-chip">${stChip(c)}</span></div>
-        <div class="mh-sub2">${[c.phone, c.place, c.area !== 'площадь ?' ? c.area : ''].filter(Boolean).map(esc).join(' · ') || 'Данных пока нет'}</div>
-        <div class="mh-row"><input type="date" class="mh-in" data-mdate="${c.id}" value="${esc(c.nextDate || today())}"><button type="button" class="mh-btn" data-m-set="${c.id}">Назначил замер</button></div>
-        <div class="mh-row2"><button type="button" class="mh-btn2" data-m-take="${c.id}">Взял в работу</button><button type="button" class="mh-btn2" data-m-done="${c.id}">✅ Замер сделан</button>${digits(c).length >= 10 ? `<a class="mh-btn2" href="tel:+${digits(c)}">📞</a>` : ''}<button type="button" class="mh-btn2" data-m-chat="${c.id}">Чат</button></div></div>`;
-    const mainHtml = `<div class="mh-grid"><section>${hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : ''}</section>`
-      + `<section>${measList.length ? `<h2 class="mh-h mh-hm">📍 Нужен замер · ${measList.length}</h2>${measList.map(measHtml).join('')}` : ''}</section></div>`;
-    const tasks = (hList.length || measList.length) ? mainHtml : '';
-    const act = document.activeElement, editing = act && act.tagName === 'INPUT' && act.closest && act.closest('#funnel');
-    if (!editing) $('#funnel').innerHTML = `<div class="fn-head"><span><b>Главное сейчас</b></span></div>`
+    const tasks = (hList.length ? trow('help', 'go', 'Помочь ›') : '') + (go.length ? trow('go', 'go', 'Список ›') : '');
+    $('#funnel').innerHTML = `<div class="fn-head"><span><b>Что сделать сейчас</b></span></div>`
       + (tasks || '<div class="fn-row"><span>Сейчас ничего не нужно ✅</span></div>')
       + `<button type="button" class="fn-more" data-tgl="1">${allOpen ? 'Скрыть воронку и все чаты ▴' : 'Воронка и все чаты ▾'}</button>`
       + (allOpen ? `<div class="fn-head"><span>Воронка · всего ${CLIENTS.length}</span></div>` + frow('dlg') + frow('rem') + frow('meas') + frow('mdone') + `<div class="fn-sub">${frow('deal')}${frow('lost')}</div>` : '');
@@ -2408,37 +2368,7 @@ button{cursor:pointer}
   $('#camBtn').onclick = () => { closePanels(); if (mode !== 'client') return toast('Фото можно отправить клиенту в его чате'); camIn.click(); };
   $('#replyCancel').onclick = clearReply;
 
-  $('#funnel').addEventListener('input', e => { const i = e.target.closest('input[data-hint]'); if (i) HINT_DRAFT[i.dataset.hint] = i.value; });
-  $('#funnel').addEventListener('keydown', e => { if (e.key === 'Enter') { const i = e.target.closest('input[data-hint]'); if (i) { const b = $('#funnel').querySelector(`[data-hint-send="${i.dataset.hint}"]`); if (b) b.click(); } } });
-  $('#funnel').addEventListener('click', async e => {
-    const q = sel => e.target.closest(sel);
-    let b;
-    if ((b = q('[data-hint-send]'))) {
-      const id = +b.dataset.hintSend, txt = (HINT_DRAFT[id] || '').trim();
-      if (!txt) { toast('Напишите, что ответить клиенту'); return; }
-      b.disabled = true; b.textContent = 'Отправляю…';
-      try {
-        const r = await fetch(HAPI, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: CODE, lead_id: id, text: txt }) });
-        const j = await r.json();
-        if (!r.ok || j.error) throw new Error(j.error || 'Ошибка');
-        HINT_DRAFT[id] = '';
-        if (j.quiet) HINT_RES[id] = { quiet: true, reply: j.reply }; else { delete HINT_RES[id]; toast('Ответ ушёл клиенту, бот продолжает диалог'); }
-        await sync();
-      } catch (err) { toast(err.message); }
-      render(); return;
-    }
-    if ((b = q('[data-hint-manual]'))) {
-      const id = +b.dataset.hintManual, r = HINT_RES[id];
-      if (!r || !confirm('Отправить этот текст клиенту от имени менеджера? Бот в этом чате выключится.')) return;
-      try { await api('reply', { id, text: r.reply }); await api('update', { id, patch: { bot_on: false } }); delete HINT_RES[id]; toast('Отправлено'); await sync(); } catch (err) { toast(err.message); }
-      return;
-    }
-    if ((b = q('[data-m-chat]'))) { openClientChat(+b.dataset.mChat, false); return; }
-    if ((b = q('[data-m-take]'))) { save(+b.dataset.mTake, { status: 'ready', bot_on: false }, 'Взяли в работу, бот выключен'); return; }
-    if ((b = q('[data-m-done]'))) { save(+b.dataset.mDone, { status: 'done', bot_on: false }, 'Замер сделан'); return; }
-    if ((b = q('[data-m-set]'))) { const id = +b.dataset.mSet, d = ($('#funnel').querySelector(`[data-mdate="${id}"]`) || {}).value || today(); save(id, { status: 'measure', temp: 'hot', next_at: d, bot_on: false }, 'Замер назначен на ' + fmtDate(d)); return; }
-  });
-  $('#funnel').onclick = e => { if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { allOpen = !allOpen; funSel = null; render(); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
+  $('#funnel').onclick = e => { if (e.target.closest('[data-tgl]')) { allOpen = !allOpen; funSel = null; render(); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
   $('#nowStrip').onclick = e => {
     const p = e.target.closest('button[data-jump]');
     if (!p) return;

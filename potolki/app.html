@@ -1247,19 +1247,19 @@ button{cursor:pointer}
 <!-- Bottom Navigation Dock -->
 <nav class="dock">
   <div class="dock-inner" id="dock">
-    <button type="button" data-tab="bot" class="on">
-      <span class="dock-pill">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span class="b num" id="cnt-bot">0</span>
-      </span>
-      <span>Бот</span>
-    </button>
-    <button type="button" data-tab="measure">
+    <button type="button" data-tab="measure" class="on">
       <span class="dock-pill">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         <span class="b num" id="cnt-measure">0</span>
       </span>
-      <span>Замер назначен</span>
+      <span>Замеры</span>
+    </button>
+    <button type="button" data-tab="help">
+      <span class="dock-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="b num" id="cnt-help">0</span>
+      </span>
+      <span>Помощь боту</span>
     </button>
   </div>
 </nav>
@@ -1541,7 +1541,7 @@ button{cursor:pointer}
   const QUICK_REACT = [];
   const AI_LOG = [];
 
-  let tab = 'bot';
+  let tab = 'measure', prevTab = 'measure';
   let urgentOnly = false;
   let botsOnly = false, funSel = null, allOpen = false;
   const HINT_RES = {}, HINT_DRAFT = {};
@@ -1648,10 +1648,10 @@ button{cursor:pointer}
     window.scrollTo(0, 0);
     tab = nextTab;
     funSel = null;
-    allOpen = true;
+    allOpen = false;
     botsOnly = false;
     urgentOnly = onlyUrgent;
-    $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab));
     render();
   }
 
@@ -1786,8 +1786,8 @@ button{cursor:pointer}
 
     const setBadge = (el, val) => { el.textContent = val; el.setAttribute('data-zero', val === 0 ? '1' : '0'); };
     const hList = active.filter(c => c.help && !c.measured).sort((a, b) => String(a.help.at).localeCompare(String(b.help.at)));
-    setBadge($('#cnt-bot'), new Set([...bList, ...hList].map(c => c.id)).size);
-    setBadge($('#cnt-measure'), mList.length);
+    setBadge($('#cnt-help'), active.filter(c => c.help && !c.measured).length);
+    setBadge($('#cnt-measure'), active.filter(c => c.bucket === 'measure' && !c.measured).length);
 
     $('#nowStrip').querySelectorAll('.wa-chip').forEach(ch => {
       const target = ch.dataset.jump;
@@ -1824,16 +1824,17 @@ button{cursor:pointer}
     const td = today(), tm = addDays(1);
     const mGroups = [['⚠️ Просрочено', measList.filter(c => c.nextDate && c.nextDate < td)], ['Сегодня', measList.filter(c => c.nextDate === td)], ['Завтра', measList.filter(c => c.nextDate === tm)], ['Позже', measList.filter(c => c.nextDate && c.nextDate > tm)], ['Без даты — назначьте', measList.filter(c => !c.nextDate)]].filter(g => g[1].length);
     const todayN = measList.filter(c => c.nextDate && c.nextDate <= td).length;
-    const mainHtml = `<div class="mh-grid"><section>${measList.length ? `<h2 class="mh-h mh-hm">📍 Нужен замер · ${measList.length}${todayN ? ` <span class="mh-today">на сегодня: ${todayN}</span>` : ''}</h2>${mGroups.map(([t, a]) => `<div class="mh-gt">${t} · ${a.length}</div>${a.map(measHtml).join('')}`).join('')}` : ''}</section>`
-      + `<section>${hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : ''}</section></div>`;
-    const tasks = (hList.length || measList.length) ? mainHtml : '';
+    const measSec = measList.length ? `<h2 class="mh-h mh-hm">📍 Нужен замер · ${measList.length}${todayN ? ` <span class="mh-today">на сегодня: ${todayN}</span>` : ''}</h2>${mGroups.map(([t, a]) => `<div class="mh-gt">${t} · ${a.length}</div>${a.map(measHtml).join('')}`).join('')}` : '';
+    const helpSec = hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : '';
+    const tasks = tab === 'help' ? helpSec : measSec;
+    const emptyTxt = tab === 'help' ? 'Боту помощь не нужна ✅' : 'Замеров пока нет ✅';
     const act = document.activeElement, editing = act && act.tagName === 'INPUT' && act.closest && act.closest('#funnel');
     if (!editing) $('#funnel').innerHTML = allOpen
-      ? `<button type="button" class="fn-more" data-tgl="1">← Главное</button><div class="fn-head"><span>Воронка · всего ${CLIENTS.length}</span></div>` + frow('dlg') + frow('rem') + frow('meas') + frow('mdone') + `<div class="fn-sub">${frow('deal')}${frow('lost')}</div>`
-      : `<div class="fn-head"><span><b>Главное сейчас</b></span></div>` + (tasks || '<div class="fn-row"><span>Сейчас ничего не нужно ✅</span></div>') + `<button type="button" class="fn-more" data-tgl="1">Воронка и все чаты ▾</button>`;
+      ? `<button type="button" class="fn-more" data-tgl="1">← Назад к замерам и помощи боту</button><div class="fn-head"><span>Воронка · всего ${CLIENTS.length}</span></div>` + frow('dlg') + frow('rem') + frow('meas') + frow('mdone') + `<div class="fn-sub">${frow('deal')}${frow('lost')}</div>`
+      : (tasks || `<div class="fn-row"><span>${emptyTxt}</span></div>`) + `<button type="button" class="fn-more" data-tgl="1">Воронка и все чаты ▾</button>`;
     $('#nowStrip').style.display = (funSel || !allOpen) ? 'none' : '';
     document.querySelector('.section-bar').style.display = (funSel || !allOpen) ? 'none' : '';
-    const metaByTab = { bot: ['Бот', 'Без ответа и ждут ответа'], remind: ['Напомнить', 'Клиент ответил'], measure: ['Замер назначен', 'Пойти сегодня'] };
+    const metaByTab = { help: ['Помощь боту', ''], bot: ['Бот', 'Без ответа и ждут ответа'], remind: ['Напомнить', 'Клиент ответил'], measure: ['Замер назначен', 'Пойти сегодня'] };
     $('#secTitle').textContent = metaByTab[tab][0];
     $('#urgentLabel').textContent = metaByTab[tab][1];
 
@@ -2451,7 +2452,7 @@ button{cursor:pointer}
     if ((b = q('[data-m-done]'))) { save(+b.dataset.mDone, { status: 'done', bot_on: false }, 'Замер сделан'); return; }
     if ((b = q('[data-m-set]'))) { const id = +b.dataset.mSet, d = ($('#funnel').querySelector(`[data-mdate="${id}"]`) || {}).value || today(); save(id, { status: 'measure', temp: 'hot', next_at: d, bot_on: false }, 'Замер назначен на ' + fmtDate(d)); return; }
   });
-  $('#funnel').onclick = e => { if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { allOpen = !allOpen; funSel = null; render(); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
+  $('#funnel').onclick = e => { if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; } else { tab = prevTab || 'measure'; allOpen = false; } funSel = null; botsOnly = false; $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab)); render(); window.scrollTo(0, 0); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
   $('#nowStrip').onclick = e => {
     const p = e.target.closest('button[data-jump]');
     if (!p) return;

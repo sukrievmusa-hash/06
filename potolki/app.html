@@ -1157,6 +1157,10 @@ button{cursor:pointer}
       <span>Пойти</span>
       <span class="c-num num" id="now-measure">0</span>
     </button>
+    <button type="button" class="wa-chip" data-jump="botson">
+      <span>🤖 Отвечает</span>
+      <span class="c-num num" id="now-botson">0</span>
+    </button>
   </div>
 
   <button type="button" class="mode-bar hidden" id="modeBar">
@@ -1503,6 +1507,7 @@ button{cursor:pointer}
 
   let tab = 'bot';
   let urgentOnly = false;
+  let botsOnly = false;
   let mode = null;
   let currentId = null;
   let drawerOpen = false;
@@ -1602,6 +1607,7 @@ button{cursor:pointer}
 
   function setTab(nextTab, onlyUrgent = false) {
     tab = nextTab;
+    botsOnly = false;
     urgentOnly = onlyUrgent;
     $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     render();
@@ -1744,21 +1750,23 @@ button{cursor:pointer}
 
     $('#nowStrip').querySelectorAll('.wa-chip').forEach(ch => {
       const target = ch.dataset.jump;
-      ch.classList.toggle('on', target === 'all' ? !urgentOnly : (urgentOnly && tab === target));
+      ch.classList.toggle('on', target === 'botson' ? botsOnly : botsOnly ? false : target === 'all' ? !urgentOnly : (urgentOnly && tab === target));
     });
 
     const metaByTab = { bot: ['Бот', 'Без ответа и ждут ответа'], remind: ['Напомнить', 'Клиент ответил'], measure: ['Замер назначен', 'Пойти сегодня'] };
     $('#secTitle').textContent = metaByTab[tab][0];
     $('#urgentLabel').textContent = metaByTab[tab][1];
 
+    const botsList = active.filter(botActive).sort((a, b) => String(b.raw.last_at).localeCompare(String(a.raw.last_at)));
+    $('#now-botson').textContent = botsList.length;
     const baseList = tab === 'bot' ? bList : tab === 'remind' ? rList : mList;
     const urgList = baseList.filter(isNowTask);
     $('#urgentCount').textContent = urgList.length;
     $('#urgentBtn').classList.toggle('active', urgentOnly);
 
-    const shown = urgentOnly ? urgList : baseList;
+    const shown = botsOnly ? botsList : urgentOnly ? urgList : baseList;
     if (!shown.length) {
-      $('#content').innerHTML = `<div class="empty">${urgentOnly ? 'Срочных задач сейчас нет' : 'В этом списке пока пусто'}</div>`;
+      $('#content').innerHTML = `<div class="empty">${botsOnly ? 'Сейчас бот никому не отвечает' : urgentOnly ? 'Срочных задач сейчас нет' : 'В этом списке пока пусто'}</div>`;
       return;
     }
 
@@ -1802,6 +1810,10 @@ button{cursor:pointer}
         </div>`;
     };
 
+    if (botsOnly) {
+      $('#content').innerHTML = `<div class="group-title">Бот отвечает сейчас · ${shown.length}</div><div class="list">${shown.map(renderCard).join('')}</div>`;
+      return;
+    }
     if (tab === 'bot') {
       const parts = [['noreply', 'Без ответа: клиенту ещё никто не ответил'], ['waiting', 'Ждут ответа: клиент написал последним'], ['other', 'Остальные: последнее слово за нами']];
       let html = '';
@@ -2316,7 +2328,8 @@ button{cursor:pointer}
   $('#nowStrip').onclick = e => {
     const p = e.target.closest('button[data-jump]');
     if (!p) return;
-    if (p.dataset.jump === 'all') { urgentOnly = false; render(); return; }
+    if (p.dataset.jump === 'all') { urgentOnly = false; botsOnly = false; render(); return; }
+    if (p.dataset.jump === 'botson') { botsOnly = true; urgentOnly = false; render(); return; }
     setTab(p.dataset.jump, true);
   };
   $('#ownerPing').onclick = openAiChat;

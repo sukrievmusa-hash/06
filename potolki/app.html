@@ -301,6 +301,8 @@ button{cursor:pointer}
 .mh-grid{display:grid;grid-template-columns:1fr;gap:6px}
 @media(min-width:900px){.mh-grid{grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
 .wa-main-fab,#nextUrgentFab{display:none!important}
+.srch{padding:8px 12px 0}.srch input{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:22px;border:1px solid var(--line,#444);background:var(--surface-2,#1f2c34);color:var(--ink);font-size:16px;outline:none}
+#srchRes{padding:6px 12px 90px}.sr-row{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line,#333);cursor:pointer}.sr-row b{display:block}.sr-row small{color:var(--muted,#8696a0);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70vw}.sr-st{margin-left:auto;font-size:12px;color:var(--muted,#8696a0);white-space:nowrap}
 .bv-seg{display:flex;gap:6px;margin:10px 0 8px}.bv-seg button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--line,#444);background:transparent;color:var(--ink);font-weight:600;font-size:14px}.bv-seg button.on{background:#25d366;border-color:#25d366;color:#fff}
 .mh-h{font-size:16px;margin:8px 2px 4px;color:var(--ink)}
 .mh-hm{color:#ef6a62}
@@ -1214,6 +1216,8 @@ button{cursor:pointer}
     <a class="gear" href="index.html#admin" aria-label="Настройки" title="Настройки">⚙</a>
   </header>
 
+  <div class="srch"><input id="srchIn" type="search" autocomplete="off" placeholder="🔍 Поиск по имени или номеру"></div>
+  <div id="srchRes" class="hidden"></div>
   <div id="funnel"></div>
 
   <div class="wa-chips" id="nowStrip">
@@ -2561,6 +2565,19 @@ button{cursor:pointer}
   $('#camBtn').onclick = () => { closePanels(); if (mode !== 'client') return toast('Фото можно отправить клиенту в его чате'); camIn.click(); };
   $('#replyCancel').onclick = clearReply;
 
+  // Поиск по имени и номеру: ищет по всем чатам, включая договоры и отказы
+  const SR_ST = { measure: 'замер', remind: 'напомнить', bot: 'в работе', deal: 'договор', lost: 'отказ' };
+  function doSearch() {
+    const raw = $('#srchIn').value.trim(), qq = raw.toLowerCase(), dg = raw.replace(/\D/g, '');
+    const on = raw.length > 0;
+    $('#srchRes').classList.toggle('hidden', !on);
+    $('#funnel').style.display = $('#content').style.display = on ? 'none' : '';
+    if (!on) return;
+    const hit = CLIENTS.filter(c => (qq && String(c.name || '').toLowerCase().includes(qq)) || (qq && String(c.raw.name || '').toLowerCase().includes(qq)) || (dg.length >= 3 && (digits(c).includes(dg) || String(c.raw.wa_chat || '').includes(dg)))).slice(0, 60);
+    $('#srchRes').innerHTML = hit.length ? hit.map(c => `<div class="sr-row" data-sr="${c.id}"><div class="initials-ico ${avCls(c)}"${avStyle(c)}></div><div><b>${esc(c.name)}</b><small>${esc(c.phone || '')}${c.raw.last ? ' · ' + esc(String(c.raw.last.text || '').replace(/\n?§media§\S+/g, '').slice(0, 50)) : ''}</small></div><span class="sr-st">${esc(c.measured ? 'замер сделан' : SR_ST[c.bucket] || '')}</span></div>`).join('') : '<div class="empty">Никого не нашли</div>';
+  }
+  $('#srchIn').addEventListener('input', doSearch);
+  $('#srchRes').addEventListener('click', e => { const r = e.target.closest('[data-sr]'); if (r) openClientChat(+r.dataset.sr, false); });
   $('#funnel').addEventListener('change', e => { const i = e.target.closest('input[data-mdate]'); if (i && i.value) save(+i.dataset.mdate, { next_at: i.value }, 'Дата замера: ' + fmtDate(i.value)); });
   $('#funnel').addEventListener('input', e => { const i = e.target.closest('input[data-hint]'); if (i) HINT_DRAFT[i.dataset.hint] = i.value; });
   $('#funnel').addEventListener('keydown', e => { if (e.key === 'Enter') { const i = e.target.closest('input[data-hint]'); if (i) { const b = $('#funnel').querySelector(`[data-hint-send="${i.dataset.hint}"]`); if (b) b.click(); } } });

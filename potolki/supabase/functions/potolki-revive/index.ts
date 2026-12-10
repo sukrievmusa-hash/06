@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
   if (c.revive_off) return json({ ok: true, skipped: "выключено" });
   const wait = Math.max(5, Number(c.revive_min) || 30) * 60_000;
   const only = waOnly(s.wa_only);
-  let q = sb.from("potolki_leads").select("id,wa_chat,status,bot_on,last_at,temp").eq("bot_on", false).not("wa_chat", "is", null).not("status", "in", "(deal,lost,done,measure)").gte("last_at", new Date(Date.now() - 2 * 864e5).toISOString()).limit(150);
+  let q = sb.from("potolki_leads").select("id,wa_chat,status,bot_on,last_at,temp").eq("bot_on", false).not("wa_chat", "is", null).not("status", "in", "(deal,lost,done,measure)").gte("last_at", new Date(Date.now() - Math.min(14, Number(b.days) || Number(c.revive_days) || 7) * 864e5).toISOString()).limit(150);
   if (b.id) q = q.eq("id", Number(b.id));
   const { data: leads } = await q;
   const { data: est } = await sb.from("potolki_estimators").select("phone");

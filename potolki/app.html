@@ -1999,7 +1999,7 @@ button{cursor:pointer}
     st: m.role === 'client' ? 0 : tickOf(ms, m.created_at)
   }));
   function stripMedia(t) { return String(t || '').replace(/\n?§media§\S+/g, ''); }
-  function parseMedia(t) { const r = /§media§(\w+)§(\S+)/.exec(String(t || '')); return r ? { kind: r[1], url: r[2] } : null; }
+  function parseMedia(t) { const r = /§media§(\w+)§(https:\/\/\S+)/.exec(String(t || '')); return r ? { kind: r[1], url: r[2] } : null; }
   function fmtText(t) {
     const g = /^📍 Геопозиция (https:\/\/maps\.google\.com\/\?q=(-?[\d.]+),(-?[\d.]+))\s*$/.exec(String(t || ''));
     if (g) return `<a class="bub-geo" href="${esc(g[1])}" target="_blank" rel="noopener">📍 Открыть на карте</a>`;

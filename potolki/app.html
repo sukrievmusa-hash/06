@@ -309,6 +309,9 @@ button{cursor:pointer}
 .mh-m{border-color:#d4231a66}
 .mh-m.now{border-color:#d4231a;box-shadow:0 0 0 1px #d4231a;background:#d4231a12}
 .mh-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:16px}
+.mh-info{display:flex;flex-direction:column;gap:3px;font-size:14px}
+.mh-info b{color:#ef6a62}
+.mh-note{opacity:.75;font-size:13px}
 .mh-sub,.mh-sub2{font-size:13px;opacity:.7}
 .mh-why{font-size:14px;color:#e0a100;font-weight:600}
 .mh-q{font-size:14px;opacity:.85;border-left:3px solid var(--line);padding-left:8px}
@@ -1239,7 +1242,7 @@ button{cursor:pointer}
 <!-- Floating Action Buttons -->
 <div class="fab-stack">
   <button type="button" class="ai-fab" id="aiFab" aria-label="ИИ-аналитик">ИИ</button>
-  <button type="button" class="wa-main-fab" id="nextUrgentFab" aria-label="Следующая срочная задача">
+  <button type="button" class="wa-main-fab" id="nextUrgentFab" aria-label="Все чаты: история и что говорит бот">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="14"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
   </button>
 </div>
@@ -1774,7 +1777,7 @@ button{cursor:pointer}
 
   function render() {
     const active = CLIENTS.filter(c => !['deal', 'lost'].includes(c.bucket));
-    const bList = active.filter(c => c.bucket === 'bot' || c.bucket === 'remind');
+    const bList = active.filter(c => allOpen || c.bucket === 'bot' || c.bucket === 'remind');
     const rList = active.filter(c => c.bucket === 'remind');
     const mList = active.filter(c => c.bucket === 'measure');
     const byDate = (a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999') || String(b.raw.last_at).localeCompare(String(a.raw.last_at));
@@ -1816,7 +1819,7 @@ button{cursor:pointer}
     const measList = active.filter(c => c.bucket === 'measure' && !c.measured).sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
     const stChip = c => c.raw.status === 'measure' ? '📅 Замер назначен' : c.raw.status === 'ready' ? '🛠 В работе' : '📍 Нужен замер';
     const measHtml = c => `<div class="mh-card mh-m${c.nextDate && c.nextDate <= today() ? ' now' : ''}"><div class="mh-top"><b>${esc(c.name)}</b><span class="mh-chip">${stChip(c)}${c.timeSlot ? ' · ' + esc(c.timeSlot) : ''}</span></div>
-        <div class="mh-sub2">${[c.phone, c.place, c.area !== 'площадь ?' ? c.area : ''].filter(Boolean).map(esc).join(' · ') || 'Данных пока нет'}</div>
+        <div class="mh-info"><div>📍 ${esc(c.place || 'адрес не указан')}</div><div>📐 ${esc(c.area !== 'площадь ?' ? c.area : 'м² не указаны')}${c.sum ? ` · <b>${esc(c.sum)}</b>` : ''}</div>${c.phone ? `<div>📱 ${esc(c.phone)}</div>` : ''}${c.raw.stage ? `<div>🧱 ${esc(c.raw.stage)}</div>` : ''}${c.raw.note ? `<div class="mh-note">📝 ${esc(String(c.raw.note).slice(0, 90))}</div>` : ''}</div>
         <div class="mh-row3"><label class="mh-dt"><span>${c.nextDate ? fmtDate(c.nextDate) : 'Дата'}</span><input type="date" data-mdate="${c.id}" value="${esc(c.nextDate || '')}"></label>
         <button type="button" class="mh-btn" data-m-set="${c.id}">📅 Замер назначен</button></div>
         <div class="mh-row2">${digits(c).length >= 10 ? `<a class="mh-btn2 call" href="tel:+${digits(c)}">📞 Позвонить</a>` : ''}<button type="button" class="mh-btn2 ok" data-m-done="${c.id}">✅ Замер сделан</button></div>
@@ -2482,8 +2485,10 @@ button{cursor:pointer}
 
   $('#aiFab').onclick = openAiChat;
   $('#nextUrgentFab').onclick = () => {
-    const nextUrgent = CLIENTS.find(c => !['deal', 'lost'].includes(c.bucket) && isNowTask(c));
-    if (nextUrgent) openClientChat(nextUrgent.id, nextUrgent.bucket === 'bot'); else openAiChat();
+    if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; }
+    funSel = null; botsOnly = false; urgentOnly = false;
+    $('#dock').querySelectorAll('button').forEach(b => b.classList.remove('on'));
+    render(); window.scrollTo(0, 0);
   };
   $('#waBack').onclick = closeWa;
 

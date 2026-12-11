@@ -755,15 +755,20 @@ function renderStaffTest(){$('#tgBox').innerHTML=INFO.bot_username?`<h2>Бот �
 /* pay */
 async function renderPay(){const el=$('#pay');el.innerHTML='<p class="note">Загрузка…</p>';let b;try{b=await api('billing')}catch(e){el.innerHTML='<p class="note">'+esc(e.message)+'</p>';return}
  const mon=new Date(b.from).toLocaleDateString('ru-RU',{month:'long',year:'numeric',timeZone:'Asia/Almaty'}),num=n=>Math.round(n).toLocaleString('ru-RU');
+ const SUPPORT=30000,subs=(b.ai_kzt||0)+(b.stt_kzt||0)+(b.wa_kzt||0),subsBill=Math.round(subs*1.25),grand=SUPPORT+subsBill;
  const K=(c,t,v,s,i)=>`<div class="kpi" style="--c:${c}"><span class="kic">${ic(i)}</span><span>${t}</span><b style="font-size:26px">${v}</b><small>${s}</small></div>`;
  el.innerHTML=`<div><h1 style="font-size:28px">Оплата сервисов</h1><p class="note">Расходы за ${mon}: ответы ИИ-менеджера и WhatsApp. Оплата идёт напрямую на реквизиты ниже.</p></div>
- <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${K('#6d4c9f','Ответов ИИ',num(b.calls),num(b.input_tokens+b.output_tokens)+' токенов','bot')+K('#2e6f8e','ИИ-менеджер',money(b.ai_kzt),'по фактическому расходу','chat')+K('#0d6b63','Голосовые',money(b.stt_kzt||0),Math.round((b.stt_sec||0)/60)+' мин расшифровано','user')+K('#1d8a4e','WhatsApp',b.wa_connected?money(b.wa_kzt):'—',b.wa_connected?'фиксировано в месяц':'не подключён','tg')+K('#c0392b','К оплате',money(b.total_kzt),'за '+mon,'card')}</div>
+ <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${K('#6d4c9f','Ответов ИИ',num(b.calls),num(b.input_tokens+b.output_tokens)+' токенов','bot')+K('#2e6f8e','ИИ-менеджер',money(b.ai_kzt),'по фактическому расходу','chat')+K('#0d6b63','Голосовые',money(b.stt_kzt||0),Math.round((b.stt_sec||0)/60)+' мин расшифровано','user')+K('#1d8a4e','WhatsApp',b.wa_connected?money(b.wa_kzt):'—',b.wa_connected?'фиксировано в месяц':'не подключён','tg')+K('#c0392b','К оплате',money(grand),'поддержка + подписки, '+mon,'card')}</div>
  <div class="dgrid"><div class="box"><h2>Счёт за ${mon}</h2><div class="bill">
+  <div><span>Поддержка и сопровождение CRM<br><small class="note">фиксировано в месяц</small></span><b>${money(SUPPORT)}</b></div>
+  <div><span>Подписки (ИИ + голосовые + WhatsApp)<br><small class="note">фактический расход ${money(subs)} + 25%</small></span><b>${money(subsBill)}</b></div>
+  <details style="margin:6px 0"><summary class="note" style="cursor:pointer">Из чего складываются подписки</summary><div class="bill" style="margin-top:6px">
   <div><span>ИИ-менеджер: ${num(b.calls)} ответов<br><small class="note">${num(b.input_tokens)} токенов на вход × $${b.rates.ai_in_usd}/млн, ${num(b.output_tokens)} на выход × $${b.rates.ai_out_usd}/млн, курс ${b.rates.usd_kzt} ₸</small></span><b>${money(b.ai_kzt)}</b></div>
   <div><span>Голосовые сообщения: ${Math.round((b.stt_sec||0)/60)} мин<br><small class="note">расшифровка речи в текст</small></span><b>${money(b.stt_kzt||0)}</b></div>
   <div><span>WhatsApp (подключение номера)<br><small class="note">${b.wa_connected?'фиксированная плата в месяц':'не подключён, не оплачивается'}</small></span><b>${money(b.wa_kzt)}</b></div>
   <div><span>Сервер и база данных (Supabase)<br><small class="note">сейчас бесплатный тариф: $0. Для боевой работы нужен Pro — от $25 в месяц, около 12 500 ₸. Цены ориентировочные, актуальные на supabase.com/pricing</small></span><b>${money(0)}</b></div>
-  <div class="total"><span>Итого к оплате</span><span>${money(b.total_kzt)}</span></div></div></div>
+  </div></details>
+  <div class="total"><span>Итого к оплате за месяц</span><span>${money(grand)}</span></div></div></div>
  <div class="box"><h2>Куда платить</h2>${b.pay_details?`<div class="req" id="req">${esc(b.pay_details)}</div><button class="btn red" id="reqCopy">Скопировать реквизиты</button>`:'<div class="req">Реквизиты для оплаты появятся здесь. Их добавляет разработчик CRM.</div>'}
   <p class="note" style="margin-top:10px"><b>Тарифы Supabase.</b> Free: $0, хватает для показа, но база засыпает после недели без заходов и нет резервных копий. Pro: от $25 в месяц (≈12 500 ₸), не засыпает, ежедневные копии за 7 дней. Для работы с клиентами рекомендуем Pro.</p>
   <p class="note" style="margin-top:10px">Счёт пересчитывается автоматически каждый раз, когда бот отвечает клиенту. В начале месяца начинается новый период.</p></div></div>`;

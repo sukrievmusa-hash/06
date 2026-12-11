@@ -358,8 +358,8 @@ ol.howto{margin:8px 0;padding-left:22px}
   <a class="hbtn" href="app.html" style="text-decoration:none;display:inline-flex;align-items:center;padding:0 12px;white-space:nowrap">← Клиенты</a>
   <nav class="tabs">
    <button data-t="dash" class="on"><svg class="i tic"><use href="#i-dash"/></svg><span>Обзор</span></button>
-   <button data-t="board"><svg class="i tic"><use href="#i-board"/></svg><span>Воронка</span></button>
-   <button data-t="leads"><svg class="i tic"><use href="#i-chat"/></svg><span>Заявки</span></button>
+   <button data-t="board" style="display:none"><svg class="i tic"><use href="#i-board"/></svg><span>Воронка</span></button>
+   <button data-t="leads" style="display:none"><svg class="i tic"><use href="#i-chat"/></svg><span>Заявки</span></button>
    <button data-t="test"><svg class="i tic"><use href="#i-bot"/></svg><span>Бот</span></button>
    <button data-t="pay" class="own"><svg class="i tic"><use href="#i-card"/></svg><span>Оплата</span></button>
    <button data-t="settings" class="own"><svg class="i tic"><use href="#i-set"/></svg><span>Настройки</span></button>
@@ -543,6 +543,10 @@ async function renderSettings(){const s=await api('settings');INFO.s=s;
  <div class="box"><h2>Доступ сотрудников</h2><p class="note">Дайте менеджеру или сметчику отдельный код. С ним видны заявки, воронка и бот. Финансы, оплата и настройки скрыты.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="inp" id="sStaff" inputmode="numeric" placeholder="Код сотрудника, 6–12 цифр" value="${esc(s.staff_code||'')}" style="flex:1;min-width:200px"><button class="btn red" id="sStaffBtn">Сохранить код</button>${s.staff_code?'<button class="btn" id="sStaffOff">Отключить</button>':''}</div>${s.staff_code?`<div style="margin-top:12px"><b>Отправить сотруднику</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn" style="background:#1faa59;border-color:#1faa59;color:#fff" id="shWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="shTg" target="_blank" rel="noopener">${ic('tg')}Telegram</a><button class="btn" id="shCopy">Скопировать текст</button><button class="btn" id="shMore">Другое…</button></div></div>`:''}</div>
  <div class="box"><h2>Резервная копия</h2><p class="note">Скачайте все заявки, договоры и расходы одним файлом Excel. Удобно делать раз в неделю.</p><button class="btn" id="sBackup" style="margin-top:8px">${ic('xl','i xl')}Скачать всё в Excel</button></div>
  <div class="box"><h2>Код доступа владельца</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="inp" id="sCode" inputmode="numeric" placeholder="Новый код, 6–12 цифр" style="flex:1;min-width:200px"><button class="btn" id="sCodeBtn">Сменить код</button><button class="btn" id="sOut">Выйти</button></div></div>`;
+ {const boxes=[...$('#settings').querySelectorAll(':scope > .box')];const by=t=>boxes.find(b=>{const h=b.querySelector('h2');return h&&h.textContent.indexOf(t)>-1});
+  const wrap=(title,names)=>{const list=names.map(by).filter(Boolean);if(!list.length)return;const d=document.createElement('details');d.className='box';d.innerHTML='<summary style="cursor:pointer;font-weight:700;font-size:16px">'+title+'</summary>';list.forEach(b=>{b.style.marginTop='12px';d.appendChild(b)});$('#settings').appendChild(d)};
+  wrap('🛠 Для разработчика (Telegram, ключи)',['Telegram-бот','Уведомления руководителю','Голосовые сообщения']);
+  wrap('🔒 Безопасность и копия',['Резервная копия','Код доступа владельца'])}
  const run=async(f,msg)=>{try{await f();toast(msg);renderSettings();loadList()}catch(e){toast(e.message)}};
  $('#sConn').onclick=()=>run(()=>api('connect',{token:$('#sTok').value}),'Бот подключён');
  $('#aSave').onclick=()=>run(()=>api('save_settings',{ai_model:$('#aModel').value,tone:$('#aTone').value,greeting:$('#aGreet').value,ai_rules:$('#aRules').value}),'Правила сохранены');

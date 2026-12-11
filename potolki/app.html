@@ -248,6 +248,8 @@ button{cursor:pointer}
 .wa-quick::-webkit-scrollbar{display:none}
 .wa-quick button{flex:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;white-space:nowrap}
 .wa-quick.hidden{display:none}
+.mh-top{align-items:center!important;justify-content:flex-start!important;gap:10px}.mh-top .mh-nm{flex:1;min-width:0}.mh-top .mh-sub{margin-left:auto}
+.mh-top .initials-ico.wa-av{width:40px;height:40px;flex:none}
 .mode-sheet h3{margin:0 0 8px;font-size:18px}
 .mode-sheet .ms-warn{background:#fff7e6;border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;margin:10px 0}
 .mode-sheet .ms-btns{display:flex;gap:8px;margin-top:12px}
@@ -1904,7 +1906,7 @@ button{cursor:pointer}
     const clip = t => esc(String(t || '').replace(/\n?§media§\S+/g, ' [файл]').replace(/\s+/g, ' ').slice(0, 140));
     const helpHtml = c => {
       const r = HINT_RES[c.id], lastQ = c.raw.last && c.raw.last.role === 'client' ? c.raw.last.text : '';
-      return `<div class="mh-card" data-card="${c.id}"><div class="mh-top"><b>${esc(c.name)}</b><span class="mh-sub">${esc(c.phone || c.place || '')}</span></div>
+      return `<div class="mh-card" data-card="${c.id}"><div class="mh-top"><div class="initials-ico ${avCls(c)}"${avStyle(c)}></div><b class="mh-nm">${esc(c.name)}</b><span class="mh-sub">${esc(c.phone || c.place || '')}</span></div>
         <div class="mh-why">🆘 ${esc(c.help.text || 'Бот не справился')}</div>
         ${lastQ ? `<div class="mh-q">«${clip(lastQ)}»</div>` : ''}
         <div class="mh-row"><input class="mh-in" data-hint="${c.id}" placeholder="Что ответить клиенту?" value="${esc(HINT_DRAFT[c.id] || '')}"><button type="button" class="mh-btn" data-hint-send="${c.id}">Ответить боту</button></div>
@@ -1923,7 +1925,7 @@ button{cursor:pointer}
       const extra = [c.raw.stage && '🧱 ' + esc(c.raw.stage), c.raw.note && '📝 ' + esc(String(c.raw.note).slice(0, 90))].filter(Boolean).join(' · ');
       const cls = c.nextDate && c.nextDate < today() ? ' late' : c.nextDate === today() ? ' now' : '';
       const title = isNumName(c) ? `Клиент <span class="mh-sub">${esc(c.phone || c.name)}</span>` : esc(c.name);
-      return `<div class="mh-card mh-m${cls}" data-card="${c.id}"><div class="mh-top"><b>${title}</b></div>
+      return `<div class="mh-card mh-m${cls}" data-card="${c.id}"><div class="mh-top"><div class="initials-ico ${avCls(c)}"${avStyle(c)}></div><b class="mh-nm">${title}</b></div>
         ${stLine(c)}
         ${line ? `<div class="mh-line">${line}</div>` : ''}
         ${extra ? `<div class="mh-note">${extra}</div>` : ''}

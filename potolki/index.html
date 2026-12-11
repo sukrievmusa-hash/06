@@ -404,6 +404,7 @@ ol.howto{margin:8px 0;padding-left:22px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <div id="sbk" class="hidden"></div><section id="sheet" class="hidden"><div class="grab" data-close></div><div id="shead"></div><div id="sbody"></div><div id="sfoot"></div></section>
 <script>
+const TECH=/^(stage-ai|stage-set|ticks|revive2?|ask-sent|ask-closed|learn-ai):/;
 {
 const API='https://qvguiecmgleynqorexcs.supabase.co/functions/v1/potolki-bot';
 const $=s=>document.querySelector(s);
@@ -464,6 +465,7 @@ async function openLead(id,keep){openId=id;$('#t-leads').classList.add('open');r
  const crit=[['cal','Когда монтаж',l.when_text],['area','Площадь',area(l)+(l.area_m2&&l.area_text?` (${l.area_text})`:'')],['stage','Стадия ремонта',l.stage]];
  let lastDay='';
  const chat=j.messages.filter(m=>m.text!=='/start').map(m=>{const d=new Date(m.created_at);let h='';const dl=dayLabel(d);if(dl!==lastDay){lastDay=dl;h=`<div class="day">${dl}</div>`}
+  if(m.role==='system'&&TECH.test(m.text||''))return h;
   if(m.role==='system')return h+`<div class="msg system">${esc(m.text)} · ${tm(d)}</div>`;
   const lab={client:[ic('user'),who(l)],bot:[ic('bot'),'Бот ответил'],manager:[ic('user'),'Менеджер']}[m.role];
   return h+`<div class="msg ${m.role}"><small>${lab[0]}${esc(lab[1])} · ${tm(d)}</small>${fmM(m.text)}</div>`}).join('');
@@ -621,7 +623,7 @@ async function openSheet(id,tab,draft,take){SH={id,tab:tab||'chat',msgs:[],draft
 function closeSheet(){SH=null;$('#sbk').classList.add('hidden');$('#sheet').classList.add('hidden')}
 async function planBot(id,on){try{await api('update',{id,patch:{bot_on:on}});await loadList();if(SH)renderSheet()}catch(e){toast(e.message)}}
 async function loadSheetMsgs(){if(!SH)return;try{const j=await api('lead',{id:SH.id});if(!SH)return;SH.msgs=j.messages||[];paintMsgs()}catch(e){toast(e.message)}}
-function paintMsgs(){const el=$('#smsgs');if(!el||!SH)return;const l=sheetLead()||{};el.innerHTML=SH.msgs.map(m=>m.role==='system'?`<div class="sys">${esc(m.text)}</div>`:`<div class="mrow ${m.role==='client'?'l':'r'}"><div class="mb2 ${m.role}">${fmM(m.text)}</div><small>${m.role==='client'?esc(who(l)):m.role==='manager'?'Вы':'ИИ-бот'} · ${new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Almaty'})}</small></div>`).join('')||'<p class="note">Переписки пока нет</p>';el.scrollTop=el.scrollHeight}
+function paintMsgs(){const el=$('#smsgs');if(!el||!SH)return;const l=sheetLead()||{};el.innerHTML=SH.msgs.filter(m=>!(m.role==='system'&&TECH.test(m.text||''))).map(m=>m.role==='system'?`<div class="sys">${esc(m.text)}</div>`:`<div class="mrow ${m.role==='client'?'l':'r'}"><div class="mb2 ${m.role}">${fmM(m.text)}</div><small>${m.role==='client'?esc(who(l)):m.role==='manager'?'Вы':'ИИ-бот'} · ${new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Almaty'})}</small></div>`).join('')||'<p class="note">Переписки пока нет</p>';el.scrollTop=el.scrollHeight}
 function renderSheet(){const l=sheetLead();if(!l||!SH)return;const g=grpOf(l),gl={hot:'Замер назначен',remind:'Ждёт напоминания',bot:'Бот общается',info:'Интересуется'}[g];
  const wa=!!l.wa_chat,keep=$('#sin')?$('#sin').value:SH.draft;
  $('#shead').innerHTML=`<div class="sh1"><div style="min-width:0"><h2>${esc(who(l))} <small>· ${gl}</small></h2><p class="mono note">${esc(l.phone||(l.tg_username?'@'+l.tg_username:''))}</p></div>${phDigits(l).length>=10?`<a class="mb" href="tel:+${phDigits(l)}">Позвонить</a>`:''}</div>

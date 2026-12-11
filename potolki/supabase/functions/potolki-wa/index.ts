@@ -52,10 +52,39 @@ async function applyTag(s: any, chatId: string, idMessage: string | undefined, t
     } catch (e) { console.error("tag delete", e); await addMsg(l.id, "system", "Не удалось удалить метку из чата, удалите её вручную"); }
   }
 }
+// Расшифровка голосового клиента: Whisper иногда обрезает казахскую речь до пары слов. Если слов заметно меньше, чем секунд, пробуем другие настройки и берём более полный текст.
+async function sttVoice(key: string, url: string, leadId: number | null): Promise<string | null> {
+  const a = await fetch(url);
+  if (!a.ok) return null;
+  const buf = await a.arrayBuffer();
+  if (buf.byteLength > 24 * 1024 * 1024) return null;
+  const run = async (model: string, lang?: string) => {
+    const fd = new FormData();
+    fd.append("file", new Blob([buf], { type: "audio/ogg" }), "voice.ogg");
+    fd.append("model", model);
+    fd.append("response_format", "verbose_json");
+    if (lang) fd.append("language", lang);
+    const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${key}` }, body: fd });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error("Groq " + r.status);
+    await sb.from("potolki_usage").insert({ lead_id: leadId, input_tokens: 0, output_tokens: 0, audio_sec: Math.max(10, Math.ceil(Number(j.duration) || 10)) });
+    return { text: String(j.text || "").trim(), dur: Number(j.duration) || 0, lang: String(j.language || "").toLowerCase() };
+  };
+  const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
+  let best = await run("whisper-large-v3-turbo");
+  // казахскую речь точнее распознаёт полная модель large-v3 с явным языком kk; турбо часто выдаёт набор слогов или обрезает текст
+  if (!/^(ru|russian|en|english)$/.test(best.lang)) {
+    try { const x = await run("whisper-large-v3", "kk"); if (words(x.text) >= words(best.text) * 0.7 || words(best.text) < best.dur * 0.8) best = x; } catch (e) { console.error("stt kk", e); }
+  }
+  if (best.dur >= 8 && words(best.text) < best.dur * 0.8) {
+    try { const x = await run("whisper-large-v3-turbo", "kk"); if (words(x.text) > words(best.text)) best = x; } catch (e) { console.error("stt retry", e); }
+  }
+  return best.text || null;
+}
 Deno.serve(async (req) => {
-  const raw = await req.text();
+  let raw = await req.text();
   try {
-    const { data: s } = await sb.from("potolki_settings").select("webhook_secret,wa_id,wa_token,wa_api,wa_only").eq("id", 1).single();
+    const { data: s } = await sb.from("potolki_settings").select("webhook_secret,wa_id,wa_token,wa_api,wa_only,stt_key").eq("id", 1).single();
     const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     if (!s || auth !== s.webhook_secret || !s.wa_id) return new Response(JSON.stringify({ ok: false }), { status: 401 });
     const u = JSON.parse(raw);
@@ -80,6 +109,16 @@ Deno.serve(async (req) => {
       const tx = String(m?.textMessageData?.textMessage || m?.extendedTextMessageData?.text || "").trim();
       const fm = m?.fileMessageData;
       const file = fm?.downloadUrl ? { url: String(fm.downloadUrl), kind: String(m.typeMessage || ""), caption: String(fm.caption || "") } : undefined;
+      if (m?.typeMessage === "audioMessage" && fm?.downloadUrl && !tx && s.stt_key) {
+        const only = waOnly(s.wa_only), num = chatId.replace("@c.us", "");
+        if (!(only.length > 0 && !only.includes(num))) { // в тихом режиме голосовые не расшифровываем
+          try {
+            const { data: ld } = await sb.from("potolki_leads").select("id").eq("wa_chat", chatId).order("created_at", { ascending: false }).limit(1);
+            const t = await sttVoice(s.stt_key, String(fm.downloadUrl), ld?.[0]?.id ?? null);
+            if (t) { u.messageData.textMessageData = { textMessage: t }; raw = JSON.stringify(u); }
+          } catch (e) { console.error("wa-stt", e); }
+        }
+      }
       if (tx || file) {
         const ar = await fetch(`${URL_}/functions/v1/potolki-ask`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: req.headers.get("authorization") || "" }, body: JSON.stringify({ answer: { phone: chatId.replace("@c.us", ""), text: tx || String(fm?.caption || ""), file } }) }).then((r) => r.json()).catch(() => ({}));
         if (ar?.handled) return new Response(JSON.stringify({ ok: true, ask: true }), { headers: { "Content-Type": "application/json" } });

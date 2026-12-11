@@ -9,6 +9,26 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({}));
   if (!s || !b.code || b.code !== s.access_code) return json({ ok: false }, 401);
   if (!s.stt_key) return json({ ok: false, error: "нет ключа" });
+  if (b.op === "try") {
+    const { data: m } = await sb.from("potolki_messages").select("text").eq("id", Number(b.id)).single();
+    const url = /§media§audio§(\S+)/.exec(m?.text || "")?.[1];
+    if (!url) return json({ ok: false, error: "нет файла" });
+    const blob = await (await fetch(url)).blob();
+    const res: unknown[] = [];
+    for (const t of b.tests || []) {
+      const fd = new FormData();
+      fd.append("file", new File([blob], "a.ogg", { type: blob.type || "audio/ogg" }));
+      fd.append("model", t.model || "whisper-large-v3-turbo");
+      fd.append("response_format", "verbose_json");
+      if (t.language) fd.append("language", t.language);
+      if (t.temperature !== undefined) fd.append("temperature", String(t.temperature));
+      if (t.prompt) fd.append("prompt", t.prompt);
+      const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${s.stt_key}` }, body: fd });
+      const j = await r.json().catch(() => ({}));
+      res.push({ t, status: r.status, dur: j.duration, lang: j.language, text: String(j.text || j.error?.message || "").slice(0, 900) });
+    }
+    return json({ ok: true, size: blob.size, type: blob.type, res });
+  }
   if (b.op === "restore") {
     const { data: st } = await sb.from("potolki_settings").select("wa_id,wa_token").eq("id", 1).single();
     const sinceR = new Date(Date.now() - (Number(b.days) || 7) * 864e5).toISOString();

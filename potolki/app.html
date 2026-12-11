@@ -222,6 +222,16 @@ button{cursor:pointer}
 .mode-sheet .tdf-names{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
 .mode-sheet .tdf-names button{display:inline-block;border:1px solid #d1d5db;background:#f3f4f6;border-radius:999px;padding:3px 10px;font-size:12px;color:#111;width:auto;height:auto}
 .mode-sheet .tdf-sub{color:#6b7280;font-size:12px;display:block}
+.hd-btn{flex:none;width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--surface-2);color:var(--ink);font-weight:800;font-size:13px;margin-left:6px}
+.mode-sheet .th-switch{display:inline-flex;background:#eef0f2;border-color:#d1d5db}.mode-sheet .th-switch button{color:#374151;font-size:13px;padding:7px 12px}.mode-sheet .th-switch button.on{background:#111;color:#fff}
+.mode-sheet .tdf-link{color:#2563eb;font-weight:600;text-decoration:none}
+.mh-m{border-color:var(--line)!important;box-shadow:none!important;background:var(--surface)!important}
+.mh-m.late{border-color:#d4231a!important;box-shadow:0 0 0 1px #d4231a!important;background:#d4231a12!important}
+.mh-m.now{border-color:#e0a100!important;box-shadow:0 0 0 1px #e0a100!important;background:#e0a10014!important}
+.mh-hm{color:var(--ink)!important}.mh-today{background:#e0a100!important;color:#1a1a1a!important}
+.mh-gt.late{color:#d4231a;opacity:1}.mh-gt.today{color:#c58b00;opacity:1}
+.mh-line{font-size:14px;opacity:.9}.mh-line b{color:var(--ink)}
+.mh-row2.icons .mh-btn2{flex:1;min-height:44px;font-size:18px}.mh-row2.icons .mh-btn2.ok{flex:2.2;font-size:14px}
 .mode-sheet h3{margin:0 0 8px;font-size:18px}
 .mode-sheet .ms-warn{background:#fff7e6;border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;margin:10px 0}
 .mode-sheet .ms-btns{display:flex;gap:8px;margin-top:12px}
@@ -1216,12 +1226,9 @@ button{cursor:pointer}
 <div class="app">
   <header class="top">
     <div class="brand" id="brandName">Потолки CRM</div>
-    <div class="th-switch" id="themeSwitch">
-      <button type="button" data-th="wa-dark" class="on">WA Тёмн.</button>
-      <button type="button" data-th="wa-light">WA Светл.</button>
-      <button type="button" data-th="neutral">Нейтр.</button>
-    </div>
-    <a class="gear" href="index.html#admin" aria-label="Настройки" title="Настройки">⚙</a>
+    <button type="button" class="hd-btn" id="funFab" aria-label="Воронка за сегодня" title="Воронка за сегодня">📊</button>
+    <button type="button" class="hd-btn" id="aiFab" aria-label="ИИ-аналитик" title="ИИ-аналитик">ИИ</button>
+    <a class="gear" id="gearBtn" href="index.html#admin" aria-label="Настройки" title="Настройки">⚙</a>
   </header>
 
   <div class="srch"><input id="srchIn" type="search" autocomplete="off" placeholder="🔍 Поиск по имени или номеру"></div>
@@ -1259,6 +1266,20 @@ button{cursor:pointer}
     </div>
   </div>
 
+  <div class="mode-sheet hidden" id="setSheet" role="dialog" aria-modal="true">
+    <div class="ms-box">
+      <h3>Настройки</h3>
+      <div class="tdf-sub" style="margin-bottom:6px">Оформление</div>
+      <div class="th-switch" id="themeSwitch">
+        <button type="button" data-th="wa-dark" class="on">WA Тёмн.</button>
+        <button type="button" data-th="wa-light">WA Светл.</button>
+        <button type="button" data-th="neutral">Нейтр.</button>
+      </div>
+      <div style="margin-top:14px"><a class="tdf-link" href="index.html#admin">⚙ Все настройки CRM (бот, каталог, сметчики) ›</a></div>
+      <div class="ms-btns"><button type="button" class="ms-cancel" id="setClose">Закрыть</button></div>
+    </div>
+  </div>
+
   <div class="mode-sheet hidden" id="funSheet" role="dialog" aria-modal="true">
     <div class="ms-box">
       <h3>ИИ-аналитик: воронка за сегодня</h3>
@@ -1291,8 +1312,6 @@ button{cursor:pointer}
 
 <!-- Floating Action Buttons -->
 <div class="fab-stack">
-  <button type="button" class="ai-fab" id="funFab" aria-label="ИИ-аналитик: воронка за сегодня" title="Воронка за сегодня">📊</button>
-  <button type="button" class="ai-fab" id="aiFab" aria-label="ИИ-аналитик">ИИ</button>
   <button type="button" class="wa-main-fab" id="nextUrgentFab" aria-label="Все чаты: история и что говорит бот">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="14"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
   </button>
@@ -1873,16 +1892,24 @@ button{cursor:pointer}
     const hasDate = c => c.raw.status === 'measure' || !!c.nextDate;
     const stLine = c => c.raw.status === 'measure'
       ? `<div class="mh-st ok">🟢 Замер назначен: <b>${c.nextDate ? fmtDate(c.nextDate) : 'дата не выбрана'}${c.timeSlot ? ' в ' + esc(c.timeSlot) : ''}</b></div>`
-      : `<div class="mh-st no">🔴 Замер ещё не назначен${c.nextDate ? ` (клиент ждёт: ${fmtDate(c.nextDate)})` : ''}</div>`;
-    const measHtml = c => `<div class="mh-card mh-m${c.nextDate && c.nextDate <= today() ? ' now' : ''}" data-card="${c.id}"><div class="mh-top"><b>${esc(c.name)}</b></div>
+      : '';
+    const isNumName = c => !/[a-zа-яёәіңғүұқөһ]/i.test(String(c.name || ''));
+    const measHtml = c => {
+      const parts = [c.place, c.area !== 'площадь ?' ? c.area : ''].filter(Boolean).map(esc);
+      const line = parts.join(' · ') + (c.sum ? (parts.length ? ' · ' : '') + `<b>${esc(c.sum)}</b>` : '');
+      const extra = [c.raw.stage && '🧱 ' + esc(c.raw.stage), c.raw.note && '📝 ' + esc(String(c.raw.note).slice(0, 90))].filter(Boolean).join(' · ');
+      const cls = c.nextDate && c.nextDate < today() ? ' late' : c.nextDate === today() ? ' now' : '';
+      const title = isNumName(c) ? `Клиент <span class="mh-sub">${esc(c.phone || c.name)}</span>` : esc(c.name);
+      return `<div class="mh-card mh-m${cls}" data-card="${c.id}"><div class="mh-top"><b>${title}</b></div>
         ${stLine(c)}
-        <div class="mh-info"><div>📍 ${esc(c.place || 'адрес не указан')}</div><div>📐 ${esc(c.area !== 'площадь ?' ? c.area : 'м² не указаны')}${c.sum ? ` · <b>${esc(c.sum)}</b>` : ''}</div>${c.phone ? `<div>📱 ${esc(c.phone)}</div>` : ''}${c.raw.stage ? `<div>🧱 ${esc(c.raw.stage)}</div>` : ''}${c.raw.note ? `<div class="mh-note">📝 ${esc(String(c.raw.note).slice(0, 90))}</div>` : ''}</div>
-        <div class="mh-row2">${digits(c).length >= 10 ? `<a class="mh-btn2 call" href="tel:+${digits(c)}">📞 Позвонить</a>` : ''}<button type="button" class="mh-btn2" data-m-chat="${c.id}">💬 Чат</button></div>
-        <div class="mh-row2">${c.raw.status === 'measure' ? `<button type="button" class="mh-btn2" data-m-set="${c.id}">✏️ Изменить дату</button><button type="button" class="mh-btn2 ok" data-m-done="${c.id}">✅ Замер сделан</button>` : `<button type="button" class="mh-btn red" data-m-set="${c.id}">📅 Назначить замер</button>`}</div></div>`;
+        ${line ? `<div class="mh-line">${line}</div>` : ''}
+        ${extra ? `<div class="mh-note">${extra}</div>` : ''}
+        <div class="mh-row2 icons">${digits(c).length >= 10 ? `<a class="mh-btn2 call" href="tel:+${digits(c)}" aria-label="Позвонить">📞</a>` : ''}<button type="button" class="mh-btn2" data-m-chat="${c.id}" aria-label="Чат">💬</button><button type="button" class="mh-btn2" data-m-set="${c.id}" aria-label="${c.raw.status === 'measure' ? 'Изменить дату' : 'Назначить замер'}">📅</button>${c.raw.status === 'measure' ? `<button type="button" class="mh-btn2 ok" data-m-done="${c.id}">✅ Замер сделан</button>` : ''}</div></div>`;
+    };
     const td = today(), tm = addDays(1);
     const mGroups = [['⚠️ Просрочено', measList.filter(c => c.nextDate && c.nextDate < td)], ['Сегодня', measList.filter(c => c.nextDate === td)], ['Завтра', measList.filter(c => c.nextDate === tm)], ['Позже', measList.filter(c => c.nextDate && c.nextDate > tm)], ['Без даты — назначьте', measList.filter(c => !c.nextDate)]].filter(g => g[1].length);
     const todayN = measList.filter(c => c.nextDate && c.nextDate <= td).length;
-    const measSec = measList.length ? `<h2 class="mh-h mh-hm">📍 Нужен замер · ${measList.length}${todayN ? ` <span class="mh-today">на сегодня: ${todayN}</span>` : ''}</h2>${mGroups.map(([t, a]) => `<div class="mh-gt">${t} · ${a.length}</div>${a.map(measHtml).join('')}`).join('')}` : '';
+    const measSec = measList.length ? `<h2 class="mh-h mh-hm">📍 Нужен замер · ${measList.length}${todayN ? ` <span class="mh-today">на сегодня: ${todayN}</span>` : ''}</h2>${mGroups.map(([t, a]) => `<div class="mh-gt${/Просрочено/.test(t) ? ' late' : t === 'Сегодня' ? ' today' : ''}">${t} · ${a.length}</div>${a.map(measHtml).join('')}`).join('')}` : '';
     const helpSec = hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : '';
     const hIdSet = new Set(hList.map(c => c.id));
     const lastT = c => String((c.raw.last && c.raw.last.created_at) || c.raw.last_at || '');
@@ -2767,6 +2794,9 @@ button{cursor:pointer}
     $('#themeSwitch').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.th === th));
     try { localStorage.setItem('potolki_th', th); } catch (e) {}
   }
+  $('#gearBtn').onclick = e => { e.preventDefault(); $('#setSheet').classList.remove('hidden'); };
+  $('#setClose').onclick = () => $('#setSheet').classList.add('hidden');
+  $('#setSheet').onclick = e => { if (e.target.id === 'setSheet') $('#setSheet').classList.add('hidden'); };
   $('#themeSwitch').onclick = e => { const b = e.target.closest('button[data-th]'); if (b) setTheme(b.dataset.th); };
   try { setTheme(localStorage.getItem('potolki_th') || 'wa-dark'); } catch (e) { setTheme('wa-dark'); }
 

@@ -16,7 +16,7 @@ async function needsReply(chat: string): Promise<{ yes: boolean; why: string }> 
   if (!ai?.api_key) return { yes: true, why: "нет ИИ, отвечаем по умолчанию" };
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST", headers: { "content-type": "application/json", "x-api-key": ai.api_key, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 200, system: "Ты проверяешь переписку компании натяжных потолков с клиентом. Менеджер перестал отвечать. Ответь строго JSON {\"reply\":true|false,\"why\":\"коротко\"}. reply=true, если в последних сообщениях клиента есть вопрос, просьба или незакрытая тема, на которую компания ещё не ответила. reply=false, если в переписке уже договариваются о замере (дата, время, адрес встречи) или замер уже назначен — дальше общается только человек. reply=false, если клиент только поблагодарил, попрощался, сказал «подумаю», поставил реакцию или ответ уже дан.", messages: [{ role: "user", content: chat }] }),
+    body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 200, system: "Ты проверяешь переписку компании натяжных потолков с клиентом. Менеджер перестал отвечать, клиент ждёт. Ответь строго JSON {\"reply\":true|false,\"why\":\"коротко\"}. По умолчанию reply=true: клиент написал последним и компания ему не ответила, значит ответить нужно. Ответ на вопрос компании (метраж, комнаты, район, «ок», «да», «жарайды») тоже требует продолжения разговора. Голосовые, видео, фото и стикеры клиента тоже требуют ответа. reply=false ТОЛЬКО если: (1) в переписке уже согласованы дата или время замера; (2) клиент явно закончил разговор: только поблагодарил, попрощался, отказался, сказал «не надо» или «уже сделали»; (3) последнее сообщение компании уже отвечает на всё, что спросил клиент.", messages: [{ role: "user", content: chat }] }),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) return { yes: false, why: "ошибка ИИ " + r.status };
@@ -48,12 +48,13 @@ Deno.serve(async (req) => {
   if (c.revive_off) return json({ ok: true, skipped: "выключено" });
   const wait = Math.max(5, Number(c.revive_min) || 30) * 60_000;
   const only = waOnly(s.wa_only);
-  let q = sb.from("potolki_leads").select("id,wa_chat,status,bot_on,last_at,temp").eq("bot_on", false).not("wa_chat", "is", null).not("status", "in", "(deal,lost,done,measure)").gte("last_at", new Date(Date.now() - Math.min(14, Number(b.days) || Number(c.revive_days) || 7) * 864e5).toISOString()).limit(150);
+  let q = sb.from("potolki_leads").select("id,wa_chat,status,bot_on,last_at,temp").eq("bot_on", false).not("wa_chat", "is", null).not("status", "in", "(deal,lost,done,measure)").gte("last_at", new Date(Date.now() - Math.min(14, Number(b.days) || Number(c.revive_days) || 14) * 864e5).toISOString()).order("last_at", { ascending: false }).limit(150);
   if (b.id) q = q.eq("id", Number(b.id));
   const { data: leads } = await q;
   const { data: est } = await sb.from("potolki_estimators").select("phone");
   const staff = new Set((est || []).map((e: any) => waOnly(e.phone)[0]).filter(Boolean));
   const out: unknown[] = [];
+  let handled = 0;
   for (const l of leads || []) {
     if (staff.has(String(l.wa_chat).replace("@c.us", ""))) continue; // чаты со сметчиками не трогаем
     if (l.temp === "hot") continue; // замер назначен: дальше общается только человек, бот молчит окончательно
@@ -65,10 +66,11 @@ Deno.serve(async (req) => {
     if (!last || last.role !== "client") continue;
     if (Date.now() - new Date(last.created_at).getTime() < wait) continue;
     if (!talk.some((m: any) => m.role === "manager")) continue; // менеджер не перехватывал
-    if (list.some((m: any) => m.role === "system" && String(m.text).startsWith(`revive:${last.id}`))) continue; // уже проверяли
+    if (list.some((m: any) => m.role === "system" && String(m.text).startsWith(`revive2:${last.id}`))) continue; // уже проверяли
+    if (handled++ >= 12) break; // не больше 12 проверок за прогон, остальные в следующий (маркеры не дают повторов)
     const chat = talk.slice(0, 14).reverse().map((m: any) => `${m.role === "client" ? "Клиент" : m.role === "manager" ? "Менеджер" : "Бот"}: ${strip(m.text)}`).join("\n");
     const v = await needsReply(chat);
-    await sb.from("potolki_messages").insert({ lead_id: l.id, role: "system", text: `revive:${last.id}:${v.yes ? "yes" : "no"}` });
+    await sb.from("potolki_messages").insert({ lead_id: l.id, role: "system", text: `revive2:${last.id}:${v.yes ? "yes" : "no"}` });
     if (!v.yes) { out.push({ id: l.id, revived: false, why: v.why }); continue; }
     await sb.from("potolki_messages").insert({ lead_id: l.id, role: "system", text: `${quiet ? "Бот догнал клиента" : "Бот вернулся сам"}: менеджер не отвечал ${Math.round(wait / 60000)} мин, а у клиента остался вопрос (${v.why})` });
     if (!quiet) {

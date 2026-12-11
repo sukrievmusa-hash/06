@@ -216,6 +216,12 @@ button{cursor:pointer}
 .mode-bar.hidden,.mode-sheet.hidden{display:none}
 .mode-sheet{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .mode-sheet .ms-box{background:#fff;color:#111;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px 22px;font-size:14px;line-height:1.5}
+.mode-sheet .tdf-row{margin:12px 0 4px;display:block;color:#111}
+.mode-sheet .tdf-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:#111}.mode-sheet .tdf-h b{font-size:22px;color:#111}
+.mode-sheet .tdf-bar{display:block;height:26px;border-radius:8px;margin:5px 0;transition:width .3s}
+.mode-sheet .tdf-names{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.mode-sheet .tdf-names button{display:inline-block;border:1px solid #d1d5db;background:#f3f4f6;border-radius:999px;padding:3px 10px;font-size:12px;color:#111;width:auto;height:auto}
+.mode-sheet .tdf-sub{color:#6b7280;font-size:12px;display:block}
 .mode-sheet h3{margin:0 0 8px;font-size:18px}
 .mode-sheet .ms-warn{background:#fff7e6;border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;margin:10px 0}
 .mode-sheet .ms-btns{display:flex;gap:8px;margin-top:12px}
@@ -1251,6 +1257,14 @@ button{cursor:pointer}
     </div>
   </div>
 
+  <div class="mode-sheet hidden" id="funSheet" role="dialog" aria-modal="true">
+    <div class="ms-box">
+      <h3>ИИ-аналитик: воронка за сегодня</h3>
+      <div id="funBody"></div>
+      <div class="ms-btns"><button type="button" class="ms-cancel" id="funClose">Закрыть</button></div>
+    </div>
+  </div>
+
   <div class="inst-bar hidden" id="instBar" role="button" tabindex="0">
     <span class="ib-ic">⬇</span>
     <span>Скачать приложение<small>Иконка на телефоне, открывается в один тап</small></span>
@@ -1275,6 +1289,7 @@ button{cursor:pointer}
 
 <!-- Floating Action Buttons -->
 <div class="fab-stack">
+  <button type="button" class="ai-fab" id="funFab" aria-label="ИИ-аналитик: воронка за сегодня" title="Воронка за сегодня">📊</button>
   <button type="button" class="ai-fab" id="aiFab" aria-label="ИИ-аналитик">ИИ</button>
   <button type="button" class="wa-main-fab" id="nextUrgentFab" aria-label="Все чаты: история и что говорит бот">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="14"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
@@ -1716,13 +1731,13 @@ button{cursor:pointer}
     if (ROLE !== 'owner') { toast('Включать бота для отдельных клиентов может только владелец'); return; }
     selMode = true; SEL.clear(); if (id) SEL.add(id);
     $('#selTop').classList.remove('hidden'); $('#selBar').classList.remove('hidden');
-    $('#aiFab').style.display = $('#nextUrgentFab').style.display = 'none';
+    $('#aiFab').style.display = $('#funFab').style.display = $('#nextUrgentFab').style.display = 'none';
     selUpdate(); render();
   }
   function selExit() {
     selMode = false; SEL.clear();
     $('#selTop').classList.add('hidden'); $('#selBar').classList.add('hidden');
-    $('#aiFab').style.display = $('#nextUrgentFab').style.display = '';
+    $('#aiFab').style.display = $('#funFab').style.display = $('#nextUrgentFab').style.display = '';
     render();
   }
   function selToggle(id) { if (SEL.has(id)) SEL.delete(id); else SEL.add(id); selUpdate(); render(); }
@@ -2657,6 +2672,34 @@ button{cursor:pointer}
     el.querySelector('#qmLost').onclick = () => { if (!confirm('Закрыть клиента в отказ?')) return; close(); save(id, { status: 'lost', bot_on: false }, 'Клиент закрыт в отказ'); };
   }
   $('#aiFab').onclick = openAiChat;
+  // Воронка за сегодня: клиенты с активностью в чате сегодня (last_at) и их группа по ИИ
+  function openFunnelToday() {
+    const td = today();
+    const act = CLIENTS.filter(c => !['deal', 'lost'].includes(c.bucket));
+    const isToday = c => String(c.raw.last_at || '').length >= 10 && new Date(c.raw.last_at).toLocaleDateString('sv-SE', tz) === td;
+    const day = CLIENTS.filter(isToday);
+    const dayAct = day.filter(c => !['deal', 'lost'].includes(c.bucket));
+    const rows = [
+      ['Писали сегодня', day, '#60a5fa', ''],
+      ['Думают или хотят (бот ведёт диалог)', dayAct.filter(c => c.bucket === 'bot'), '#fbbf24', act.filter(c => c.bucket === 'bot').length],
+      ['Попросили напомнить', dayAct.filter(c => c.bucket === 'remind'), '#fb923c', act.filter(c => c.bucket === 'remind').length],
+      ['Ждут замера', dayAct.filter(c => c.bucket === 'measure'), '#34d399', act.filter(c => c.bucket === 'measure').length]
+    ];
+    const max = Math.max(1, day.length);
+    $('#funBody').innerHTML = rows.map((r, i) => `<div class="tdf-row"><div class="tdf-h"><span>${r[0]}</span><b>${r[1].length}</b></div>
+      <div class="tdf-bar" style="width:${Math.max(8, Math.round(r[1].length / max * 100))}%;background:${r[2]}"></div>
+      ${i ? `<div class="tdf-sub">Всего за все дни: ${r[3]}</div>` : ''}
+      ${i && r[1].length ? `<div class="tdf-names">${r[1].slice(0, 8).map(c => `<button type="button" data-fo="${c.id}">${esc(c.name)}</button>`).join('')}${r[1].length > 8 ? `<span class="tdf-sub">+${r[1].length - 8}</span>` : ''}</div>` : ''}</div>`).join('')
+      + `<div class="tdf-sub" style="margin-top:12px">Считаются клиенты с активностью в чате сегодня. Группы расставляет ИИ по переписке.</div>`;
+    $('#funSheet').classList.remove('hidden');
+  }
+  $('#funFab').onclick = openFunnelToday;
+  $('#funClose').onclick = () => $('#funSheet').classList.add('hidden');
+  $('#funSheet').onclick = e => {
+    if (e.target.id === 'funSheet') $('#funSheet').classList.add('hidden');
+    const b = e.target.closest('[data-fo]'); if (b) { $('#funSheet').classList.add('hidden'); openClientChat(Number(b.dataset.fo)); }
+  };
+
   $('#nextUrgentFab').onclick = () => {
     if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; }
     funSel = null; botsOnly = false; urgentOnly = false;

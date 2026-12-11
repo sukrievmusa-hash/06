@@ -232,6 +232,22 @@ button{cursor:pointer}
 .mh-gt.late{color:#d4231a;opacity:1}.mh-gt.today{color:#c58b00;opacity:1}
 .mh-line{font-size:14px;opacity:.9}.mh-line b{color:var(--ink)}
 .mh-row2.icons .mh-btn2{flex:1;min-height:44px;font-size:18px}.mh-row2.icons .mh-btn2.ok{flex:2.2;font-size:14px}
+.wa{background-image:none!important}
+[data-theme="wa-dark"] .wa{background-color:#0f1418!important}
+.wa-task{display:none!important}
+.wa-acts{display:flex;gap:8px;padding:6px 12px 2px;flex:none}
+.wa-acts:not(:has(:not(.hidden))){display:none}
+.wa-acts .wa-open,.wa-acts .wa-done{display:inline-block;width:auto;margin:0;padding:7px 12px;font-size:13px;border-radius:999px;box-shadow:none}
+.wa-acts .wa-open.hidden,.wa-acts .wa-done.hidden{display:none}
+.wa-bar{padding:6px 12px!important;font-size:13px!important}
+.wa-bar .btn{white-space:nowrap;flex:none}
+.wa-bar .wb-st{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wa-card{border-bottom:0!important;padding:3px 12px 6px!important}
+.bub-img.thumb{width:130px;height:130px;max-height:130px;cursor:zoom-in}
+.wa-quick{display:flex;gap:6px;overflow-x:auto;padding:4px 10px calc(8px + env(safe-area-inset-bottom));flex:none;scrollbar-width:none}
+.wa-quick::-webkit-scrollbar{display:none}
+.wa-quick button{flex:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;white-space:nowrap}
+.wa-quick.hidden{display:none}
 .mode-sheet h3{margin:0 0 8px;font-size:18px}
 .mode-sheet .ms-warn{background:#fff7e6;border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;margin:10px 0}
 .mode-sheet .ms-btns{display:flex;gap:8px;margin-top:12px}
@@ -1362,9 +1378,6 @@ button{cursor:pointer}
 
   <div class="wa-task" id="waTask"></div>
   <div class="wa-bar" id="waBar"></div>
-  <a class="wa-open hidden" id="waOpen" target="_blank" rel="noopener">💬 Перейти в чат WhatsApp</a>
-  <button type="button" class="wa-done hidden" id="measDoneTop">✅ Замер сделан</button>
-
   <div class="wa-card" id="waCard">
     <div class="wa-card-head" id="waCardToggle">
       <div class="wa-card-sum" id="waSum">43 м² · 128 000 ₸ · ул. Абая</div>
@@ -1395,6 +1408,11 @@ button{cursor:pointer}
         <button type="button" class="btn" id="lostBtn">Отказ</button>
       </div>
     </div>
+  </div>
+
+  <div class="wa-acts" id="waActs">
+    <a class="wa-open hidden" id="waOpen" target="_blank" rel="noopener">💬 Чат WhatsApp</a>
+    <button type="button" class="wa-done hidden" id="measDoneTop">✅ Замер сделан</button>
   </div>
 
   <div class="wa-msgs" id="waMsgs"></div>
@@ -1445,6 +1463,11 @@ button{cursor:pointer}
       <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
     </button>
   </form>
+  <div class="wa-quick" id="waQuick">
+    <button type="button" data-q="Когда вам удобно, чтобы замерщик приехал на бесплатный замер?">Когда удобно на замер?</button>
+    <button type="button" data-q="Подскажите, пожалуйста, ваш адрес?">Адрес?</button>
+    <button type="button" data-q="Скину вам примеры наших работ 👌">Скинуть примеры работ</button>
+  </div>
 </section>
 
 <div class="sel-top hidden" id="selTop"><button type="button" id="selCancel">✕</button><span id="selCount">Выбрано: 0</span><span class="sp"></span><button type="button" id="selAll">Все</button><button type="button" id="selOffAll">Выкл. у всех</button></div>
@@ -2096,7 +2119,7 @@ button{cursor:pointer}
   function mediaHtml(md) {
     if (!md) return '';
     const u = esc(md.url);
-    if (md.kind === 'image') return `<a href="${u}" target="_blank" rel="noopener"><img class="bub-img" src="${u}" loading="lazy" alt="Фото"></a>`;
+    if (md.kind === 'image') return `<a href="${u}" target="_blank" rel="noopener"><img class="bub-img thumb" src="${u}" loading="lazy" alt="Фото"></a>`;
     if (md.kind === 'video') return `<video class="bub-img" src="${u}" controls preload="metadata" playsinline></video>`;
     if (md.kind === 'audio') return `${CAN_OGG || !/\.og[ga]$/i.test(md.url) ? `<audio class="bub-audio" data-ogg="${u}" src="${u}" controls preload="none"></audio>` : `<button type="button" class="bub-file" data-play-ogg="${u}">▶ Прослушать голосовое</button>`}<a class="bub-file" href="${u}" target="_blank" rel="noopener" download>⬇ Не играет? Скачать голосовое</a>`;
     return `<a class="bub-file" href="${u}" target="_blank" rel="noopener">⬇ Открыть файл</a>`;
@@ -2185,7 +2208,7 @@ button{cursor:pointer}
 
   function refreshHeader(c) {
     const m = cardStyleMeta(c);
-    $('#waTask').innerHTML = `<span>${esc(m.line3)}</span><span class="badge ${m.tone}">${esc(m.badge)}</span>`;
+    $('#waTask').innerHTML = '';
     applyAva($('#waAva'), c);
     $('#waTitle').textContent = c.name;
     const lastIn = [...(CHATS[c.id] || [])].reverse().find(m => m.who === 'in' && m.at);
@@ -2197,9 +2220,11 @@ button{cursor:pointer}
     $('#waSub').textContent = seen || [c.phone, c.area, c.sum].filter(Boolean).join(' · ');
     const ph = digits(c), call = $('#waCall');
     if (ph.length >= 10) { call.href = `tel:+${ph}`; call.classList.remove('hidden'); } else call.classList.add('hidden');
-    $('#waBar').innerHTML = !c.hasChat ? `<span>Это тестовая заявка без мессенджера</span>` : c.botOn
-      ? `<span>Бот активен (отвечает сам)</span><button type="button" class="btn warn" id="barTake">Перехватить</button>`
-      : `<span>Вы отвечаете</span><button type="button" class="btn" id="barBot">✨ Вернуть ИИ</button>`;
+    const stTxt = m.line3 || m.badge || '';
+    $('#waBar').innerHTML = !c.hasChat ? `<span class="wb-st">Это тестовая заявка без мессенджера</span>` : c.botOn
+      ? `<span class="wb-st">🤖 Бот ведёт${stTxt ? ' · ' + esc(stTxt) : ''}</span><button type="button" class="btn warn" id="barTake">Перехватить</button>`
+      : `<span class="wb-st">${stTxt ? esc(stTxt) : 'Вы отвечаете'}</span><button type="button" class="btn" id="barBot">✨ Вернуть ИИ</button>`;
+    $('#waQuick').classList.remove('hidden');
     { const wo = $('#waOpen'), raw = c.raw || {}, num = String(raw.wa_chat || '').replace('@c.us', '') || (digits(c).length >= 10 ? digits(c) : ''); if (wo && num) { wo.href = 'https://wa.me/' + num; wo.classList.remove('hidden'); } else if (wo) wo.classList.add('hidden'); const md = $('#measDoneTop'); if (md) md.classList.toggle('hidden', !!(raw.status === 'done' || ['deal', 'lost'].includes(raw.status))); }
     if ($('#barTake')) $('#barTake').onclick = () => save(c.id, { bot_on: false }, 'Диалог перехвачен');
     if ($('#barBot')) $('#barBot').onclick = () => returnToAi(c);
@@ -2261,7 +2286,7 @@ button{cursor:pointer}
     clearReply(); closePanels();
     $('#waCall').classList.add('hidden');
     $('#waCard').classList.add('hidden');
-    $('#waOpen').classList.add('hidden'); $('#measDoneTop').classList.add('hidden');
+    $('#waOpen').classList.add('hidden'); $('#measDoneTop').classList.add('hidden'); $('#waQuick').classList.add('hidden');
     $('#waAva').className = 'wa-hd-ava'; $('#waAva').style.backgroundImage = ''; $('#waAva').textContent = 'ИИ';
     $('#waTitle').textContent = 'ИИ-аналитик';
     $('#waSub').textContent = 'Отвечает по вашим клиентам и воронке';
@@ -2794,6 +2819,7 @@ button{cursor:pointer}
     $('#themeSwitch').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.th === th));
     try { localStorage.setItem('potolki_th', th); } catch (e) {}
   }
+  $('#waQuick').onclick = e => { const b = e.target.closest('button[data-q]'); if (!b || mode !== 'client') return; const inp = $('#waInput'); inp.value = b.dataset.q; inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 120) + 'px'; syncSendBtn(); inp.focus(); };
   $('#gearBtn').onclick = e => { e.preventDefault(); $('#setSheet').classList.remove('hidden'); };
   $('#setClose').onclick = () => $('#setSheet').classList.add('hidden');
   $('#setSheet').onclick = e => { if (e.target.id === 'setSheet') $('#setSheet').classList.add('hidden'); };

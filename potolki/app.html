@@ -1241,6 +1241,7 @@ button{cursor:pointer}
 </head>
 <body>
 
+<button type="button" id="hideNumBtn" aria-label="Скрыть номера" title="Скрыть номера (для видео)" style="position:fixed;top:3px;left:3px;z-index:9999;width:18px;height:18px;border:0;border-radius:50%;background:transparent;color:#888;opacity:.18;font-size:10px;line-height:18px;padding:0">●</button>
 <div class="app">
   <header class="top">
     <div class="brand" id="brandName">Потолки CRM</div>
@@ -2822,6 +2823,30 @@ button{cursor:pointer}
     try { localStorage.setItem('potolki_th', th); } catch (e) {}
   }
   $('#waQuick').onclick = e => { const b = e.target.closest('button[data-q]'); if (!b || mode !== 'client') return; const inp = $('#waInput'); inp.value = b.dataset.q; inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 120) + 'px'; syncSendBtn(); inp.focus(); };
+
+  // Временный режим «скрыть номера» для записи видео: по умолчанию выключен, не сохраняется между запусками
+  (function () {
+    const RX = /\+?\d[\d\s\-()]{8,}\d/g, MASK = '+7 ••• ••• ••••', orig = new WeakMap();
+    let on = false, obs = null;
+    const mask = root => {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.parentNode && n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+      const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+      nodes.forEach(n => { RX.lastIndex = 0; if (RX.test(n.nodeValue)) { if (!orig.has(n)) orig.set(n, n.nodeValue); RX.lastIndex = 0; n.nodeValue = n.nodeValue.replace(RX, MASK); } });
+    };
+    const unmask = root => {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+      nodes.forEach(n => { if (orig.has(n)) { n.nodeValue = orig.get(n); orig.delete(n); } });
+    };
+    $('#hideNumBtn').onclick = () => {
+      on = !on;
+      $('#hideNumBtn').style.opacity = on ? '.7' : '.18';
+      if (on) {
+        mask(document.body);
+        obs = new MutationObserver(ms => { ms.forEach(m => { if (m.type === 'characterData') mask(m.target.parentNode || document.body); else m.addedNodes.forEach(n => { if (n.nodeType === 1) mask(n); else if (n.nodeType === 3 && n.parentNode) mask(n.parentNode); }); }); });
+        obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      } else { if (obs) obs.disconnect(); obs = null; unmask(document.body); render && render(); }
+    };
+  })();
   $('#gearBtn').onclick = e => { e.preventDefault(); $('#setSheet').classList.remove('hidden'); };
   $('#setClose').onclick = () => $('#setSheet').classList.add('hidden');
   $('#setSheet').onclick = e => { if (e.target.id === 'setSheet') $('#setSheet').classList.add('hidden'); };

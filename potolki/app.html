@@ -356,6 +356,8 @@ button{cursor:pointer}
 .qm-lost,.qm-x{height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
 .mh-st{font-size:15px;padding:6px 10px;border-radius:8px}
 .mh-st.ok{background:#1d8a4e22}.mh-st.no{background:#d4231a22}
+.mh-seg{display:flex;gap:6px;margin:8px 0 6px}.mh-seg button{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;opacity:.75}.mh-seg button.on{opacity:1;background:#d4231a;border-color:#d4231a;color:#fff}.mh-seg button.on.d{background:#1d8a4e;border-color:#1d8a4e}
+.mh-btn2.del{flex:0 0 44px;min-width:44px}
 .mh-gt.deal{color:#1d8a4e;opacity:1}.mh-m.deal{border-color:#1d8a4e!important;box-shadow:0 0 0 1px #1d8a4e!important;background:#1d8a4e14!important}
 .qm-yes{height:50px;border:0;border-radius:12px;background:#1d8a4e;color:#fff;font:inherit;font-weight:700;font-size:16px}
 #qmSum{height:46px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
@@ -1379,6 +1381,8 @@ button{cursor:pointer}
       <button type="button" id="menuToggleBot">Переключить бота</button>
       <button type="button" id="menuDeal">Перевести в договор</button>
       <button type="button" id="menuLost">Закрыть в отказ</button>
+      <button type="button" id="menuClear">🗑 Очистить чат</button>
+      <button type="button" id="menuDel">🗑 Удалить клиента</button>
     </div>
   </header>
 
@@ -1477,7 +1481,7 @@ button{cursor:pointer}
 </section>
 
 <div class="sel-top hidden" id="selTop"><button type="button" id="selCancel">✕</button><span id="selCount">Выбрано: 0</span><span class="sp"></span><button type="button" id="selAll">Все</button><button type="button" id="selOffAll">Выкл. у всех</button></div>
-<div class="sel-bar hidden" id="selBar"><button type="button" class="on" id="selOn">🤖 Включить бота</button><button type="button" class="off" id="selOff">Выключить бота</button></div>
+<div class="sel-bar hidden" id="selBar"><button type="button" class="on" id="selOn">🤖 Включить бота</button><button type="button" class="off" id="selOff">Выключить бота</button><button type="button" class="off" id="selDel">🗑 Удалить</button></div>
 <div class="toast hidden" id="toast">
   <span id="toastMsg"></span>
   <button type="button" id="toastUndo" class="hidden">Отменить</button>
@@ -1645,7 +1649,7 @@ button{cursor:pointer}
   const QUICK_REACT = [];
   const AI_LOG = [];
 
-  let tab = 'measure', prevTab = 'measure';
+  let tab = 'measure', prevTab = 'measure', mSub = 'need';
   let urgentOnly = false;
   let botsOnly = false, funSel = null, allOpen = false, botView = 'on';
   const HINT_RES = {}, HINT_DRAFT = {};
@@ -1776,7 +1780,7 @@ button{cursor:pointer}
   const botActive = c => !!(c.raw.bot_on && !c.measured && c.hasChat && !['deal', 'lost'].includes(c.bucket) && (BOT_MODE === 'all' || WA_LIST.includes(waNum(c))));
   function selUpdate() {
     $('#selCount').textContent = 'Выбрано: ' + SEL.size;
-    $('#selOn').disabled = $('#selOff').disabled = !SEL.size;
+    $('#selOn').disabled = $('#selOff').disabled = $('#selDel').disabled = !SEL.size;
   }
   function selEnter(id) {
     if (ROLE !== 'owner') { toast('Включать бота для отдельных клиентов может только владелец'); return; }
@@ -1848,6 +1852,7 @@ button{cursor:pointer}
   };
   $('#selOn').onclick = () => selApply(true);
   $('#selOff').onclick = () => selApply(false);
+  $('#selDel').onclick = () => { if (SEL.size) deleteClients([...SEL]); };
   $('#selOffAll').onclick = offAll;
   // долгое нажатие по карточке → режим выбора
   (() => {
@@ -1935,15 +1940,18 @@ button{cursor:pointer}
         ${stLine(c)}
         ${line ? `<div class="mh-line">${line}</div>` : ''}
         ${extra ? `<div class="mh-note">${extra}</div>` : ''}
-        <div class="mh-row2 icons">${digits(c).length >= 10 ? `<a class="mh-btn2 call" href="tel:+${digits(c)}" aria-label="Позвонить">📞</a>` : ''}<button type="button" class="mh-btn2" data-m-chat="${c.id}" aria-label="Чат">💬</button><button type="button" class="mh-btn2" data-m-set="${c.id}" aria-label="${c.raw.status === 'measure' ? 'Изменить дату' : 'Назначить замер'}">📅</button>${c.raw.status !== 'deal' ? `<button type="button" class="mh-btn2" data-m-deal="${c.id}" aria-label="Договор оформлен">📄</button>` : ''}${c.raw.status === 'measure' ? `<button type="button" class="mh-btn2 ok" data-m-done="${c.id}">✅ Замер сделан</button>` : ''}</div></div>`;
+        <div class="mh-row2 icons">${digits(c).length >= 10 ? `<a class="mh-btn2 call" href="tel:+${digits(c)}" aria-label="Позвонить">📞</a>` : ''}<button type="button" class="mh-btn2" data-m-chat="${c.id}" aria-label="Чат">💬</button><button type="button" class="mh-btn2" data-m-set="${c.id}" aria-label="${c.raw.status === 'measure' ? 'Изменить дату' : 'Назначить замер'}">📅</button>${c.raw.status !== 'deal' ? `<button type="button" class="mh-btn2" data-m-deal="${c.id}" aria-label="Договор оформлен">📄</button>` : ''}<button type="button" class="mh-btn2 del" data-m-del="${c.id}" aria-label="Удалить">🗑</button>${c.raw.status === 'measure' ? `<button type="button" class="mh-btn2 ok" data-m-done="${c.id}">✅ Замер сделан</button>` : ''}</div></div>`;
     };
     const td = today(), tm = addDays(1);
     const mGroups = [['⚠️ Просрочено', measList.filter(c => c.nextDate && c.nextDate < td)], ['Сегодня', measList.filter(c => c.nextDate === td)], ['Завтра', measList.filter(c => c.nextDate === tm)], ['Позже', measList.filter(c => c.nextDate && c.nextDate > tm)], ['Без даты — назначьте', measList.filter(c => !c.nextDate)]].filter(g => g[1].length);
     const todayN = measList.filter(c => c.nextDate && c.nextDate <= td).length;
     const dealList = CLIENTS.filter(c => c.bucket === 'deal').sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
     const dealHtml = c => measHtml(c).replace('mh-card mh-m', 'mh-card mh-m deal').replace(/ (late|now)"/, '"');
-    const dealSec = dealList.length ? `<div class="mh-gt deal">📄 Договор оформлен · ${dealList.length}</div>${dealList.map(dealHtml).join('')}` : '';
-    const measSec = dealSec + (measList.length ? `<h2 class="mh-h mh-hm">📍 Нужен замер · ${measList.length}${todayN ? ` <span class="mh-today">на сегодня: ${todayN}</span>` : ''}</h2>${mGroups.map(([t, a]) => `<div class="mh-gt${/Просрочено/.test(t) ? ' late' : t === 'Сегодня' ? ' today' : ''}">${t} · ${a.length}</div>${a.map(measHtml).join('')}`).join('')}` : '');
+    const needSec = measList.length ? mGroups.map(([t, a]) => `<div class="mh-gt${/Просрочено/.test(t) ? ' late' : t === 'Сегодня' ? ' today' : ''}">${t} · ${a.length}</div>${a.map(measHtml).join('')}`).join('') : '<div class="fn-row"><span>Замеров пока нет</span></div>';
+    const dealSecL = dealList.length ? dealList.map(dealHtml).join('') : '<div class="fn-row"><span>Договоров пока нет</span></div>';
+    if (mSub === 'deal' && !dealList.length && measList.length) mSub = 'need';
+    const seg = `<div class="mh-seg"><button type="button" data-msub="need" class="${mSub === 'need' ? 'on' : ''}">📍 Нужен замер · ${measList.length}</button><button type="button" data-msub="deal" class="d ${mSub === 'deal' ? 'on' : ''}">📄 Договор оформлен · ${dealList.length}</button></div>`;
+    const measSec = seg + (mSub === 'deal' ? dealSecL : (todayN ? `<h2 class="mh-h mh-hm"><span class="mh-today" style="margin-left:0">на сегодня: ${todayN}</span></h2>` : '') + needSec);
     const helpSec = hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : '';
     const hIdSet = new Set(hList.map(c => c.id));
     const lastT = c => String((c.raw.last && c.raw.last.created_at) || c.raw.last_at || '');
@@ -2596,6 +2604,8 @@ button{cursor:pointer}
   };
   $('#menuDeal').onclick = () => closeAs('deal', 'Переведено в договор');
   $('#menuLost').onclick = () => closeAs('lost', 'Закрыто в отказ');
+  $('#menuClear').onclick = () => { $('#waMenu').classList.add('hidden'); if (currentId) clearChat(currentId); };
+  $('#menuDel').onclick = () => { $('#waMenu').classList.add('hidden'); if (currentId) deleteClients([currentId]); };
   $('#dealBtn').onclick = () => closeAs('deal', 'Переведено в договор');
   $('#lostBtn').onclick = () => closeAs('lost', 'Закрыто в отказ');
 
@@ -2691,9 +2701,11 @@ button{cursor:pointer}
     if ((b = q('[data-m-take]'))) { save(+b.dataset.mTake, { status: 'ready', bot_on: false }, 'Взяли в работу, бот выключен'); return; }
     if ((b = q('[data-m-done]'))) { const cc = CLIENTS.find(x => x.id === +b.dataset.mDone); if (!confirm('Замер у клиента «' + (cc ? cc.name : '') + '» уже сделан?\nОн уйдёт из списка замеров.')) return; save(+b.dataset.mDone, { status: 'done', bot_on: false }, 'Замер сделан'); return; }
     if ((b = q('[data-m-set]'))) { openMeasSheet(+b.dataset.mSet); return; }
+    if ((b = q('[data-msub]'))) { mSub = b.dataset.msub; render(); return; }
+    if ((b = q('[data-m-del]'))) { deleteClients([+b.dataset.mDel]); return; }
     if ((b = q('[data-m-deal]'))) { const id = +b.dataset.mDeal, cc = CLIENTS.find(x => x.id === id); askDeal(id, (cc && cc.nextDate) || today(), () => {}); return; }
   });
-  $('#funnel').onclick = e => { const bv = e.target.closest('[data-botview]'); if (bv) { botView = bv.dataset.botview; render(); return; } if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],[data-m-deal],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; } else { tab = prevTab || 'measure'; allOpen = false; } funSel = null; botsOnly = false; $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab)); render(); window.scrollTo(0, 0); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
+  $('#funnel').onclick = e => { const bv = e.target.closest('[data-botview]'); if (bv) { botView = bv.dataset.botview; render(); return; } if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],[data-m-deal],[data-m-del],[data-msub],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; } else { tab = prevTab || 'measure'; allOpen = false; } funSel = null; botsOnly = false; $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab)); render(); window.scrollTo(0, 0); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
   $('#nowStrip').onclick = e => {
     const p = e.target.closest('button[data-jump]');
     if (!p) return;
@@ -2741,6 +2753,19 @@ button{cursor:pointer}
       if (sum) { try { await call(API.replace('potolki-bot', 'potolki-fin'), 'deal_amount', { id, amount: sum }); } catch (e) { toast('Сумму сохранит только владелец'); } }
       save(id, { status: 'deal', temp: 'hot', next_at: d, bot_on: false }, 'Договор оформлен: клиент сверху «Замеры»');
     };
+  }
+  // удаление: клиент + вся переписка (только владелец), с подтверждением
+  const FAPI = API.replace('potolki-bot', 'potolki-fin');
+  async function deleteClients(ids) {
+    if (ROLE !== 'owner') { toast('Удалять может только владелец'); return; }
+    const cs = ids.map(id => CLIENTS.find(x => x.id === id)).filter(Boolean); if (!cs.length) return;
+    if (!confirm(cs.length === 1 ? 'Удалить клиента «' + cs[0].name + '» и всю переписку? Это нельзя отменить.' : 'Удалить клиентов (' + cs.length + ') и всю переписку? Это нельзя отменить.')) return;
+    try { await call(FAPI, 'lead_delete', { ids }); if (mode === 'client' && ids.includes(currentId)) closeWa(); if (selMode) selExit(); toast('Удалено: ' + cs.length); await sync(); } catch (e) { toast(e.message || 'Не получилось удалить'); }
+  }
+  async function clearChat(id) {
+    if (ROLE !== 'owner') { toast('Удалять может только владелец'); return; }
+    if (!confirm('Удалить всю переписку с этим клиентом? Это нельзя отменить.')) return;
+    try { await call(FAPI, 'chat_clear', { id }); toast('Чат очищен'); await sync(); if (mode === 'client' && currentId === id) openClientChat(id, false); } catch (e) { toast(e.message || 'Не получилось'); }
   }
   function openMeasSheet(id) {
     const c = CLIENTS.find(x => x.id === id); if (!c) return;

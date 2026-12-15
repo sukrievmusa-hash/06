@@ -356,6 +356,9 @@ button{cursor:pointer}
 .qm-lost,.qm-x{height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
 .mh-st{font-size:15px;padding:6px 10px;border-radius:8px}
 .mh-st.ok{background:#1d8a4e22}.mh-st.no{background:#d4231a22}
+.mh-gt.deal{color:#1d8a4e;opacity:1}.mh-m.deal{border-color:#1d8a4e!important;box-shadow:0 0 0 1px #1d8a4e!important;background:#1d8a4e14!important}
+.qm-yes{height:50px;border:0;border-radius:12px;background:#1d8a4e;color:#fff;font:inherit;font-weight:700;font-size:16px}
+#qmSum{height:46px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
 .mh-btn.red{flex:1;width:100%}
 .wr-list{margin:0 -4px}
 .wr{display:flex;gap:12px;align-items:center;padding:10px 4px;cursor:pointer;border-bottom:1px solid var(--line)}
@@ -1916,7 +1919,9 @@ button{cursor:pointer}
     };
     const measList = active.filter(c => c.bucket === 'measure' && !c.measured).sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
     const hasDate = c => c.raw.status === 'measure' || !!c.nextDate;
-    const stLine = c => c.raw.status === 'measure'
+    const stLine = c => c.raw.status === 'deal'
+      ? `<div class="mh-st ok">📄 Договор оформлен${c.raw.amount ? ': <b>' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸</b>' : ''}${c.nextDate ? ' · замер ' + fmtDate(c.nextDate) : ''}</div>`
+      : c.raw.status === 'measure'
       ? `<div class="mh-st ok">🟢 Замер назначен: <b>${c.nextDate ? fmtDate(c.nextDate) : 'дата не выбрана'}${c.timeSlot ? ' в ' + esc(c.timeSlot) : ''}</b></div>`
       : '';
     const isNumName = c => !/[a-zа-яёәіңғүұқөһ]/i.test(String(c.name || ''));
@@ -1935,7 +1940,10 @@ button{cursor:pointer}
     const td = today(), tm = addDays(1);
     const mGroups = [['⚠️ Просрочено', measList.filter(c => c.nextDate && c.nextDate < td)], ['Сегодня', measList.filter(c => c.nextDate === td)], ['Завтра', measList.filter(c => c.nextDate === tm)], ['Позже', measList.filter(c => c.nextDate && c.nextDate > tm)], ['Без даты — назначьте', measList.filter(c => !c.nextDate)]].filter(g => g[1].length);
     const todayN = measList.filter(c => c.nextDate && c.nextDate <= td).length;
-    const measSec = measList.length ? `<h2 class="mh-h mh-hm">📍 Нужен замер · ${measList.length}${todayN ? ` <span class="mh-today">на сегодня: ${todayN}</span>` : ''}</h2>${mGroups.map(([t, a]) => `<div class="mh-gt${/Просрочено/.test(t) ? ' late' : t === 'Сегодня' ? ' today' : ''}">${t} · ${a.length}</div>${a.map(measHtml).join('')}`).join('')}` : '';
+    const dealList = CLIENTS.filter(c => c.bucket === 'deal').sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
+    const dealHtml = c => measHtml(c).replace('mh-card mh-m', 'mh-card mh-m deal').replace(/ (late|now)"/, '"');
+    const dealSec = dealList.length ? `<div class="mh-gt deal">📄 Договор оформлен · ${dealList.length}</div>${dealList.map(dealHtml).join('')}` : '';
+    const measSec = dealSec + (measList.length ? `<h2 class="mh-h mh-hm">📍 Нужен замер · ${measList.length}${todayN ? ` <span class="mh-today">на сегодня: ${todayN}</span>` : ''}</h2>${mGroups.map(([t, a]) => `<div class="mh-gt${/Просрочено/.test(t) ? ' late' : t === 'Сегодня' ? ' today' : ''}">${t} · ${a.length}</div>${a.map(measHtml).join('')}`).join('')}` : '');
     const helpSec = hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : '';
     const hIdSet = new Set(hList.map(c => c.id));
     const lastT = c => String((c.raw.last && c.raw.last.created_at) || c.raw.last_at || '');
@@ -2714,6 +2722,25 @@ button{cursor:pointer}
     if (open && !e.target.closest('#waScreen')) openClientChat(+open.dataset.open, false);
   });
 
+  // «Договор оформлен?» после «Назначить замер»: Да → status deal (+сумма), клиент сверху «Замеры»
+  function askDeal(id, d, onNo) {
+    const c = CLIENTS.find(x => x.id === id); if (!c) return onNo();
+    if (c.raw.status === 'deal') return save(id, { next_at: d, temp: 'hot' }, 'Дата замера: ' + fmtDate(d));
+    let el = document.getElementById('qmSheet'); if (el) el.remove();
+    el = document.createElement('div'); el.id = 'qmSheet';
+    el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">Договор оформлен?</div><div class="qm-s">${esc(c.name)} · замер ${fmtDate(d)}. Если да, клиент будет сверху «Замеры» в блоке «Договор оформлен».</div>
+      <input type="number" inputmode="numeric" id="qmSum" placeholder="Сумма договора, ₸ (необязательно)" value="${c.raw.amount || ''}">
+      <button type="button" class="qm-yes" id="qmYes">✅ Да, договор оформлен</button><button type="button" class="qm-lost" id="qmNo">Нет, только замер</button></div>`;
+    document.body.appendChild(el);
+    const close = () => el.remove();
+    el.querySelector('.qm-bg').onclick = () => { close(); onNo(); };
+    el.querySelector('#qmNo').onclick = () => { close(); onNo(); };
+    el.querySelector('#qmYes').onclick = async () => {
+      const sum = el.querySelector('#qmSum').value.trim(); close();
+      if (sum) { try { await call(API.replace('potolki-bot', 'potolki-fin'), 'deal_amount', { id, amount: sum }); } catch (e) { toast('Сумму сохранит только владелец'); } }
+      save(id, { status: 'deal', temp: 'hot', next_at: d, bot_on: false }, 'Договор оформлен: клиент сверху «Замеры»');
+    };
+  }
   function openMeasSheet(id) {
     const c = CLIENTS.find(x => x.id === id); if (!c) return;
     let el = document.getElementById('qmSheet'); if (el) el.remove();
@@ -2727,7 +2754,7 @@ button{cursor:pointer}
     const close = () => el.remove();
     el.querySelector('.qm-bg').onclick = close; el.querySelector('#qmX').onclick = close;
     el.querySelector('.qm-chips').onclick = e => { const b = e.target.closest('[data-d]'); if (b) el.querySelector('#qmDate').value = addDays(+b.dataset.d); };
-    el.querySelector('#qmGo').onclick = () => { const d = el.querySelector('#qmDate').value || addDays(1); close(); save(id, { status: 'measure', temp: 'hot', next_at: d, bot_on: false }, 'Замер назначен на ' + fmtDate(d) + ': клиент в «Замеры»'); };
+    el.querySelector('#qmGo').onclick = () => { const d = el.querySelector('#qmDate').value || addDays(1); close(); askDeal(id, d, () => save(id, { status: 'measure', temp: 'hot', next_at: d, bot_on: false }, 'Замер назначен на ' + fmtDate(d) + ': клиент в «Замеры»')); };
     el.querySelector('#qmLost').onclick = () => { if (!confirm('Закрыть клиента в отказ?')) return; close(); save(id, { status: 'lost', bot_on: false }, 'Клиент закрыт в отказ'); };
   }
   $('#aiFab').onclick = openAiChat;
@@ -2790,8 +2817,8 @@ button{cursor:pointer}
   };
   $('#measSetBtn').onclick = () => {
     if (mode !== 'client' || !currentId) return;
-    const c = CLIENTS.find(x => x.id === currentId);
-    save(currentId, { status: 'measure', temp: 'hot', next_at: $('#waDate').value || (c && c.nextDate) || today(), bot_on: false }, 'Замер назначен, бот выключен');
+    const c = CLIENTS.find(x => x.id === currentId), id = currentId, d = $('#waDate').value || (c && c.nextDate) || today();
+    askDeal(id, d, () => save(id, { status: 'measure', temp: 'hot', next_at: d, bot_on: false }, 'Замер назначен, бот выключен'));
   };
   $('#measDoneTop').onclick = () => $('#measDoneBtn').onclick();
   $('#measDoneBtn').onclick = () => {

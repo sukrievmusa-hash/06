@@ -181,6 +181,7 @@ button{cursor:pointer}
 /* media in bubbles */
 .bub-img{display:block;max-width:100%;width:240px;max-height:300px;object-fit:cover;border-radius:8px;margin-bottom:4px;background:#0003}
 .bub-audio{display:block;width:230px;max-width:100%;height:38px;margin-bottom:4px}
+.call-pill{display:flex;justify-content:center;margin:8px 0}.call-pill span{background:#1d8a4e33;border:1px solid #1d8a4e66;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
 .day-sep{display:flex;justify-content:center;margin:12px 0 6px;position:sticky;top:4px;z-index:2}
 .day-sep span{background:var(--surface-2,rgba(127,127,127,.25));color:var(--ink);opacity:.9;font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .bub-geo{display:inline-block;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.2);color:inherit;font-weight:700;text-decoration:none}
@@ -1395,6 +1396,8 @@ button{cursor:pointer}
     </button>
     <div class="wa-menu hidden" id="waMenu">
       <button type="button" id="menuToggleBot">Переключить бота</button>
+      <button type="button" id="menuCallOut">📞 Мы позвонили клиенту</button>
+      <button type="button" id="menuCallIn">📞 Клиент звонил нам</button>
       <button type="button" id="menuDeal">Перевести в договор</button>
       <button type="button" id="menuLost">Закрыть в отказ</button>
       <button type="button" id="menuClear">🗑 Очистить чат</button>
@@ -1437,6 +1440,7 @@ button{cursor:pointer}
   </div>
 
   <div class="wa-acts" id="waActs">
+    <button type="button" class="wa-done" id="callMark" style="background:transparent;color:inherit;border:1px solid var(--line)">📞 Был звонок</button>
     <a class="wa-open hidden" id="waOpen" target="_blank" rel="noopener">💬 Чат WhatsApp</a>
     <button type="button" class="wa-done hidden" id="measDoneTop">✅ Замер сделан</button>
   </div>
@@ -2125,8 +2129,8 @@ button{cursor:pointer}
     return [];
   }
   const TRANK = { sent: 1, delivered: 2, read: 3 };
-  const mapMsgs = ms => (ms || []).filter(m => m.role !== 'system').map((m, i, arr) => ({
-    id: 'm' + i + '_' + m.created_at, who: m.role === 'client' ? 'in' : 'out',
+  const mapMsgs = ms => (ms || []).filter(m => m.role !== 'system' || /^📞 /.test(m.text || '')).map((m, i, arr) => ({
+    id: 'm' + i + '_' + m.created_at, who: m.role === 'system' ? 'sys' : m.role === 'client' ? 'in' : 'out',
     label: m.role === 'manager' ? 'Вы' : m.role === 'bot' ? 'Бот' : 'Клиент',
     text: stripMedia(m.text), media: parseMedia(m.text), time: fmtTime(m.created_at), at: m.created_at, seen: true, reactions: [],
     st: m.role === 'client' ? 0 : tickOf(ms, m.created_at)
@@ -2222,6 +2226,7 @@ button{cursor:pointer}
         const lab = dKey === tdy ? 'Сегодня' : dKey === yst ? 'Вчера' : new Date(dKey + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', ...(dKey.slice(0, 4) !== tdy.slice(0, 4) ? { year: 'numeric' } : {}) });
         sepHtml = `<div class="day-sep"><span>${lab}</span></div>`;
       }
+      if (m.who === 'sys') return `${sepHtml}<div class="call-pill"><span>${esc(m.text)} · ${esc(m.time)}</span></div>`;
       const isFirst = !prev || prev.who !== m.who || !!sepHtml;
       const isLastInGroup = !next || next.who !== m.who;
       const tailCls = isFirst ? 'tail' : '';
@@ -2637,6 +2642,13 @@ button{cursor:pointer}
     $('#waMenu').classList.add('hidden');
     if (mode === 'client' && currentId) { const id = currentId; closeWa(); save(id, { status: st }, label); }
   };
+  async function markCall(dir) {
+    if (mode !== 'client' || !currentId) return; const id = currentId;
+    try { await call(PAPI, 'call', { id, dir }); toast('Звонок отмечен в чате'); loadChat(id, true); } catch (e) { toast(e.message || 'Не получилось'); }
+  }
+  $('#menuCallOut').onclick = () => { closePanels(); markCall('out'); };
+  $('#menuCallIn').onclick = () => { closePanels(); markCall('in'); };
+  $('#callMark').onclick = () => markCall('out');
   $('#menuDeal').onclick = () => closeAs('deal', 'Переведено в договор');
   $('#menuLost').onclick = () => closeAs('lost', 'Закрыто в отказ');
   $('#menuClear').onclick = () => { $('#waMenu').classList.add('hidden'); if (currentId) clearChat(currentId); };

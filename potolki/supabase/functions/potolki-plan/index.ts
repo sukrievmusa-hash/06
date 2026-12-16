@@ -32,6 +32,13 @@ Deno.serve(async (req) => {
     }
     const id = Number(b.id);
     if (!id) return json({ error: "Нет заявки" }, 400);
+    // Отметка звонка в WhatsApp в переписке (звонки Green API в чат не передаёт): мы позвонили / клиент звонил
+    if (b.op === "call") {
+      const t = b.dir === "in" ? "📞 Клиент звонил в WhatsApp" : "📞 Мы позвонили клиенту в WhatsApp";
+      const { error } = await sb.from("potolki_messages").insert({ lead_id: id, role: "system", text: t });
+      if (error) throw error;
+      return json({ ok: true });
+    }
     const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if ("temp" in b) { if (b.temp !== null && !["hot", "remind", "info"].includes(b.temp)) return json({ error: "Неверная группа" }, 400); patch.temp = b.temp; }
     if ("next_at" in b) { if (b.next_at !== null && !/^\d{4}-\d{2}-\d{2}$/.test(String(b.next_at))) return json({ error: "Неверная дата" }, 400); patch.next_at = b.next_at || null; }

@@ -89,6 +89,32 @@ Deno.serve(async (req) => {
     if (!s || auth !== s.webhook_secret || !s.wa_id) return new Response(JSON.stringify({ ok: false }), { status: 401 });
     const u = JSON.parse(raw);
     const chatId: string = u?.senderData?.chatId || "";
+    // включить уведомления о звонках в Green API (один раз, вызывается владельцем через потолки-вебхук-секрет)
+    if (u.setup_calls) {
+      const base = `${s.wa_api || `https://${String(s.wa_id).slice(0, 4)}.api.greenapi.com`}/waInstance${s.wa_id}`;
+      const r = await fetch(`${base}/setSettings/${s.wa_token}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ incomingCallWebhook: "yes", outgoingCallWebhook: "yes" }) });
+      return new Response(JSON.stringify({ ok: r.ok, status: r.status, body: (await r.text()).slice(0, 200) }), { headers: { "Content-Type": "application/json" } });
+    }
+    // звонки WhatsApp: одна строка «📞 …» в переписке клиента (пузырёк в чате CRM), бота не трогаем
+    if (u.typeWebhook === "incomingCall" || u.typeWebhook === "outgoingCall") {
+      const ch = String(u.from || "");
+      const out = u.typeWebhook === "outgoingCall", st = String(u.status || "");
+      if (ch.endsWith("@c.us") && st !== "offer" && st !== "invalid") {
+        const { data: ld } = await sb.from("potolki_leads").select("id").eq("wa_chat", ch).order("created_at", { ascending: false }).limit(1);
+        if (ld?.[0]) {
+          const kind = u.isVideo ? "Видеозвонок" : "Звонок";
+          const dur = Number(u.duration) || 0, mm = Math.floor(dur / 60), ss = dur % 60;
+          const durTxt = dur > 0 ? ` · ${mm > 0 ? mm + " мин " : ""}${ss} с` : "";
+          const text = out
+            ? (st === "pickUp" ? `📞 Исходящий ${kind.toLowerCase()} WhatsApp${durTxt}` : `📞 Исходящий ${kind.toLowerCase()} WhatsApp · без ответа`)
+            : (st === "pickUp" ? `📞 Входящий ${kind.toLowerCase()} WhatsApp · принят` : st === "declined" ? `📞 Входящий ${kind.toLowerCase()} WhatsApp · отклонён` : `📞 Пропущенный ${kind.toLowerCase()} WhatsApp`);
+          const ts = Number(u.timestamp), row: Record<string, unknown> = { lead_id: ld[0].id, role: "system", text };
+          if (ts > 1e9) row.created_at = new Date(ts * 1000).toISOString();
+          await sb.from("potolki_messages").insert(row);
+        }
+      }
+      return new Response(JSON.stringify({ ok: true, call: true }), { headers: { "Content-Type": "application/json" } });
+    }
     if (u.typeWebhook === "outgoingMessageStatus") {
       // статусы доставки: sent / delivered / read — одна служебная строка на чат и статус (галочки в CRM)
       const st = String(u.status || ""), ch = String(u.chatId || "");

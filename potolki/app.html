@@ -356,7 +356,7 @@ button{cursor:pointer}
 .qm-lost,.qm-x{height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
 .mh-st{font-size:15px;padding:6px 10px;border-radius:8px}
 .mh-st.ok{background:#1d8a4e22}.mh-st.no{background:#d4231a22}
-.mh-seg{display:flex;gap:6px;margin:8px 0 6px}.mh-seg button{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;opacity:.75}.mh-seg button.on{opacity:1;background:#d4231a;border-color:#d4231a;color:#fff}.mh-seg button.on.d{background:#1d8a4e;border-color:#1d8a4e}
+.mh-seg{display:flex;gap:6px;margin:8px 0 6px}.mh-seg button{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;opacity:.75}.mh-seg button.on{opacity:1;background:#d4231a;border-color:#d4231a;color:#fff}.mh-seg button.on.d{background:#1d8a4e;border-color:#1d8a4e}.mh-seg button.on.mt{background:#2563eb;border-color:#2563eb}.mh-seg{flex-wrap:wrap}.mh-st.mt{background:#2563eb22}
 .mh-btn2.del{flex:0 0 44px;min-width:44px}
 .mh-gt.deal{color:#1d8a4e;opacity:1}.mh-m.deal{border-color:#1d8a4e!important;box-shadow:0 0 0 1px #1d8a4e!important;background:#1d8a4e14!important}
 .qm-yes{height:50px;border:0;border-radius:12px;background:#1d8a4e;color:#fff;font:inherit;font-weight:700;font-size:16px}
@@ -1569,6 +1569,7 @@ button{cursor:pointer}
       remindState: bucket === 'remind' ? (clientWaits ? 'replied' : 'scheduled') : 'auto',
       nextDate: bucket === 'measure' ? (mdate || l.next_at || '') : (l.next_at || ''),
       timeSlot: slot, master: est ? est.name : '',
+      mountDate: l.mount_at ? new Date(l.mount_at).toLocaleDateString('sv-SE', tz) : '', mountTime: l.mount_at ? fmtTime(l.mount_at) : '',
       actionLine: l.note || lastTxt || [l.stage, l.when_text && 'монтаж: ' + l.when_text].filter(Boolean).join(' · ') || 'Новый клиент',
       note: l.note || ''
     };
@@ -1733,11 +1734,12 @@ button{cursor:pointer}
   async function save(id, patch, label) {
     const c = CLIENTS.find(x => x.id === id);
     if (!c) return;
-    const prev = { temp: c.raw.temp ?? null, next_at: c.raw.next_at ?? null, bot_on: c.raw.bot_on, note: c.raw.note ?? null, status: c.raw.status };
+    const prev = { temp: c.raw.temp ?? null, next_at: c.raw.next_at ?? null, mount_at: c.raw.mount_at ?? null, bot_on: c.raw.bot_on, note: c.raw.note ?? null, status: c.raw.status };
     const apply = async p => {
       const planP = {}, leadP = {};
       if ('temp' in p) planP.temp = p.temp;
       if ('next_at' in p) planP.next_at = p.next_at;
+      if ('mount_at' in p) planP.mount_at = p.mount_at;
       if ('bot_on' in p) leadP.bot_on = p.bot_on;
       if ('note' in p) leadP.note = p.note;
       if ('status' in p) leadP.status = p.status;
@@ -1922,13 +1924,16 @@ button{cursor:pointer}
         ${r ? `<div class="mh-res">${r.quiet ? `Бот в тихом режиме, клиенту ничего не отправлено.<br>Ответ бота: «${esc(r.reply)}»<br><button type="button" class="mh-link" data-hint-manual="${c.id}">Отправить от себя</button>` : esc(r.msg || '')}</div>` : ''}
         <button type="button" class="mh-link" data-m-chat="${c.id}">Открыть чат ›</button></div>`;
     };
-    const measList = active.filter(c => c.bucket === 'measure' && !c.measured).sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
+    const measList = active.filter(c => c.bucket === 'measure' && !c.measured && !c.raw.mount_at).sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
     const hasDate = c => c.raw.status === 'measure' || !!c.nextDate;
-    const stLine = c => c.raw.status === 'deal'
+    const stLine = c => c.raw.mount_at
+      ? `<div class="mh-st mt">🔧 Монтаж: <b>${fmtDate(c.mountDate)}${c.mountTime ? ' в ' + esc(c.mountTime) : ''}</b>${c.raw.amount ? ' · ' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸' : ''}</div>`
+      : c.raw.status === 'deal'
       ? `<div class="mh-st ok">📄 Договор оформлен${c.raw.amount ? ': <b>' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸</b>' : ''}${c.nextDate ? ' · замер ' + fmtDate(c.nextDate) : ''}</div>`
       : c.raw.status === 'measure'
       ? `<div class="mh-st ok">🟢 Замер назначен: <b>${c.nextDate ? fmtDate(c.nextDate) : 'дата не выбрана'}${c.timeSlot ? ' в ' + esc(c.timeSlot) : ''}</b></div>`
       : '';
+    const afterMeas = c => ['deal', 'done'].includes(c.raw.status) || !!c.raw.mount_at;
     const isNumName = c => !/[a-zа-яёәіңғүұқөһ]/i.test(String(c.name || ''));
     const measHtml = c => {
       const parts = [c.place, c.area !== 'площадь ?' ? c.area : ''].filter(Boolean).map(esc);
@@ -1940,18 +1945,21 @@ button{cursor:pointer}
         ${stLine(c)}
         ${line ? `<div class="mh-line">${line}</div>` : ''}
         ${extra ? `<div class="mh-note">${extra}</div>` : ''}
-        <div class="mh-row2 icons">${digits(c).length >= 10 ? `<a class="mh-btn2 call" href="tel:+${digits(c)}" aria-label="Позвонить">📞</a>` : ''}<button type="button" class="mh-btn2" data-m-chat="${c.id}" aria-label="Чат">💬</button><button type="button" class="mh-btn2" data-m-set="${c.id}" aria-label="${c.raw.status === 'measure' ? 'Изменить дату' : 'Назначить замер'}">📅</button>${c.raw.status !== 'deal' ? `<button type="button" class="mh-btn2" data-m-deal="${c.id}" aria-label="Договор оформлен">📄</button>` : ''}<button type="button" class="mh-btn2 del" data-m-del="${c.id}" aria-label="Удалить">🗑</button>${c.raw.status === 'measure' ? `<button type="button" class="mh-btn2 ok" data-m-done="${c.id}">✅ Замер сделан</button>` : ''}</div></div>`;
+        <div class="mh-row2 icons">${digits(c).length >= 10 ? `<a class="mh-btn2 call" href="tel:+${digits(c)}" aria-label="Позвонить">📞</a>` : ''}<button type="button" class="mh-btn2" data-m-chat="${c.id}" aria-label="Чат">💬</button>${afterMeas(c) ? '' : `<button type="button" class="mh-btn2" data-m-set="${c.id}" aria-label="${c.raw.status === 'measure' ? 'Изменить дату' : 'Назначить замер'}">📅</button>`}${c.raw.status !== 'deal' ? `<button type="button" class="mh-btn2" data-m-deal="${c.id}" aria-label="Договор оформлен">📄</button>` : ''}<button type="button" class="mh-btn2 del" data-m-del="${c.id}" aria-label="Удалить">🗑</button>${afterMeas(c) ? `<button type="button" class="mh-btn2 ok" data-m-mount="${c.id}">🔧 ${c.raw.mount_at ? 'Изменить монтаж' : 'Назначить монтаж'}</button>` : c.raw.status === 'measure' ? `<button type="button" class="mh-btn2 ok" data-m-done="${c.id}">✅ Замер сделан</button>` : ''}</div></div>`;
     };
     const td = today(), tm = addDays(1);
     const mGroups = [['⚠️ Просрочено', measList.filter(c => c.nextDate && c.nextDate < td)], ['Сегодня', measList.filter(c => c.nextDate === td)], ['Завтра', measList.filter(c => c.nextDate === tm)], ['Позже', measList.filter(c => c.nextDate && c.nextDate > tm)], ['Без даты — назначьте', measList.filter(c => !c.nextDate)]].filter(g => g[1].length);
     const todayN = measList.filter(c => c.nextDate && c.nextDate <= td).length;
-    const dealList = CLIENTS.filter(c => c.bucket === 'deal').sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
+    const mountList = CLIENTS.filter(c => c.raw.mount_at && c.bucket !== 'lost').sort((a, b) => String(a.raw.mount_at).localeCompare(String(b.raw.mount_at)));
+    const dealList = CLIENTS.filter(c => c.bucket === 'deal' && !c.raw.mount_at).sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
     const dealHtml = c => measHtml(c).replace('mh-card mh-m', 'mh-card mh-m deal').replace(/ (late|now)"/, '"');
     const needSec = measList.length ? mGroups.map(([t, a]) => `<div class="mh-gt${/Просрочено/.test(t) ? ' late' : t === 'Сегодня' ? ' today' : ''}">${t} · ${a.length}</div>${a.map(measHtml).join('')}`).join('') : '<div class="fn-row"><span>Замеров пока нет</span></div>';
     const dealSecL = dealList.length ? dealList.map(dealHtml).join('') : '<div class="fn-row"><span>Договоров пока нет</span></div>';
+    const mountHtml = c => measHtml(c).replace(/ (late|now)"/, '"');
+    const mountSecL = mountList.length ? mountList.map(mountHtml).join('') : '<div class="fn-row"><span>Монтажей пока нет</span></div>';
     if (mSub === 'deal' && !dealList.length && measList.length) mSub = 'need';
-    const seg = `<div class="mh-seg"><button type="button" data-msub="need" class="${mSub === 'need' ? 'on' : ''}">📍 Нужен замер · ${measList.length}</button><button type="button" data-msub="deal" class="d ${mSub === 'deal' ? 'on' : ''}">📄 Договор оформлен · ${dealList.length}</button></div>`;
-    const measSec = seg + (mSub === 'deal' ? dealSecL : (todayN ? `<h2 class="mh-h mh-hm"><span class="mh-today" style="margin-left:0">на сегодня: ${todayN}</span></h2>` : '') + needSec);
+    const seg = `<div class="mh-seg"><button type="button" data-msub="need" class="${mSub === 'need' ? 'on' : ''}">📍 Нужен замер · ${measList.length}</button><button type="button" data-msub="deal" class="d ${mSub === 'deal' ? 'on' : ''}">📄 Договор оформлен · ${dealList.length}</button><button type="button" data-msub="mount" class="mt ${mSub === 'mount' ? 'on' : ''}">🔧 Монтаж назначен · ${mountList.length}</button></div>`;
+    const measSec = seg + (mSub === 'mount' ? mountSecL : mSub === 'deal' ? dealSecL : (todayN ? `<h2 class="mh-h mh-hm"><span class="mh-today" style="margin-left:0">на сегодня: ${todayN}</span></h2>` : '') + needSec);
     const helpSec = hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : '';
     const hIdSet = new Set(hList.map(c => c.id));
     const lastT = c => String((c.raw.last && c.raw.last.created_at) || c.raw.last_at || '');
@@ -2244,7 +2252,7 @@ button{cursor:pointer}
       ? `<span class="wb-st">🤖 Бот ведёт${stTxt ? ' · ' + esc(stTxt) : ''}</span><button type="button" class="btn warn" id="barTake">Перехватить</button>`
       : `<span class="wb-st">${stTxt ? esc(stTxt) : 'Вы отвечаете'}</span><button type="button" class="btn" id="barBot">✨ Вернуть ИИ</button>`;
     $('#waQuick').classList.remove('hidden');
-    { const wo = $('#waOpen'), raw = c.raw || {}, num = String(raw.wa_chat || '').replace('@c.us', '') || (digits(c).length >= 10 ? digits(c) : ''); if (wo && num) { wo.href = 'https://wa.me/' + num; wo.classList.remove('hidden'); } else if (wo) wo.classList.add('hidden'); const md = $('#measDoneTop'); if (md) md.classList.toggle('hidden', !!(raw.status === 'done' || ['deal', 'lost'].includes(raw.status))); }
+    { const wo = $('#waOpen'), raw = c.raw || {}, num = String(raw.wa_chat || '').replace('@c.us', '') || (digits(c).length >= 10 ? digits(c) : ''); if (wo && num) { wo.href = 'https://wa.me/' + num; wo.classList.remove('hidden'); } else if (wo) wo.classList.add('hidden'); const md = $('#measDoneTop'); if (md) md.classList.toggle('hidden', !!(raw.status === 'done' || ['deal', 'lost'].includes(raw.status))); const ms = $('#measSetBtn'); if (ms) ms.textContent = (['deal', 'done'].includes(raw.status) || raw.mount_at) ? (raw.mount_at ? '🔧 Изменить монтаж' : '🔧 Назначить монтаж') : '📅 Назначить замер'; }
     if ($('#barTake')) $('#barTake').onclick = () => save(c.id, { bot_on: false }, 'Диалог перехвачен');
     if ($('#barBot')) $('#barBot').onclick = () => { if (confirm('Вернуть бота в этот чат?\nБот снова начнёт отвечать клиенту.')) returnToAi(c); };
     $('#waSum').textContent = [c.area, c.sum, c.place].filter(Boolean).join(' · ');
@@ -2701,11 +2709,12 @@ button{cursor:pointer}
     if ((b = q('[data-m-take]'))) { save(+b.dataset.mTake, { status: 'ready', bot_on: false }, 'Взяли в работу, бот выключен'); return; }
     if ((b = q('[data-m-done]'))) { const cc = CLIENTS.find(x => x.id === +b.dataset.mDone); if (!confirm('Замер у клиента «' + (cc ? cc.name : '') + '» уже сделан?\nОн уйдёт из списка замеров.')) return; save(+b.dataset.mDone, { status: 'done', bot_on: false }, 'Замер сделан'); return; }
     if ((b = q('[data-m-set]'))) { openMeasSheet(+b.dataset.mSet); return; }
+    if ((b = q('[data-m-mount]'))) { openMountSheet(+b.dataset.mMount); return; }
     if ((b = q('[data-msub]'))) { mSub = b.dataset.msub; render(); return; }
     if ((b = q('[data-m-del]'))) { deleteClients([+b.dataset.mDel]); return; }
     if ((b = q('[data-m-deal]'))) { const id = +b.dataset.mDeal, cc = CLIENTS.find(x => x.id === id); askDeal(id, (cc && cc.nextDate) || today(), () => {}); return; }
   });
-  $('#funnel').onclick = e => { const bv = e.target.closest('[data-botview]'); if (bv) { botView = bv.dataset.botview; render(); return; } if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],[data-m-deal],[data-m-del],[data-msub],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; } else { tab = prevTab || 'measure'; allOpen = false; } funSel = null; botsOnly = false; $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab)); render(); window.scrollTo(0, 0); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
+  $('#funnel').onclick = e => { const bv = e.target.closest('[data-botview]'); if (bv) { botView = bv.dataset.botview; render(); return; } if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],[data-m-mount],[data-m-deal],[data-m-del],[data-msub],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; } else { tab = prevTab || 'measure'; allOpen = false; } funSel = null; botsOnly = false; $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab)); render(); window.scrollTo(0, 0); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
   $('#nowStrip').onclick = e => {
     const p = e.target.closest('button[data-jump]');
     if (!p) return;
@@ -2783,6 +2792,27 @@ button{cursor:pointer}
     el.querySelector('#qmGo').onclick = () => { const d = el.querySelector('#qmDate').value || addDays(1); close(); askDeal(id, d, () => save(id, { status: 'measure', temp: 'hot', next_at: d, bot_on: false }, 'Замер назначен на ' + fmtDate(d) + ': клиент в «Замеры»')); };
     el.querySelector('#qmLost').onclick = () => { if (!confirm('Закрыть клиента в отказ?')) return; close(); save(id, { status: 'lost', bot_on: false }, 'Клиент закрыт в отказ'); };
   }
+  // «Назначить монтаж»: дата + время → mount_at (статус не меняется), клиент во вкладке «🔧 Монтаж назначен»
+  function openMountSheet(id) {
+    const c = CLIENTS.find(x => x.id === id); if (!c) return;
+    let el = document.getElementById('qmSheet'); if (el) el.remove();
+    el = document.createElement('div'); el.id = 'qmSheet';
+    const d0 = c.mountDate || addDays(1), t0 = c.mountTime || '10:00';
+    el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">${esc(c.name)}</div><div class="qm-s">Выберите день и время монтажа. Клиент будет во вкладке «🔧 Монтаж назначен».</div>
+      <div class="qm-chips"><button type="button" data-d="0">Сегодня</button><button type="button" data-d="1">Завтра</button><button type="button" data-d="2">Послезавтра</button></div>
+      <input type="date" id="qmDate" value="${d0}"><input type="time" id="qmTime" value="${t0}" step="1800"><button type="button" class="qm-go" id="qmGo">🔧 Назначить монтаж</button>
+      ${c.raw.mount_at ? '<button type="button" class="qm-lost" id="qmOff">Снять монтаж</button>' : ''}<button type="button" class="qm-x" id="qmX">Отмена</button></div>`;
+    document.body.appendChild(el);
+    const close = () => el.remove();
+    el.querySelector('.qm-bg').onclick = close; el.querySelector('#qmX').onclick = close;
+    el.querySelector('.qm-chips').onclick = e => { const b = e.target.closest('[data-d]'); if (b) el.querySelector('#qmDate').value = addDays(+b.dataset.d); };
+    el.querySelector('#qmGo').onclick = () => {
+      const d = el.querySelector('#qmDate').value || addDays(1), t = el.querySelector('#qmTime').value || '10:00'; close();
+      mSub = 'mount';
+      save(id, { mount_at: d + 'T' + t + ':00+05:00', bot_on: false }, 'Монтаж назначен на ' + fmtDate(d) + ' в ' + t);
+    };
+    const off = el.querySelector('#qmOff'); if (off) off.onclick = () => { if (!confirm('Снять монтаж у клиента?')) return; close(); save(id, { mount_at: null }, 'Монтаж снят'); };
+  }
   $('#aiFab').onclick = openAiChat;
   // Воронка за сегодня: клиенты с активностью в чате сегодня (last_at) и их группа по ИИ
   function openFunnelToday() {
@@ -2843,6 +2873,7 @@ button{cursor:pointer}
   };
   $('#measSetBtn').onclick = () => {
     if (mode !== 'client' || !currentId) return;
+    { const c0 = CLIENTS.find(x => x.id === currentId); if (c0 && (['deal', 'done'].includes(c0.raw.status) || c0.raw.mount_at)) return openMountSheet(currentId); }
     const c = CLIENTS.find(x => x.id === currentId), id = currentId, d = $('#waDate').value || (c && c.nextDate) || today();
     askDeal(id, d, () => save(id, { status: 'measure', temp: 'hot', next_at: d, bot_on: false }, 'Замер назначен, бот выключен'));
   };

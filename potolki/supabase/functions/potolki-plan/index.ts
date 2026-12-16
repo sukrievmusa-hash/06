@@ -1,4 +1,4 @@
-// Планировщик клиентов: категория (горячий / напомнить / интересуется) и дата следующего контакта.
+// Планировщик клиентов: категория (горячий / напомнить / интересуется), дата следующего контакта, дата монтажа (mount_at).
 // Отдельная функция, чтобы не трогать основного бота. Деплой: --no-verify-jwt
 import { createClient } from "npm:@supabase/supabase-js@2";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -16,8 +16,14 @@ Deno.serve(async (req) => {
     const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if ("temp" in b) { if (b.temp !== null && !["hot", "remind", "info"].includes(b.temp)) return json({ error: "Неверная группа" }, 400); patch.temp = b.temp; }
     if ("next_at" in b) { if (b.next_at !== null && !/^\d{4}-\d{2}-\d{2}$/.test(String(b.next_at))) return json({ error: "Неверная дата" }, 400); patch.next_at = b.next_at || null; }
+    // Монтаж: дата и время (ISO) или null — снять. Статус не меняем.
+    if ("mount_at" in b) { if (b.mount_at !== null && isNaN(Date.parse(String(b.mount_at)))) return json({ error: "Неверная дата монтажа" }, 400); patch.mount_at = b.mount_at ? new Date(String(b.mount_at)).toISOString() : null; }
     const { error } = await sb.from("potolki_leads").update(patch).eq("id", id);
     if (error) throw error;
+    if ("mount_at" in b) {
+      const t = patch.mount_at ? new Date(String(patch.mount_at)).toLocaleString("ru-RU", { timeZone: "Asia/Almaty", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+      await sb.from("potolki_messages").insert({ lead_id: id, role: "system", text: t ? `Монтаж назначен на ${t}` : "Монтаж снят" });
+    }
     return json({ ok: true });
   } catch (e) { return json({ error: e instanceof Error ? e.message : String(e) }, 400); }
 });

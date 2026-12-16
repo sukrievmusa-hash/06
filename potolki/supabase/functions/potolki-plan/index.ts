@@ -44,13 +44,14 @@ Deno.serve(async (req) => {
     if ("next_at" in b) { if (b.next_at !== null && !/^\d{4}-\d{2}-\d{2}$/.test(String(b.next_at))) return json({ error: "Неверная дата" }, 400); patch.next_at = b.next_at || null; }
     // Монтаж: дата и время (ISO) или null — снять. Статус не меняем.
     if ("mount_at" in b) { if (b.mount_at !== null && isNaN(Date.parse(String(b.mount_at)))) return json({ error: "Неверная дата монтажа" }, 400); patch.mount_at = b.mount_at ? new Date(String(b.mount_at)).toISOString() : null; }
+    if ("mount_dur" in b) { const n = b.mount_dur === null ? null : Math.round(Number(b.mount_dur)); if (n !== null && !(n >= 15 && n <= 720)) return json({ error: "Длительность 15 мин – 12 часов" }, 400); patch.mount_dur = n; }
     if ("mount_team" in b) { const n = b.mount_team === null ? null : Number(b.mount_team); if (n !== null) { const { data: t } = await sb.from("potolki_teams").select("id").eq("id", n).maybeSingle(); if (!t) return json({ error: "Такой бригады нет" }, 400); } patch.mount_team = n; }
     if ("mount_at" in b || "mount_team" in b) { patch.crew_status = null; patch.crew_note = null; patch.crew_at = null; patch.mount_done_at = null; }
     const { error } = await sb.from("potolki_leads").update(patch).eq("id", id);
     if (error) throw error;
     if ("mount_at" in b) {
       const t = patch.mount_at ? new Date(String(patch.mount_at)).toLocaleString("ru-RU", { timeZone: "Asia/Almaty", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
-      await sb.from("potolki_messages").insert({ lead_id: id, role: "system", text: t ? `Монтаж назначен на ${t}${patch.mount_team ? `, ${(await sb.from("potolki_teams").select("name").eq("id", patch.mount_team).maybeSingle()).data?.name || "бригада " + patch.mount_team}` : ""}` : "Монтаж снят" });
+      await sb.from("potolki_messages").insert({ lead_id: id, role: "system", text: t ? `Монтаж назначен на ${t}${patch.mount_dur ? `, примерно ${Math.floor(Number(patch.mount_dur) / 60) ? Math.floor(Number(patch.mount_dur) / 60) + " ч" : ""}${Number(patch.mount_dur) % 60 ? " " + (Number(patch.mount_dur) % 60) + " мин" : ""}` : ""}${patch.mount_team ? `, ${(await sb.from("potolki_teams").select("name").eq("id", patch.mount_team).maybeSingle()).data?.name || "бригада " + patch.mount_team}` : ""}` : "Монтаж снят" });
     }
     return json({ ok: true });
   } catch (e) { return json({ error: e instanceof Error ? e.message : String(e) }, 400); }

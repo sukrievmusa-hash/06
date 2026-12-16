@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
     }
     const from = new Date(Date.now() - 14 * 864e5).toISOString();
     const { data: jobs } = await sb.from("potolki_leads")
-      .select("id,name,phone,district,address,mount_at,mount_done_at,status,crew_status,crew_note,crew_at")
+      .select("id,name,phone,district,address,mount_at,mount_dur,mount_done_at,status,crew_status,crew_note,crew_at")
       .eq("mount_team", team.id).not("mount_at", "is", null).neq("status", "lost").gte("mount_at", from)
       .order("mount_at", { ascending: true }).limit(200);
     return json({ team, jobs: jobs || [] });

@@ -7,3 +7,4 @@ create table if not exists public.potolki_teams (id smallint primary key check (
 alter table public.potolki_teams enable row level security;
 alter table public.potolki_leads add column if not exists mount_done_at timestamptz;
 alter table public.potolki_leads add column if not exists crew_status text, add column if not exists crew_note text, add column if not exists crew_at timestamptz; -- статусы бригады: выехал/на месте/задерживается/проблема
+alter table public.potolki_leads add column if not exists mount_dur smallint;

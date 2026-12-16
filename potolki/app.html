@@ -1767,13 +1767,14 @@ button:disabled{opacity:.55}
   async function save(id, patch, label) {
     const c = CLIENTS.find(x => x.id === id);
     if (!c) return;
-    const prev = { temp: c.raw.temp ?? null, next_at: c.raw.next_at ?? null, mount_at: c.raw.mount_at ?? null, mount_team: c.raw.mount_team ?? null, bot_on: c.raw.bot_on, note: c.raw.note ?? null, status: c.raw.status };
+    const prev = { temp: c.raw.temp ?? null, next_at: c.raw.next_at ?? null, mount_at: c.raw.mount_at ?? null, mount_team: c.raw.mount_team ?? null, mount_dur: c.raw.mount_dur ?? null, bot_on: c.raw.bot_on, note: c.raw.note ?? null, status: c.raw.status };
     const apply = async p => {
       const planP = {}, leadP = {};
       if ('temp' in p) planP.temp = p.temp;
       if ('next_at' in p) planP.next_at = p.next_at;
       if ('mount_at' in p) planP.mount_at = p.mount_at;
       if ('mount_team' in p) planP.mount_team = p.mount_team;
+      if ('mount_dur' in p) planP.mount_dur = p.mount_dur;
       if ('bot_on' in p) leadP.bot_on = p.bot_on;
       if ('note' in p) leadP.note = p.note;
       if ('status' in p) leadP.status = p.status;
@@ -1963,7 +1964,7 @@ button:disabled{opacity:.55}
     const crewTag = c => (!c.raw.crew_status || c.raw.mount_done_at) ? '' : `<div class="mh-st crew-${c.raw.crew_status}">${({ enroute: '🚗 Бригада выехала', arrived: '📍 Бригада на месте', delayed: '⏰ Бригада задерживается', problem: '⚠️ Проблема у бригады' })[c.raw.crew_status] || ''}${c.raw.crew_note ? ': <b>' + esc(c.raw.crew_note) + '</b>' : ''}</div>`;
     const dealTag = c => c.raw.status === 'deal' ? `<div class="mh-st ok">📄 Договор оформлен${c.raw.amount ? ': <b>' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸</b>' : ''}</div>` : '';
     const stLine = c => c.raw.mount_at
-      ? dealTag(c) + crewTag(c) + `<div class="mh-st mt">🔧 Монтаж: <b>${fmtDay(c.mountDate)}${c.mountTime ? ' в ' + esc(c.mountTime) : ''}${c.raw.mount_team ? ' · ' + esc(teamName(c.raw.mount_team)) : ''}</b>${c.raw.mount_done_at ? ' · ✅ сделан' : ''}</div>`
+      ? dealTag(c) + crewTag(c) + `<div class="mh-st mt">🔧 Монтаж: <b>${fmtDay(c.mountDate)}${c.mountTime ? ' в ' + esc(c.mountTime) + (c.raw.mount_dur ? '–' + fmtTime(new Date(new Date(c.raw.mount_at).getTime() + c.raw.mount_dur * 6e4).toISOString()) : '') : ''}${c.raw.mount_team ? ' · ' + esc(teamName(c.raw.mount_team)) : ''}</b>${c.raw.mount_done_at ? ' · ✅ сделан' : ''}</div>`
       : c.raw.status === 'deal'
       ? `<div class="mh-st ok">📄 Договор оформлен${c.raw.amount ? ': <b>' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸</b>' : ''}${c.nextDate ? ' · замер ' + fmtDay(c.nextDate) : ''}</div>`
       : c.raw.status === 'measure'
@@ -2898,10 +2899,13 @@ button:disabled{opacity:.55}
     let el = document.getElementById('qmSheet'); if (el) el.remove();
     el = document.createElement('div'); el.id = 'qmSheet';
     const d0 = c.mountDate || addDays(1), t0 = c.mountTime || '10:00';
+    let dur = +c.raw.mount_dur || Math.min(480, Math.max(120, Math.ceil((Number(c.raw.area_m2) || 30) / 12) * 60));
+    dur = [60, 120, 180, 240, 360, 480].reduce((a, b) => Math.abs(b - dur) < Math.abs(a - dur) ? b : a);
     el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">${esc(c.name)}</div><div class="qm-s">Выберите день и время монтажа. Клиент будет во вкладке «🔧 Монтаж назначен».</div>
       <div class="qm-chips"><button type="button" data-d="0">Сегодня</button><button type="button" data-d="1">Завтра</button><button type="button" data-d="2">Послезавтра</button></div>
       <input type="date" id="qmDate" value="${d0}"><input type="time" id="qmTime" value="${t0}" step="1800">
       <div class="qm-s" style="margin-top:8px">Бригада:</div><div class="qm-team">${TEAMS.map(tm => `<button type="button" data-team="${tm.id}" class="${+c.raw.mount_team === tm.id ? 'on' : ''}">${esc(tm.name)}</button>`).join('') || '<div class="qm-s">Сначала добавьте бригаду: «🔗 Бригады и коды»</div>'}</div>
+      <div class="qm-s" style="margin-top:8px">Сколько времени займёт (примерно):</div><div class="qm-team qm-dur">${[[60,'1 ч'],[120,'2 ч'],[180,'3 ч'],[240,'4 ч'],[360,'6 ч'],[480,'Весь день']].map(([m,t]) => `<button type="button" data-dur="${m}" class="${m === dur ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div class="qm-busy" id="qmBusy"></div>
       <button type="button" class="qm-go" id="qmGo">🔧 Назначить монтаж</button>
       ${c.raw.mount_at ? '<button type="button" class="qm-lost" id="qmOff">Снять монтаж</button>' : ''}<button type="button" class="qm-x" id="qmX">Отмена</button></div>`;
@@ -2911,7 +2915,7 @@ button:disabled{opacity:.55}
     el.querySelector('.qm-chips').onclick = e => { const b = e.target.closest('[data-d]'); if (b) el.querySelector('#qmDate').value = addDays(+b.dataset.d); };
     let team = +c.raw.mount_team || 0;
     // занятость выбранной бригады: полоса на 7 дней + список монтажей на выбранный день
-    const teamJobs = () => LEADS.filter(l => +l.mount_team === team && l.mount_at && !l.mount_done_at && l.status !== 'lost' && l.id !== id).map(l => ({ id: l.id, day: new Date(l.mount_at).toLocaleDateString('sv-SE', tz), time: fmtTime(l.mount_at), at: new Date(l.mount_at).getTime(), place: [l.district, l.address].filter(Boolean).join(', ') }));
+    const teamJobs = () => LEADS.filter(l => +l.mount_team === team && l.mount_at && !l.mount_done_at && l.status !== 'lost' && l.id !== id).map(l => ({ id: l.id, day: new Date(l.mount_at).toLocaleDateString('sv-SE', tz), time: fmtTime(l.mount_at), at: new Date(l.mount_at).getTime(), dur: (+l.mount_dur || 180) * 6e4, end: fmtTime(new Date(new Date(l.mount_at).getTime() + (+l.mount_dur || 180) * 6e4).toISOString()), place: [l.district, l.address].filter(Boolean).join(', ') }));
     const drawBusy = () => {
       const box = el.querySelector('#qmBusy');
       if (!team) { box.innerHTML = '<div class="qm-s">Выберите бригаду, и здесь покажется, когда она свободна.</div>'; return; }
@@ -2920,9 +2924,10 @@ button:disabled{opacity:.55}
         return `<button type="button" data-bd="${d}" class="${n ? 'busy' : 'free'}${d === sel ? ' sel' : ''}"><b>${wd}</b><i>${dm}</i><span>${n ? n + ' монт.' : 'свободно'}</span></button>`; }).join('');
       const day = jobs.filter(j => j.day === sel).sort((a, b) => a.at - b.at);
       box.innerHTML = `<div class="qm-s"><b>${esc(teamName(team))}</b>: занятость на неделю</div><div class="qm-strip">${strip}</div>` +
-        (day.length ? `<div class="qm-day busy">На ${esc(fmtDate(sel))} занято:<br>${day.map(j => '🕒 ' + j.time + (j.place ? ' · ' + esc(j.place) : '')).join('<br>')}</div>` : `<div class="qm-day free">✅ На ${esc(fmtDate(sel))} бригада свободна</div>`);
+        (day.length ? `<div class="qm-day busy">На ${esc(fmtDate(sel))} занято:<br>${day.map(j => '🕒 ' + j.time + '–' + j.end + (j.place ? ' · ' + esc(j.place) : '')).join('<br>')}</div>` : `<div class="qm-day free">✅ На ${esc(fmtDate(sel))} бригада свободна</div>`);
     };
-    el.querySelector('.qm-team').onclick = e => { const b = e.target.closest('[data-team]'); if (!b) return; team = +b.dataset.team; el.querySelectorAll('.qm-team button').forEach(x => x.classList.toggle('on', x === b)); drawBusy(); };
+    el.querySelector('.qm-dur').onclick = e => { const b = e.target.closest('[data-dur]'); if (!b) return; dur = +b.dataset.dur; el.querySelectorAll('.qm-dur button').forEach(x => x.classList.toggle('on', x === b)); };
+    el.querySelector('.qm-team:not(.qm-dur)').onclick = e => { const b = e.target.closest('[data-team]'); if (!b) return; team = +b.dataset.team; el.querySelectorAll('.qm-team:not(.qm-dur) button').forEach(x => x.classList.toggle('on', x === b)); drawBusy(); };
     el.querySelector('#qmBusy').onclick = e => { const b = e.target.closest('[data-bd]'); if (!b) return; el.querySelector('#qmDate').value = b.dataset.bd; drawBusy(); };
     el.querySelector('#qmDate').addEventListener('change', drawBusy);
     el.querySelector('.qm-chips').addEventListener('click', () => setTimeout(drawBusy, 0));
@@ -2930,13 +2935,13 @@ button:disabled{opacity:.55}
     el.querySelector('#qmGo').onclick = () => {
       if (!team) { toast('Выберите бригаду'); return; }
       const d = el.querySelector('#qmDate').value || addDays(1), t = el.querySelector('#qmTime').value || '10:00';
-      { const want = new Date(d + 'T' + t + ':00+05:00').getTime(), near = teamJobs().find(j => Math.abs(j.at - want) < 2 * 3600e3);
+      { const want = new Date(d + 'T' + t + ':00+05:00').getTime(), near = teamJobs().find(j => want < j.at + j.dur && want + dur * 6e4 > j.at);
         if (near && !confirm(teamName(team) + ' уже занята: ' + near.time + (near.place ? ' · ' + near.place : '') + '.\nВсё равно назначить на ' + t + '?')) return; }
       close();
       mSub = 'mount';
-      save(id, { mount_at: d + 'T' + t + ':00+05:00', mount_team: team, bot_on: false }, 'Монтаж: ' + fmtDate(d) + ' в ' + t + ', ' + teamName(team));
+      save(id, { mount_at: d + 'T' + t + ':00+05:00', mount_team: team, mount_dur: dur, bot_on: false }, 'Монтаж: ' + fmtDate(d) + ' в ' + t + ', ' + teamName(team));
     };
-    const off = el.querySelector('#qmOff'); if (off) off.onclick = () => { if (!confirm('Снять монтаж у клиента?')) return; close(); save(id, { mount_at: null, mount_team: null }, 'Монтаж снят'); };
+    const off = el.querySelector('#qmOff'); if (off) off.onclick = () => { if (!confirm('Снять монтаж у клиента?')) return; close(); save(id, { mount_at: null, mount_team: null, mount_dur: null }, 'Монтаж снят'); };
   }
   $('#newClientFab').onclick = openNewSheet;
   $('#aiFab').onclick = openAiChat;

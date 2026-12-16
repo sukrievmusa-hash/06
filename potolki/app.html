@@ -2915,12 +2915,14 @@ button:disabled{opacity:.55}
     el.querySelector('.qm-chips').onclick = e => { const b = e.target.closest('[data-d]'); if (b) el.querySelector('#qmDate').value = addDays(+b.dataset.d); };
     let team = +c.raw.mount_team || 0;
     // занятость выбранной бригады: полоса на 7 дней + список монтажей на выбранный день
-    const teamJobs = () => LEADS.filter(l => +l.mount_team === team && l.mount_at && !l.mount_done_at && l.status !== 'lost' && l.id !== id).map(l => ({ id: l.id, day: new Date(l.mount_at).toLocaleDateString('sv-SE', tz), time: fmtTime(l.mount_at), at: new Date(l.mount_at).getTime(), dur: (+l.mount_dur || 180) * 6e4, end: (+l.mount_dur || 180) >= 1440 ? 'до ' + fmtDate(new Date(new Date(l.mount_at).getTime() + (+l.mount_dur) * 6e4 - 1).toLocaleDateString('sv-SE', tz)) : fmtTime(new Date(new Date(l.mount_at).getTime() + (+l.mount_dur || 180) * 6e4).toISOString()), last: new Date(new Date(l.mount_at).getTime() + (+l.mount_dur || 180) * 6e4 - 1).toLocaleDateString('sv-SE', tz), place: [l.district, l.address].filter(Boolean).join(', ') }));
+    const dayPlus = (d, n) => new Date(new Date(d + 'T12:00:00Z').getTime() + n * 864e5).toISOString().slice(0, 10);
+    const lastDayOf = (day, at, m) => m >= 1440 ? dayPlus(day, Math.ceil(m / 1440) - 1) : new Date(at + m * 6e4 - 1).toLocaleDateString('sv-SE', tz);
+    const teamJobs = () => LEADS.filter(l => +l.mount_team === team && l.mount_at && !l.mount_done_at && l.status !== 'lost' && l.id !== id).map(l => ({ id: l.id, day: new Date(l.mount_at).toLocaleDateString('sv-SE', tz), time: fmtTime(l.mount_at), at: new Date(l.mount_at).getTime(), dur: (+l.mount_dur || 180) * 6e4, end: (+l.mount_dur || 180) >= 1440 ? 'до ' + fmtDate(lastDayOf(new Date(l.mount_at).toLocaleDateString('sv-SE', tz), 0, +l.mount_dur)) : fmtTime(new Date(new Date(l.mount_at).getTime() + (+l.mount_dur || 180) * 6e4).toISOString()), last: lastDayOf(new Date(l.mount_at).toLocaleDateString('sv-SE', tz), new Date(l.mount_at).getTime(), +l.mount_dur || 180), place: [l.district, l.address].filter(Boolean).join(', ') }));
     const drawBusy = () => {
       const box = el.querySelector('#qmBusy');
       if (!team) { box.innerHTML = '<div class="qm-s">Выберите бригаду, и здесь покажется, когда она свободна.</div>'; return; }
       const jobs = teamJobs(), sel = el.querySelector('#qmDate').value;
-      const tt = el.querySelector('#qmTime').value || '10:00', st = new Date(sel + 'T' + tt + ':00+05:00').getTime(), lastSel = new Date(st + dur * 6e4 - 1).toLocaleDateString('sv-SE', tz);
+      const tt = el.querySelector('#qmTime').value || '10:00', st = new Date(sel + 'T' + tt + ':00+05:00').getTime(), lastSel = lastDayOf(sel, st, dur);
       const mine = d => d >= sel && d <= lastSel;
       const strip = Array.from({ length: 14 }, (_, k) => k).map(k => { const d = addDays(k), n = jobs.filter(j => j.day <= d && j.last >= d).length, dt = new Date(d + 'T12:00:00Z'); const wd = dt.toLocaleDateString('ru-RU', { weekday: 'short', timeZone: 'UTC' }), dm = dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'numeric', timeZone: 'UTC' });
         return `<button type="button" data-bd="${d}" class="${n ? 'busy' : 'free'}${d === sel ? ' sel' : ''}${mine(d) ? (n ? ' mine bad' : ' mine') : ''}"><b>${wd}</b><i>${dm}</i><span>${mine(d) ? (n ? '⚠️ занято' : 'ваш') : n ? n + ' монт.' : 'свободно'}</span></button>`; }).join('');
@@ -2941,7 +2943,7 @@ button:disabled{opacity:.55}
     el.querySelector('#qmGo').onclick = () => {
       if (!team) { toast('Выберите бригаду'); return; }
       const d = el.querySelector('#qmDate').value || addDays(1), t = el.querySelector('#qmTime').value || '10:00';
-      { const want = new Date(d + 'T' + t + ':00+05:00').getTime(), near = teamJobs().find(j => want < j.at + j.dur && want + dur * 6e4 > j.at);
+      { const want = new Date(d + 'T' + t + ':00+05:00').getTime(), lastN = lastDayOf(d, want, dur), near = teamJobs().find(j => (dur >= 1440 || j.dur >= 6e4 * 1440) ? (j.day <= lastN && j.last >= d) : (want < j.at + j.dur && want + dur * 6e4 > j.at));
         if (near && !confirm(teamName(team) + ' уже занята: ' + near.time + (near.place ? ' · ' + near.place : '') + '.\nВсё равно назначить на ' + t + '?')) return; }
       close();
       mSub = 'mount';

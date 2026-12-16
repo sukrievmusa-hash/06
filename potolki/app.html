@@ -350,6 +350,8 @@ button{cursor:pointer}
 .mh-btn2.ok{font-weight:700}
 .qm-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:80}
 .qm-box{position:fixed;left:0;right:0;bottom:0;z-index:81;background:var(--surface);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-width:560px;margin:0 auto}
+.qm-box{max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}.qm-box>*{flex-shrink:0;min-width:0}.qm-box input,.qm-box select{max-width:100%;width:100%;box-sizing:border-box}.qm-cust input{width:80px}.qm-chips{flex-wrap:wrap}.qm-chips button{min-width:0}.qm-strip>*,.qm-team>*{min-width:0}
+html,body{overflow-x:hidden;max-width:100%}img,video{max-width:100%}.mh-st,.qm-day,.qm-t,.qm-s{overflow-wrap:anywhere}
 .qm-t{font-size:18px;font-weight:700}.qm-s{font-size:13px;opacity:.7}
 .qm-chips{display:flex;gap:8px}.qm-chips button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
 #qmDate,#qmTime{height:46px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}

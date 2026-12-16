@@ -33,7 +33,7 @@ button{cursor:pointer}
 .cnt{display:inline-block;margin-top:3px;font-size:12px;color:var(--mute);background:var(--bg-card);border:1px solid var(--line);padding:2px 8px;border-radius:6px}
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:1;min-width:fit-content;padding:9px 10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--line);color:var(--mute);font-size:13px;font-weight:500;text-align:center;white-space:nowrap}
+.tab{flex:1;min-width:fit-content;padding:9px 8px;border-radius:10px;background:var(--bg-card);border:1px solid var(--line);color:var(--mute);font-size:13px;font-weight:500;text-align:center;white-space:nowrap}
 .tab.on{background:var(--white);border-color:var(--white);color:var(--dark);font-weight:600}
 /* лента */
 .main{flex:1;padding:14px 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
@@ -64,7 +64,7 @@ button{cursor:pointer}
 .note .x{margin-left:auto;height:28px;min-width:28px;border-radius:8px;border:1px solid var(--line-2);background:transparent;color:var(--mute);font-size:13px}
 .contact{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:12px;background:var(--bg-btn);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;margin-bottom:10px}
 .second{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.second button{padding:11px 8px;border-radius:12px;background:transparent;border:1px solid var(--line-2);color:var(--mute);font-size:13px;font-weight:600}
+.second button{white-space:nowrap;padding:11px 6px;border-radius:12px;background:transparent;border:1px solid var(--line-2);color:var(--mute);font-size:13px;font-weight:600}
 .step{width:100%;padding:14px 16px;border-radius:12px;font-size:15px;font-weight:700;border:0;display:flex;align-items:center;justify-content:center;gap:8px}
 .step.s0,.step.s2{background:var(--white);color:var(--dark)}
 .step.s1{background:#323640;border:1px solid #4D5361;color:#fff}
@@ -118,6 +118,8 @@ button{cursor:pointer}
 /* отклик на нажатие */
 button:not(:disabled),.map,.contact{transition:transform .1s ease,filter .12s ease,background-color .15s}
 button:not(:disabled):active,button.tap:not(:disabled),.map:active,.map.tap,.contact:active,.contact.tap{transform:scale(.95);filter:brightness(1.3)}
+@media(max-width:380px){.tab{font-size:12px;padding:8px 6px}.second button{font-size:12px}.addr h2{font-size:17px}.time{font-size:22px}}
+html,body{overflow-x:hidden}
 </style>
 </head>
 <body>

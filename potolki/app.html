@@ -635,6 +635,19 @@ button{cursor:pointer}
   display:grid;
   place-items:center;
 }
+.new-fab{
+  width:58px;
+  height:58px;
+  border-radius:50%;
+  border:0;
+  background:var(--accent);
+  color:var(--accent-ink);
+  box-shadow:0 8px 22px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.06) inset;
+  display:grid;
+  place-items:center;
+  transition:transform .12s;
+}
+.new-fab:active{transform:scale(.92)}
 .wa-main-fab{
   width:54px;
   height:54px;
@@ -1336,6 +1349,9 @@ button{cursor:pointer}
 
 <!-- Floating Action Buttons -->
 <div class="fab-stack">
+  <button type="button" class="new-fab" id="newClientFab" aria-label="Клиент по сарафанному радио" title="Клиент по сарафанному радио">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
   <button type="button" class="wa-main-fab" id="nextUrgentFab" aria-label="Все чаты: история и что говорит бот">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="14"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
   </button>
@@ -1789,13 +1805,13 @@ button{cursor:pointer}
     if (ROLE !== 'owner') { toast('Включать бота для отдельных клиентов может только владелец'); return; }
     selMode = true; SEL.clear(); if (id) SEL.add(id);
     $('#selTop').classList.remove('hidden'); $('#selBar').classList.remove('hidden');
-    $('#aiFab').style.display = $('#funFab').style.display = $('#nextUrgentFab').style.display = 'none';
+    $('#aiFab').style.display = $('#funFab').style.display = $('#nextUrgentFab').style.display = $('#newClientFab').style.display = 'none';
     selUpdate(); render();
   }
   function selExit() {
     selMode = false; SEL.clear();
     $('#selTop').classList.add('hidden'); $('#selBar').classList.add('hidden');
-    $('#aiFab').style.display = $('#funFab').style.display = $('#nextUrgentFab').style.display = '';
+    $('#aiFab').style.display = $('#funFab').style.display = $('#nextUrgentFab').style.display = $('#newClientFab').style.display = '';
     render();
   }
   function selToggle(id) { if (SEL.has(id)) SEL.delete(id); else SEL.add(id); selUpdate(); render(); }
@@ -1963,7 +1979,7 @@ button{cursor:pointer}
     const mountSecL = teamBar + (mountShown.length ? mountShown.map(mountHtml).join('') : '<div class="fn-row"><span>Монтажей пока нет</span></div>');
     if (mSub === 'deal' && !dealList.length && measList.length) mSub = 'need';
     const seg = `<div class="mh-seg"><button type="button" data-msub="need" class="${mSub === 'need' ? 'on' : ''}">📍 Нужен замер · ${measList.length}</button><button type="button" data-msub="deal" class="d ${mSub === 'deal' ? 'on' : ''}">📄 Договор оформлен · ${dealList.length}</button><button type="button" data-msub="mount" class="mt ${mSub === 'mount' ? 'on' : ''}">🔧 Монтаж назначен · ${mountList.length}</button></div>`;
-    const measSec = `<button type="button" class="mh-add" data-m-new="1">➕ Клиент по сарафанному радио</button>` + seg + (mSub === 'mount' ? mountSecL : mSub === 'deal' ? dealSecL : (todayN ? `<h2 class="mh-h mh-hm"><span class="mh-today" style="margin-left:0">на сегодня: ${todayN}</span></h2>` : '') + needSec);
+    const measSec = seg + (mSub === 'mount' ? mountSecL : mSub === 'deal' ? dealSecL : (todayN ? `<h2 class="mh-h mh-hm"><span class="mh-today" style="margin-left:0">на сегодня: ${todayN}</span></h2>` : '') + needSec);
     const helpSec = hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : '';
     const hIdSet = new Set(hList.map(c => c.id));
     const lastT = c => String((c.raw.last && c.raw.last.created_at) || c.raw.last_at || '');
@@ -2848,6 +2864,7 @@ button{cursor:pointer}
     };
     const off = el.querySelector('#qmOff'); if (off) off.onclick = () => { if (!confirm('Снять монтаж у клиента?')) return; close(); save(id, { mount_at: null, mount_team: null }, 'Монтаж снят'); };
   }
+  $('#newClientFab').onclick = openNewSheet;
   $('#aiFab').onclick = openAiChat;
   // Воронка за сегодня: клиенты с активностью в чате сегодня (last_at) и их группа по ИИ
   function openFunnelToday() {

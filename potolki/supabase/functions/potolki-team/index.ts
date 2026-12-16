@@ -37,9 +37,10 @@ Deno.serve(async (req) => {
         const p: Record<string, unknown> = { updated_at: new Date().toISOString() };
         if (b.name !== undefined) { const n = String(b.name).trim().slice(0, 60); if (!n) return json({ error: "Введите название" }, 400); p.name = n; }
         if (b.regen) p.code = newCode();
+        if (b.phone !== undefined) { let d = String(b.phone || "").replace(/\D/g, ""); if (d.length === 11 && d[0] === "8") d = "7" + d.slice(1); if (d.length === 10) d = "7" + d; if (d && !(d.length === 11 && d[0] === "7")) return json({ error: "Номер в формате +7 7XX XXX XX XX" }, 400); p.phone = d || null; }
         const { error } = await sb.from("potolki_teams").update(p).eq("id", id); if (error) throw error;
       }
-      const { data: teams } = await sb.from("potolki_teams").select("id,name,code").order("id");
+      const { data: teams } = await sb.from("potolki_teams").select("id,name,code,phone").order("id");
       return json({ teams });
     }
     // --- бригада ---

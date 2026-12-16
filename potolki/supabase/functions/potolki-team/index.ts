@@ -75,9 +75,13 @@ Deno.serve(async (req) => {
     }
     const from = new Date(Date.now() - 14 * 864e5).toISOString();
     const { data: jobs } = await sb.from("potolki_leads")
-      .select("id,name,phone,district,address,mount_at,mount_dur,mount_done_at,status,crew_status,crew_note,crew_at")
+      .select("id,name,phone,district,address,mount_at,mount_dur,mount_done_at,status,crew_status,crew_note,crew_at,area_m2,area_text,stage,note,amount,estimator_id")
       .eq("mount_team", team.id).not("mount_at", "is", null).neq("status", "lost").gte("mount_at", from)
       .order("mount_at", { ascending: true }).limit(200);
+    const eids = [...new Set((jobs || []).map((j: any) => j.estimator_id).filter(Boolean))];
+    const { data: ests } = eids.length ? await sb.from("potolki_estimators").select("id,name").in("id", eids) : { data: [] };
+    const en = new Map((ests || []).map((e: any) => [e.id, e.name]));
+    for (const j of (jobs || []) as any[]) { j.estimator = en.get(j.estimator_id) || null; delete j.estimator_id; }
     return json({ team, jobs: jobs || [] });
   } catch (e) { return json({ error: e instanceof Error ? e.message : String(e) }, 400); }
 });

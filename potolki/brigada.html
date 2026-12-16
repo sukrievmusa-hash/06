@@ -75,6 +75,29 @@ button{cursor:pointer}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--dim);margin-top:4px}
 .foot div{display:flex;gap:6px}
 .foot button{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg-card);color:var(--mute);font-size:13px}
+/* что делать, оплата, клиент, подробнее */
+.scope{background:var(--bg-inner);border:1px solid #25282E;border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px;line-height:1.45;color:#E5E7EB}
+.scope b{color:#fff;font-weight:700}
+.scope .d{display:block;margin-top:4px;color:var(--mute);font-size:13px}
+.meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pay{display:inline-flex;align-items:center;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600;background:#25282F;border:1px solid #353942}
+.cli{font-size:14px;font-weight:500;color:var(--mute)}.cli b{color:var(--ink);font-weight:600}
+.more{width:100%;padding:9px 12px;margin-bottom:12px;border-radius:10px;background:transparent;border:1px dashed var(--line-2);color:var(--mute);font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:space-between}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.cgrid .contact{margin:0}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.spec{background:var(--bg-inner);border:1px solid #262930;border-radius:10px;padding:10px 12px}
+.spec i{display:block;font-style:normal;font-size:11px;color:var(--dim);margin-bottom:3px}.spec b{font-size:14px;font-weight:600}
+.chk{background:var(--bg-inner);border:1px solid #262930;border-radius:12px;padding:12px}
+.chk-t{font-size:12px;font-weight:600;color:var(--mute);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+.ci{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #22252B;font-size:14px;cursor:pointer}
+.ci:last-of-type{border-bottom:0}
+.cb{width:20px;height:20px;border-radius:6px;border:1.5px solid #4B515E;display:grid;place-items:center;flex-shrink:0;font-size:12px;font-weight:700}
+.ci.on .cb{background:var(--white);border-color:var(--white);color:var(--dark)}.ci.on span{text-decoration:line-through;color:var(--dim)}
+.ci .del{margin-left:auto;border:0;background:transparent;color:var(--dim);font-size:14px;padding:0 4px}
+.cadd{display:flex;gap:6px;margin-top:8px}.cadd input{flex:1;height:40px!important}.cadd button{padding:0 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-btn);font-weight:700}
+.mnote{background:#21242A;border-left:3px solid #6B7280;padding:10px 12px;border-radius:0 10px 10px 0;font-size:13px;line-height:1.45;color:#D1D5DB}
+.shd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}.shd small{display:block;font-size:13px;color:var(--mute);margin-top:2px;font-weight:400}
+.shd .xx{width:32px;height:32px;border-radius:8px;background:var(--bg-btn);border:1px solid var(--line);color:var(--mute);flex-shrink:0}
 /* шторка выбора */
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.72);display:flex;justify-content:center;align-items:flex-end}
 .sheet .box{width:100%;max-width:430px;background:#1A1C20;border-top:1px solid var(--line-2);border-radius:20px 20px 0 0;padding:12px 18px calc(24px + env(safe-area-inset-bottom));display:grid;gap:8px;max-height:88vh;overflow:auto}
@@ -176,14 +199,18 @@ button:not(:disabled):active,button.tap:not(:disabled),.map:active,.map.tap,.con
     const map = addr ? `<a class="map" href="https://2gis.kz/taraz/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener">📍 <span>2ГИС</span></a>` : '';
     const noteCls = l.crew_status === 'problem' ? 'bad' : 'warn';
     const note = !done && (l.crew_status === 'delayed' || l.crew_status === 'problem') ? `<div class="note ${noteCls}"><span>${l.crew_status === 'delayed' ? '⏰ Задерживаемся' : '⚠️'} ${esc(l.crew_note || '')}${l.crew_at ? ' · ' + timeOf(l.crew_at) : ''}</span><button class="x" data-clr="${l.id}" aria-label="Сбросить">✕</button></div>` : '';
+    const area = l.area_m2 ? Number(l.area_m2) + ' м²' : (l.area_text || '');
+    const what = [l.stage, l.note].filter(Boolean).map(esc).join(' · ');
+    const scope = area || what || l.mount_dur ? `<div class="scope">${area ? '<b>' + esc(area) + '</b>' : ''}${area && what ? ' · ' : ''}${what}${l.mount_dur ? `<span class="d">⏱ Примерно ${durTxt(l.mount_dur)}${end ? ' · до ' + end : ''}</span>` : ''}</div>` : '';
     const info = l.mount_dur ? `<div class="info"><span>⏱ Примерно <b>${durTxt(l.mount_dur)}</b>${end ? ' · до <b>' + end + '</b>' : ''}</span></div>` : '';
     const stepBtn = done ? `<button class="step s3" data-undo="${l.id}">${STEP[3][0]}</button>` : s === 2 ? `<button class="step s2" data-done="${l.id}">${STEP[2][0]}</button>` : `<button class="step s${s}" data-st="${STEP[s][1]}" data-id="${l.id}">${STEP[s][0]}</button>`;
     return `<article class="card ${done ? 'done' : s ? 'live' : ''} ${late ? 'late' : ''}">
       <div class="top"><div class="tm"><span class="time">${timeOf(l.mount_at)}${end ? '–' + end : ''}</span>${showDay ? `<span class="hint ${late ? 'late' : ''}">${late ? 'просрочено · ' : ''}${esc(dateTxt(l.mount_at))}</span>` : ''}</div><span class="st ${bc}">${bt}</span></div>
       <div class="addr"><h2>${esc(addr || 'Адрес не указан')}</h2>${map}</div>
-      ${info}${note}
-      ${l.name ? `<div class="hint" style="font-size:14px;margin-bottom:12px">Клиент: <b style="color:var(--ink)">${esc(l.name)}</b></div>` : ''}
-      ${dd.length >= 10 ? `<a class="contact" href="tel:+${dd}">📞 Позвонить</a>` : ''}
+      ${scope}${note}
+      <div class="meta">${l.amount ? `<span class="pay">Сумма: ${Number(l.amount).toLocaleString('ru-RU')} ₸</span>` : '<span></span>'}${l.name ? `<span class="cli">Клиент: <b>${esc(l.name)}</b></span>` : ''}</div>
+      <button class="more" data-more="${l.id}"><span>Подробнее о замере и материалах</span><span>›</span></button>
+      ${dd.length >= 10 ? `<div class="cgrid"><a class="contact" href="tel:+${dd}">📞 Позвонить</a><a class="contact" href="https://wa.me/${dd}" target="_blank" rel="noopener">💬 WhatsApp</a></div>` : ''}
       ${done ? '' : `<div class="second"><button data-sheet="delayed" data-id="${l.id}">⏰ Задерживаюсь</button><button data-sheet="problem" data-id="${l.id}">⚠️ Проблема</button></div>`}
       ${stepBtn}
     </article>`;
@@ -207,6 +234,31 @@ button:not(:disabled):active,button.tap:not(:disabled),.map:active,.map.tap,.con
       : `<div class="empty"><h3>На этот день выездов нет</h3><p>Новые объекты появятся здесь сразу после назначения владельцем.</p></div>`)
       + `<div class="foot"><span>Обновлено ${UPD}</span><div><button id="rf" aria-label="Обновить">⟳ Обновить</button><button id="lo">Выйти</button></div></div>`;
   }
+  const CK = 'potolki_team_chk';
+  const getChk = (l) => { let all = {}; try { all = JSON.parse(localStorage.getItem(CK) || '{}'); } catch (_) {} return all[l.id] || [{ t: 'Полотно' + (l.area_m2 ? ' ' + Number(l.area_m2) + ' м²' : ''), c: false }, { t: 'Профиль / багет', c: false }, { t: 'Светильники и платформы', c: false }, { t: 'Инструмент, стремянка, пушка', c: false }]; };
+  const setChk = (id, list) => { let all = {}; try { all = JSON.parse(localStorage.getItem(CK) || '{}'); } catch (_) {} all[id] = list; try { localStorage.setItem(CK, JSON.stringify(all)); } catch (_) {} };
+  function openMore(id) {
+    const l = JOBS.find(x => x.id === id); if (!l) return;
+    const addr = [l.district, l.address].filter(Boolean).join(', ') || 'Адрес не указан';
+    const el = document.createElement('div'); el.className = 'sheet';
+    let list = getChk(l);
+    const spec = (k, v) => `<div class="spec"><i>${k}</i><b>${esc(v || '—')}</b></div>`;
+    const draw = () => `<div class="box"><div class="grip"></div>
+      <div class="shd"><h3>${esc(addr)}<small>${esc([l.name, l.area_m2 ? Number(l.area_m2) + ' м²' : l.area_text, 'приезд к ' + timeOf(l.mount_at)].filter(Boolean).join(' · '))}</small></h3><button class="xx" data-x>✕</button></div>
+      <div class="specs">${spec('Площадь', l.area_m2 ? Number(l.area_m2) + ' м²' : l.area_text)}${spec('Стадия ремонта', l.stage)}${spec('Сколько займёт', l.mount_dur ? durTxt(l.mount_dur) : '')}${spec('Сумма', l.amount ? Number(l.amount).toLocaleString('ru-RU') + ' ₸' : '')}</div>
+      <div class="chk"><div class="chk-t">Взять со склада / проверить</div>${list.map((it, i) => `<div class="ci ${it.c ? 'on' : ''}" data-ci="${i}"><div class="cb">${it.c ? '✓' : ''}</div><span>${esc(it.t)}</span><button class="del" data-cd="${i}" aria-label="Убрать">✕</button></div>`).join('')}
+        <div class="cadd"><input id="cNew" placeholder="Добавить пункт"><button data-ca>＋</button></div></div>
+      ${l.note ? `<div class="mnote">${l.estimator ? 'Замерщик ' + esc(l.estimator) + ': ' : 'Заметка: '}${esc(l.note)}</div>` : ''}
+      <button class="cancel" data-x>Закрыть</button></div>`;
+    el.innerHTML = draw(); document.body.appendChild(el);
+    el.onclick = e => {
+      if (e.target === el || e.target.closest('[data-x]')) { el.remove(); return; }
+      let b;
+      if ((b = e.target.closest('[data-cd]'))) { list.splice(+b.dataset.cd, 1); setChk(id, list); el.innerHTML = draw(); return; }
+      if ((b = e.target.closest('[data-ca]'))) { const v = el.querySelector('#cNew').value.trim(); if (!v) return; list.push({ t: v.slice(0, 80), c: false }); setChk(id, list); el.innerHTML = draw(); return; }
+      if ((b = e.target.closest('[data-ci]'))) { const it = list[+b.dataset.ci]; it.c = !it.c; setChk(id, list); el.innerHTML = draw(); }
+    };
+  }
   function openSheet(kind, id) {
     const el = document.createElement('div'); el.className = 'sheet';
     const delays = ['на 30 минут', 'на 1 час', 'на 2 часа', 'на 1 день', 'на 2 дня'];
@@ -226,7 +278,8 @@ button:not(:disabled):active,button.tap:not(:disabled),.map:active,.map.tap,.con
     try { await call({ op: 'status', id, status, note }); toast('Отправлено владельцу'); await load(true); } catch (err) { toast(err.message); }
   }
   $('#list').addEventListener('click', async e => {
-    let b = e.target.closest('[data-st],[data-sheet],[data-clr]');
+    let b = e.target.closest('[data-more]'); if (b) { openMore(+b.dataset.more); return; }
+    b = e.target.closest('[data-st],[data-sheet],[data-clr]');
     if (b) { if (b.dataset.st) setStatus(+b.dataset.id, b.dataset.st, ''); else if (b.dataset.sheet) openSheet(b.dataset.sheet, +b.dataset.id); else if (confirm('Сбросить статус?')) setStatus(+b.dataset.clr, 'clear', ''); return; }
     if ((b = e.target.closest('#rf'))) { load(false); return; }
     if ((b = e.target.closest('#lo'))) { if (confirm('Выйти? Потом нужно будет снова ввести код.')) logout(); return; }
@@ -240,7 +293,7 @@ button:not(:disabled):active,button.tap:not(:disabled),.map:active,.map.tap,.con
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; TAB = b.dataset.tab; render(); window.scrollTo({ top: 0 }); });
   $('#lf').onsubmit = e => { e.preventDefault(); CODE = $('#code').value.trim(); if (!CODE) return; try { localStorage.setItem(KEY, CODE); } catch (_) {} $('#err').textContent = ''; load(false); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && CODE) load(true); });
-  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button,.map,.contact'); if (!b || b.disabled) return; b.classList.add('tap'); const t0 = Date.now(); const off = () => { setTimeout(() => b.classList.remove('tap'), Math.max(0, 160 - (Date.now() - t0))); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.removeEventListener(ev, off)); }; ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, off)); }, { passive: true });
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button,.map,.contact,.ci'); if (!b || b.disabled) return; b.classList.add('tap'); const t0 = Date.now(); const off = () => { setTimeout(() => b.classList.remove('tap'), Math.max(0, 160 - (Date.now() - t0))); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.removeEventListener(ev, off)); }; ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, off)); }, { passive: true });
   // «Назад»: не выходить сразу, а спросить повторным нажатием
   let exitAt = 0; const arm = () => { try { history.pushState({ g: 1 }, ''); } catch (_) {} };
   window.addEventListener('popstate', () => { if (Date.now() - exitAt < 2000) { history.back(); return; } exitAt = Date.now(); toast('Нажмите «Назад» ещё раз, чтобы выйти'); arm(); });

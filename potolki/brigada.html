@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Бригада · монтажи</title>
-<meta name="theme-color" content="#0b141a">
+<meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,55 +12,89 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" type="image/png" href="favicon.png?v=3">
 <style>
-:root{color-scheme:dark;--bg:#0b141a;--surface:#111b21;--surface-2:#202c33;--ink:#e9edef;--mute:#8696a0;--line:#2a3942;--accent:#00a884;--accent-ink:#062820;--late:#f15c6d;--blue:#53bdeb}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+:root{color-scheme:dark;--bg-outer:#0B0C0E;--bg-app:#121315;--bg-card:#1C1E22;--bg-inner:#15171A;--bg-btn:#272A30;--bg-btn-hover:#32363E;--line:#2C2F36;--line-2:#3E424C;--ink:#F3F4F6;--mute:#9CA3AF;--dim:#6B7280;--white:#E5E7EB;--dark:#111827;--late:#F87171;--warn:#FBBF24}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg-outer)}
+body{color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;display:flex;justify-content:center;min-height:100vh;overscroll-behavior-y:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
-.top h1{font-size:18px;margin:0;flex:1;font-weight:800}
-.top small{display:block;font-size:12px;color:var(--mute);font-weight:500}
-.ib{height:40px;min-width:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:15px}
-.wrap{max-width:560px;margin:0 auto;padding:8px 12px}
-.gt{margin:16px 4px 8px;font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.gt.late{color:var(--late)}.gt.today{color:var(--accent)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
-.card.late{border-color:#f15c6d88}.card.today{border-color:#00a88488}.card.done{opacity:.6}
-.when{font-size:20px;font-weight:800}
-.when span{font-size:14px;font-weight:600;color:var(--mute);margin-left:6px}
-.ad{font-size:18px;font-weight:700;margin-top:6px;word-break:break-word}.ad a{color:var(--ink);text-decoration:none}
-.ln{color:var(--mute);font-size:14px;margin-top:4px;word-break:break-word}
-.ln a{color:var(--blue);text-decoration:none}
-.note{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);font-size:14px}
-.acts{display:flex;gap:8px;margin-top:12px}
-.acts a,.acts button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;text-decoration:none;font-weight:700;font-size:15px}
-.crew{margin-top:10px;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:600;background:#00a88422;display:flex;gap:8px;align-items:center}
-.crew.delayed{background:#e0a80022}.crew.problem{background:#f15c6d26}
-.crew .x{margin-left:auto;height:28px;min-width:28px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:13px}
-.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.acts2 button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-weight:700;font-size:14px}
-.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
-.sheet .box{width:100%;max-width:560px;margin:0 auto;background:var(--surface);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:8px}
-.sheet h3{margin:0 0 4px;font-size:18px}
-.sheet .opt{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-weight:700;font-size:16px}
+.frame{width:100%;max-width:430px;min-height:100vh;background:var(--bg-app);border-left:1px solid #202227;border-right:1px solid #202227;display:flex;flex-direction:column}
+@media(max-width:430px){.frame{border-left:0;border-right:0}}
+/* шапка */
+.hdr{position:sticky;top:0;z-index:20;background:rgba(18,19,21,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.id{display:flex;align-items:center;gap:10px}
+.badge-n{width:38px;height:38px;border-radius:10px;background:var(--bg-card);border:1px solid var(--line-2);display:grid;place-items:center;font-size:14px;font-weight:700;flex-shrink:0}
+.crew-t{font-size:18px;font-weight:700;line-height:1.2}
+.crew-s{font-size:13px;color:var(--mute);margin-top:2px}
+.dbox{text-align:right;flex-shrink:0}
+.dbox b{display:block;font-size:13px;font-weight:600}
+.cnt{display:inline-block;margin-top:3px;font-size:12px;color:var(--mute);background:var(--bg-card);border:1px solid var(--line);padding:2px 8px;border-radius:6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:fit-content;padding:9px 10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--line);color:var(--mute);font-size:13px;font-weight:500;text-align:center;white-space:nowrap}
+.tab.on{background:var(--white);border-color:var(--white);color:var(--dark);font-weight:600}
+/* лента */
+.main{flex:1;padding:14px 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.cap{font-size:12px;color:var(--dim);display:flex;justify-content:space-between}
+.card{background:var(--bg-card);border:1px solid var(--line);border-radius:16px;padding:16px;transition:opacity .2s,border-color .2s}
+.card.live{border-color:var(--line-2)}
+.card.late{border-color:#F8717166}
+.card.done{opacity:.62}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tm{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.time{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.card.done .time{text-decoration:line-through;color:var(--mute)}
+.hint{font-size:12px;color:var(--mute);font-weight:500}
+.hint.late{color:var(--late);font-weight:600}
+.st{font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#23262C;color:var(--mute);white-space:nowrap}
+.st.way{background:#2B2F37;border-color:#4B515E;color:var(--ink)}
+.st.work{background:var(--white);border-color:var(--white);color:var(--dark)}
+.st.warn{background:#3A2F12;border-color:#6B5518;color:var(--warn)}
+.st.bad{background:#3B1A1A;border-color:#6B2A2A;color:var(--late)}
+.st.ok{background:#1F2227;border-color:#2D3139}
+.addr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.addr h2{font-size:18px;font-weight:700;line-height:1.3;word-break:break-word}
+.map{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;background:var(--bg-btn);border:1px solid var(--line-2);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none}
+.info{background:var(--bg-inner);border:1px solid #25282E;border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px;color:#E5E7EB;display:grid;gap:4px}
+.info b{color:#fff}
+.note{margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#21242A;border-left:3px solid #6B7280;font-size:13px;line-height:1.45;color:#D1D5DB;display:flex;gap:8px;align-items:center}
+.note.warn{border-left-color:var(--warn)}.note.bad{border-left-color:var(--late)}
+.note .x{margin-left:auto;height:28px;min-width:28px;border-radius:8px;border:1px solid var(--line-2);background:transparent;color:var(--mute);font-size:13px}
+.contact{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:12px;background:var(--bg-btn);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;margin-bottom:10px}
+.second{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.second button{padding:11px 8px;border-radius:12px;background:transparent;border:1px solid var(--line-2);color:var(--mute);font-size:13px;font-weight:600}
+.step{width:100%;padding:14px 16px;border-radius:12px;font-size:15px;font-weight:700;border:0;display:flex;align-items:center;justify-content:center;gap:8px}
+.step.s0,.step.s2{background:var(--white);color:var(--dark)}
+.step.s1{background:#323640;border:1px solid #4D5361;color:#fff}
+.step.s3{background:#21242A;border:1px solid var(--line);color:var(--mute);font-weight:600}
+.empty{text-align:center;padding:40px 20px;background:var(--bg-card);border:1px solid var(--line);border-radius:16px}
+.empty h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.empty p{font-size:13px;color:var(--mute)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--dim);margin-top:4px}
+.foot div{display:flex;gap:6px}
+.foot button{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg-card);color:var(--mute);font-size:13px}
+/* шторка выбора */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.72);display:flex;justify-content:center;align-items:flex-end}
+.sheet .box{width:100%;max-width:430px;background:#1A1C20;border-top:1px solid var(--line-2);border-radius:20px 20px 0 0;padding:12px 18px calc(24px + env(safe-area-inset-bottom));display:grid;gap:8px;max-height:88vh;overflow:auto}
+.sheet .grip{width:38px;height:4px;border-radius:2px;background:#3D424D;margin:0 auto 8px}
+.sheet h3{font-size:17px;font-weight:700;margin-bottom:4px}
+.sheet .opt{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg-btn);font-weight:600;font-size:15px}
 .sheet .cancel{min-height:44px;border-radius:12px;border:0;background:transparent;color:var(--mute);font-size:15px}
-.sheet input{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);padding:0 12px;font-size:16px}
-.acts .ok{flex:2;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.acts .undo{flex:2}
-.empty{text-align:center;color:var(--mute);padding:40px 16px}
-.login{min-height:100vh;display:grid;place-items:center;padding:20px}
-.login form{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(380px,100%);display:grid;gap:14px}
-.login h2{margin:0;font-size:20px}
-.login p{margin:0;color:var(--mute);font-size:14px}
-.inp{height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);padding:0 14px;font-size:20px;letter-spacing:.15em;text-align:center}
-.go{height:52px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:16px}
+.sheet input{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg-inner);padding:0 12px;font-size:16px}
+/* вход */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;width:100%}
+.login form{background:var(--bg-card);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(380px,100%);display:grid;gap:14px}
+.login h2{font-size:20px}
+.login p{color:var(--mute);font-size:14px}
+.inp{height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg-inner);padding:0 14px;font-size:20px;letter-spacing:.15em;text-align:center}
+.go{height:52px;border:0;border-radius:12px;background:var(--white);color:var(--dark);font-weight:800;font-size:16px}
 .err{color:var(--late);min-height:1.3em;font-weight:600;font-size:14px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:9;font-size:14px}
-button:not(:disabled),.acts a,.acts2 button{transition:transform .1s ease,filter .12s ease}
-button:not(:disabled):active,button.tap:not(:disabled),.acts a:active,.acts a.tap{transform:scale(.94);filter:brightness(1.3)}
-.go:active,.go.tap{transform:scale(.97)}
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--white);color:var(--dark);padding:11px 18px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,.55);z-index:60;max-width:92vw;text-align:center}
+/* отклик на нажатие */
+button:not(:disabled),.map,.contact{transition:transform .1s ease,filter .12s ease,background-color .15s}
+button:not(:disabled):active,button.tap:not(:disabled),.map:active,.map.tap,.contact:active,.contact.tap{transform:scale(.95);filter:brightness(1.3)}
 </style>
 </head>
 <body>
@@ -73,9 +107,15 @@ button:not(:disabled):active,button.tap:not(:disabled),.acts a:active,.acts a.ta
     <button class="go" type="submit">Войти</button>
   </form>
 </div>
-<div id="app" class="hidden">
-  <div class="top"><h1 id="tn">Бригада<small id="upd"></small></h1><button class="ib" id="rf" aria-label="Обновить">⟳</button><button class="ib" id="lo" aria-label="Выйти">Выйти</button></div>
-  <div class="wrap" id="list"></div>
+<div class="frame hidden" id="app">
+  <header class="hdr">
+    <div class="hdr-top">
+      <div class="id"><div class="badge-n" id="hn">№</div><div><div class="crew-t" id="ht">Бригада</div><div class="crew-s" id="hs">Кабинет монтажника</div></div></div>
+      <div class="dbox"><b id="hd"></b><span class="cnt" id="hc"></span></div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </header>
+  <main class="main" id="list"></main>
 </div>
 <script>
 (() => {
@@ -87,11 +127,12 @@ button:not(:disabled):active,button.tap:not(:disabled),.acts a:active,.acts a.ta
   const dayOf = iso => new Date(iso).toLocaleDateString('sv-SE', tz);
   const addDays = d => new Date(Date.now() + 5 * 3600e3 + d * 86400e3).toISOString().slice(0, 10);
   const timeOf = iso => new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', ...tz });
-  const dateTxt = iso => new Date(iso).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long', ...tz });
+  const dateTxt = iso => new Date(iso).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short', ...tz });
+  const durTxt = m => m >= 1440 ? (m % 10080 === 0 ? m / 10080 + ' нед.' : Math.round(m / 1440) + ' дн.') : m >= 60 ? Math.floor(m / 60) + ' ч' + (m % 60 ? ' ' + m % 60 + ' мин' : '') : m + ' мин';
   let CODE = new URLSearchParams(location.search).get('k') || '';
   try { if (CODE) localStorage.setItem(KEY, CODE); else CODE = localStorage.getItem(KEY) || ''; } catch (e) {}
   if (location.search) history.replaceState(null, '', location.pathname);
-  let JOBS = [], timer = null;
+  let JOBS = [], TEAM = null, timer = null, TAB = 'today', UPD = '';
   function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
   async function call(body) {
     const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: CODE, ...body }) });
@@ -100,55 +141,77 @@ button:not(:disabled):active,button.tap:not(:disabled),.acts a:active,.acts a.ta
     if (!r.ok || j.error) throw new Error(j.error || 'Ошибка');
     return j;
   }
-  function logout() { try { localStorage.removeItem(KEY); } catch (e) {} CODE = ''; clearInterval(timer); $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); }
+  function logout() { try { localStorage.removeItem(KEY); } catch (e) {} CODE = ''; clearInterval(timer); timer = null; $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); }
   async function load(quiet) {
     try {
       const j = await call({});
       $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
-      $('#tn').firstChild.textContent = '🔧 ' + j.team.name;
-      $('#upd').textContent = 'обновлено ' + timeOf(new Date().toISOString());
+      TEAM = j.team; UPD = timeOf(new Date().toISOString());
       document.title = j.team.name + ' · монтажи';
       JOBS = j.jobs; render();
       if (!timer) timer = setInterval(() => load(true), 60000);
     } catch (e) { if (!quiet) { $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); $('#err').textContent = e.message; } }
   }
-  const ST = { enroute: ['🚗', 'Выехали'], arrived: ['📍', 'На месте'], delayed: ['⏰', 'Задерживаемся'], problem: ['⚠️', 'Проблема'] };
+  // состояние монтажа: s0 — следующий, s1 — выехали, s2 — на месте, s3 — готово
+  const stage = l => l.mount_done_at ? 3 : l.crew_status === 'enroute' ? 1 : l.crew_status === 'arrived' ? 2 : 0;
+  const STEP = [['🚗 Выехал на объект', 'enroute'], ['📍 На месте · Начать монтаж', 'arrived'], ['✅ Монтаж завершён', 'done'], ['↩ Вернуть в работу', 'undo']];
   function badge(l) {
-    if (!l.crew_status || l.mount_done_at) return '';
-    const [ic, t] = ST[l.crew_status] || ['', ''];
-    return `<div class="crew ${l.crew_status}">${ic} ${t}${l.crew_note ? ': ' + esc(l.crew_note) : ''}${l.crew_at ? ' · ' + timeOf(l.crew_at) : ''} <button class="x" data-clr="${l.id}" aria-label="Сбросить">✕</button></div>`;
+    if (l.mount_done_at) return ['Готово ✓', 'ok'];
+    switch (l.crew_status) {
+      case 'enroute': return ['В пути', 'way'];
+      case 'arrived': return ['В работе', 'work'];
+      case 'delayed': return ['Задерживаемся', 'warn'];
+      case 'problem': return ['Проблема', 'bad'];
+      default: return ['Следующий', ''];
+    }
   }
-  function card(l, cls) {
-    const d = String(l.phone || '').replace(/\D/g, '');
+  const keyOf = (l, td, tm) => { const d = dayOf(l.mount_at); if (l.mount_done_at) return d < td ? 'old' : d === td ? 'today' : d === tm ? 'tomorrow' : 'later'; return d <= td ? 'today' : d === tm ? 'tomorrow' : 'later'; };
+  function card(l, td, tm) {
+    const dd = String(l.phone || '').replace(/\D/g, '');
     const addr = [l.district, l.address].filter(Boolean).join(', ');
-    const map = addr ? `<a href="https://2gis.kz/taraz/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener">📍 ${esc(addr)}</a>` : '📍 адрес не указан';
-    const open = !l.mount_done_at;
-    return `<div class="card ${cls}">
-      <div class="when">${timeOf(l.mount_at)}${l.mount_dur && l.mount_dur < 1440 ? '–' + timeOf(new Date(new Date(l.mount_at).getTime() + l.mount_dur * 6e4).toISOString()) : ''}<span>${dateTxt(l.mount_at)}${l.mount_dur ? ' · ~' + (l.mount_dur >= 1440 ? (l.mount_dur % 10080 === 0 ? l.mount_dur / 10080 + ' нед.' : Math.round(l.mount_dur / 1440) + ' дн.') : l.mount_dur >= 60 ? Math.floor(l.mount_dur / 60) + ' ч' + (l.mount_dur % 60 ? ' ' + l.mount_dur % 60 + ' мин' : '') : l.mount_dur + ' мин') : ''}</span></div>
-      <div class="ad">${map}</div>
-      ${l.name ? `<div class="ln">${esc(l.name)}</div>` : ''}
-      ${badge(l)}
-      ${open ? `<div class="acts2"><button data-st="enroute" data-id="${l.id}">🚗 Выехал</button><button data-st="arrived" data-id="${l.id}">📍 На месте</button><button data-sheet="delayed" data-id="${l.id}">⏰ Задерживаюсь</button><button data-sheet="problem" data-id="${l.id}">⚠️ Проблема</button></div>` : ''}
-      <div class="acts">${d.length >= 10 ? `<a href="tel:+${d}" aria-label="Позвонить">📞</a>` : ''}
-      ${l.mount_done_at ? `<button class="undo" data-undo="${l.id}">↩ Не сделан</button>` : `<button class="ok" data-done="${l.id}">✅ Монтаж сделан</button>`}</div></div>`;
+    const done = !!l.mount_done_at, s = stage(l), late = !done && dayOf(l.mount_at) < td;
+    const [bt, bc] = badge(l);
+    const end = l.mount_dur && l.mount_dur < 1440 ? timeOf(new Date(new Date(l.mount_at).getTime() + l.mount_dur * 6e4).toISOString()) : '';
+    const showDay = TAB !== 'today' && TAB !== 'tomorrow' || late;
+    const map = addr ? `<a class="map" href="https://2gis.kz/taraz/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener">📍 <span>2ГИС</span></a>` : '';
+    const noteCls = l.crew_status === 'problem' ? 'bad' : 'warn';
+    const note = !done && (l.crew_status === 'delayed' || l.crew_status === 'problem') ? `<div class="note ${noteCls}"><span>${l.crew_status === 'delayed' ? '⏰ Задерживаемся' : '⚠️'} ${esc(l.crew_note || '')}${l.crew_at ? ' · ' + timeOf(l.crew_at) : ''}</span><button class="x" data-clr="${l.id}" aria-label="Сбросить">✕</button></div>` : '';
+    const info = l.mount_dur ? `<div class="info"><span>⏱ Примерно <b>${durTxt(l.mount_dur)}</b>${end ? ' · до <b>' + end + '</b>' : ''}</span></div>` : '';
+    const stepBtn = done ? `<button class="step s3" data-undo="${l.id}">${STEP[3][0]}</button>` : s === 2 ? `<button class="step s2" data-done="${l.id}">${STEP[2][0]}</button>` : `<button class="step s${s}" data-st="${STEP[s][1]}" data-id="${l.id}">${STEP[s][0]}</button>`;
+    return `<article class="card ${done ? 'done' : s ? 'live' : ''} ${late ? 'late' : ''}">
+      <div class="top"><div class="tm"><span class="time">${timeOf(l.mount_at)}${end ? '–' + end : ''}</span>${showDay ? `<span class="hint ${late ? 'late' : ''}">${late ? 'просрочено · ' : ''}${esc(dateTxt(l.mount_at))}</span>` : ''}</div><span class="st ${bc}">${bt}</span></div>
+      <div class="addr"><h2>${esc(addr || 'Адрес не указан')}</h2>${map}</div>
+      ${info}${note}
+      ${l.name ? `<div class="hint" style="font-size:14px;margin-bottom:12px">Клиент: <b style="color:var(--ink)">${esc(l.name)}</b></div>` : ''}
+      ${dd.length >= 10 ? `<a class="contact" href="tel:+${dd}">📞 Позвонить</a>` : ''}
+      ${done ? '' : `<div class="second"><button data-sheet="delayed" data-id="${l.id}">⏰ Задерживаюсь</button><button data-sheet="problem" data-id="${l.id}">⚠️ Проблема</button></div>`}
+      ${stepBtn}
+    </article>`;
   }
+  const word = n => n === 1 ? '1 объект' : n >= 2 && n <= 4 ? n + ' объекта' : n + ' объектов';
   function render() {
     const td = addDays(0), tm = addDays(1);
-    const open = JOBS.filter(l => !l.mount_done_at), done = JOBS.filter(l => l.mount_done_at).reverse();
-    const groups = [
-      ['⚠️ Просрочено', open.filter(l => dayOf(l.mount_at) < td), 'late'],
-      ['Сегодня', open.filter(l => dayOf(l.mount_at) === td), 'today'],
-      ['Завтра', open.filter(l => dayOf(l.mount_at) === tm), ''],
-      ['Позже', open.filter(l => dayOf(l.mount_at) > tm), ''],
-      ['✅ Сделано', done, 'done']
-    ].filter(g => g[1].length);
-    $('#list').innerHTML = groups.length ? groups.map(([t, a, c]) => `<div class="gt ${c}">${t} · ${a.length}</div>${a.map(l => card(l, c)).join('')}`).join('') : '<div class="empty">Монтажей пока нет.<br>Когда владелец назначит монтаж вашей бригаде, он появится здесь.</div>';
+    const name = TEAM ? TEAM.name : 'Бригада', num = (name.match(/\d+/) || [])[0];
+    $('#hn').textContent = num ? '№' + num : name.slice(0, 1).toUpperCase();
+    $('#ht').textContent = name;
+    $('#hs').textContent = 'Кабинет монтажника';
+    $('#hd').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short', ...tz });
+    const by = k => JOBS.filter(l => keyOf(l, td, tm) === k);
+    const all = JOBS.filter(l => keyOf(l, td, tm) !== 'old');
+    $('#hc').textContent = word(by('today').length) + ' сегодня';
+    const T = [['today', 'Сегодня', by('today').length], ['tomorrow', 'Завтра', by('tomorrow').length], ['later', 'Позже', by('later').length], ['all', 'Все', all.length]];
+    $('#tabs').innerHTML = T.map(([id, t, n]) => `<button class="tab ${TAB === id ? 'on' : ''}" data-tab="${id}">${t} (${n})</button>`).join('');
+    const vis = (TAB === 'all' ? all : by(TAB)).slice().sort((a, b) => (a.mount_done_at ? 1 : 0) - (b.mount_done_at ? 1 : 0) || new Date(a.mount_at) - new Date(b.mount_at));
+    const done = vis.filter(l => l.mount_done_at).length;
+    $('#list').innerHTML = (vis.length ? `<div class="cap"><span>Маршрут бригады</span><span>Выполнено: ${done} из ${vis.length}</span></div>` + vis.map(l => card(l, td, tm)).join('')
+      : `<div class="empty"><h3>На этот день выездов нет</h3><p>Новые объекты появятся здесь сразу после назначения владельцем.</p></div>`)
+      + `<div class="foot"><span>Обновлено ${UPD}</span><div><button id="rf" aria-label="Обновить">⟳ Обновить</button><button id="lo">Выйти</button></div></div>`;
   }
   function openSheet(kind, id) {
     const el = document.createElement('div'); el.className = 'sheet';
     const delays = ['на 30 минут', 'на 1 час', 'на 2 часа', 'на 1 день', 'на 2 дня'];
     const probs = ['Клиент не отвечает', 'Не успеваем, нужен перенос', 'Не хватает материала', 'Другое'];
-    el.innerHTML = `<div class="box"><h3>${kind === 'delayed' ? '⏰ Насколько задерживаетесь?' : '⚠️ Что случилось?'}</h3>` +
+    el.innerHTML = `<div class="box"><div class="grip"></div><h3>${kind === 'delayed' ? '⏰ Насколько задерживаетесь?' : '⚠️ Что случилось?'}</h3>` +
       (kind === 'delayed' ? delays.map(d => `<button class="opt" data-v="${d}">${d}</button>`).join('') : probs.map(d => `<button class="opt" data-v="${d}">${d}</button>`).join('') + '<input id="shNote" placeholder="Комментарий (по желанию)">') +
       `<button class="cancel">Отмена</button></div>`;
     document.body.appendChild(el);
@@ -162,23 +225,22 @@ button:not(:disabled):active,button.tap:not(:disabled),.acts a:active,.acts a.ta
   async function setStatus(id, status, note) {
     try { await call({ op: 'status', id, status, note }); toast('Отправлено владельцу'); await load(true); } catch (err) { toast(err.message); }
   }
-  $('#list').addEventListener('click', e => {
-    const b = e.target.closest('[data-st],[data-sheet],[data-clr]'); if (!b) return;
-    if (b.dataset.st) setStatus(+b.dataset.id, b.dataset.st, ''); else if (b.dataset.sheet) openSheet(b.dataset.sheet, +b.dataset.id); else if (confirm('Сбросить статус?')) setStatus(+b.dataset.clr, 'clear', '');
-  });
-  $('#list').onclick = async e => {
-    const b = e.target.closest('[data-done],[data-undo]'); if (!b) return;
+  $('#list').addEventListener('click', async e => {
+    let b = e.target.closest('[data-st],[data-sheet],[data-clr]');
+    if (b) { if (b.dataset.st) setStatus(+b.dataset.id, b.dataset.st, ''); else if (b.dataset.sheet) openSheet(b.dataset.sheet, +b.dataset.id); else if (confirm('Сбросить статус?')) setStatus(+b.dataset.clr, 'clear', ''); return; }
+    if ((b = e.target.closest('#rf'))) { load(false); return; }
+    if ((b = e.target.closest('#lo'))) { if (confirm('Выйти? Потом нужно будет снова ввести код.')) logout(); return; }
+    b = e.target.closest('[data-done],[data-undo]'); if (!b) return;
     const id = +(b.dataset.done || b.dataset.undo), undo = !!b.dataset.undo;
     const l = JOBS.find(x => x.id === id);
     if (!undo && !confirm('Монтаж по адресу «' + (l && [l.district, l.address].filter(Boolean).join(', ') || 'клиента') + '» сделан?')) return;
     b.disabled = true;
     try { await call({ op: 'done', id, undo }); toast(undo ? 'Отметка снята' : 'Отмечено: монтаж сделан'); await load(true); } catch (err) { b.disabled = false; toast(err.message); }
-  };
-  $('#rf').onclick = () => load(false);
-  $('#lo').onclick = () => { if (confirm('Выйти? Потом нужно будет снова ввести код.')) logout(); };
+  });
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; TAB = b.dataset.tab; render(); window.scrollTo({ top: 0 }); });
   $('#lf').onsubmit = e => { e.preventDefault(); CODE = $('#code').value.trim(); if (!CODE) return; try { localStorage.setItem(KEY, CODE); } catch (_) {} $('#err').textContent = ''; load(false); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && CODE) load(true); });
-  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button,.acts a'); if (!b || b.disabled) return; b.classList.add('tap'); const t0 = Date.now(); const off = () => { setTimeout(() => b.classList.remove('tap'), Math.max(0, 160 - (Date.now() - t0))); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.removeEventListener(ev, off)); }; ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, off)); }, { passive: true });
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button,.map,.contact'); if (!b || b.disabled) return; b.classList.add('tap'); const t0 = Date.now(); const off = () => { setTimeout(() => b.classList.remove('tap'), Math.max(0, 160 - (Date.now() - t0))); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.removeEventListener(ev, off)); }; ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, off)); }, { passive: true });
   // «Назад»: не выходить сразу, а спросить повторным нажатием
   let exitAt = 0; const arm = () => { try { history.pushState({ g: 1 }, ''); } catch (_) {} };
   window.addEventListener('popstate', () => { if (Date.now() - exitAt < 2000) { history.back(); return; } exitAt = Date.now(); toast('Нажмите «Назад» ещё раз, чтобы выйти'); arm(); });

@@ -17,11 +17,23 @@ Deno.serve(async (req) => {
     const bad = () => { const x = fails.get(ip); fails.set(ip, { n: (x && Date.now() - x.t < 15 * 60e3 ? x.n : 0) + 1, t: Date.now() }); return json({ error: "Неверный код" }, 401); };
     if (!code) return bad();
     // --- владелец: список бригад, переименовать, новый код ---
-    if (b.op === "teams" || b.op === "team_save") {
+    if (b.op === "teams" || b.op === "team_save" || b.op === "team_add" || b.op === "team_del") {
       const { data: s } = await sb.from("potolki_settings").select("access_code").eq("id", 1).single();
       if (code !== s?.access_code) return bad();
+      if (b.op === "team_add") {
+        const n = String(b.name || "").trim().slice(0, 60);
+        const { data: all } = await sb.from("potolki_teams").select("id");
+        const { error } = await sb.from("potolki_teams").insert({ name: n || `Бригада ${(all?.length || 0) + 1}`, code: newCode() }); if (error) throw error;
+      }
+      if (b.op === "team_del") {
+        const id = Number(b.id);
+        const { count } = await sb.from("potolki_leads").select("id", { count: "exact", head: true }).eq("mount_team", id).is("mount_done_at", null).not("mount_at", "is", null);
+        if (count) return json({ error: `У этой бригады ещё ${count} монтаж(ей). Сначала переназначьте или отметьте сделанными.` }, 400);
+        await sb.from("potolki_leads").update({ mount_team: null }).eq("mount_team", id);
+        const { error } = await sb.from("potolki_teams").delete().eq("id", id); if (error) throw error;
+      }
       if (b.op === "team_save") {
-        const id = Number(b.id); if (!(id >= 1 && id <= 6)) return json({ error: "Нет бригады" }, 400);
+        const id = Number(b.id); if (!(id >= 1)) return json({ error: "Нет бригады" }, 400);
         const p: Record<string, unknown> = { updated_at: new Date().toISOString() };
         if (b.name !== undefined) { const n = String(b.name).trim().slice(0, 60); if (!n) return json({ error: "Введите название" }, 400); p.name = n; }
         if (b.regen) p.code = newCode();
@@ -45,7 +57,7 @@ Deno.serve(async (req) => {
     }
     const from = new Date(Date.now() - 14 * 864e5).toISOString();
     const { data: jobs } = await sb.from("potolki_leads")
-      .select("id,name,phone,district,address,area_m2,area_text,stage,note,mount_at,mount_done_at,status")
+      .select("id,name,phone,district,address,mount_at,mount_done_at,status")
       .eq("mount_team", team.id).not("mount_at", "is", null).neq("status", "lost").gte("mount_at", from)
       .order("mount_at", { ascending: true }).limit(200);
     return json({ team, jobs: jobs || [] });

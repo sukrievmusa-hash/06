@@ -133,6 +133,10 @@ button{cursor:pointer}
   $('#lo').onclick = () => { if (confirm('Выйти? Потом нужно будет снова ввести код.')) logout(); };
   $('#lf').onsubmit = e => { e.preventDefault(); CODE = $('#code').value.trim(); if (!CODE) return; try { localStorage.setItem(KEY, CODE); } catch (_) {} $('#err').textContent = ''; load(false); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && CODE) load(true); });
+  // «Назад»: не выходить сразу, а спросить повторным нажатием
+  let exitAt = 0; const arm = () => { try { history.pushState({ g: 1 }, ''); } catch (_) {} };
+  window.addEventListener('popstate', () => { if (Date.now() - exitAt < 2000) { history.back(); return; } exitAt = Date.now(); toast('Нажмите «Назад» ещё раз, чтобы выйти'); arm(); });
+  arm();
   if (CODE) load(false); else $('#login').classList.remove('hidden');
 })();
 </script>

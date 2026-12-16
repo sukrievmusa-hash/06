@@ -3062,6 +3062,33 @@ button{cursor:pointer}
     sync().catch(() => {});
     if (mode === 'client' && currentId) loadChat(currentId, false);
   }, 6000);
+  // Кнопка «Назад» телефона: закрывает то, что открыто сверху (окно, меню, чат, вкладку), а не уходит из приложения.
+  // На главном экране — «нажмите ещё раз, чтобы выйти».
+  (() => {
+    const arm = () => { try { history.pushState({ crmGuard: Date.now() }, ''); } catch (_) {} };
+    let exitAt = 0;
+    const hid = sel => { const e = document.querySelector(sel); return !e || e.classList.contains('hidden'); };
+    const closeTop = () => {
+      const qm = document.getElementById('qmSheet'); if (qm) { qm.remove(); render(); return true; }
+      for (const id of ['#funSheet', '#setSheet', '#modeSheet']) if (!hid(id)) { $(id).classList.add('hidden'); return true; }
+      if (!hid('#waMenu') || !hid('#emojiPanel') || !hid('#attachPanel')) { closePanels(); return true; }
+      if (selMode) { selExit(); return true; }
+      if (mode && $('#waScreen').classList.contains('open')) {
+        if (drawerOpen) { drawerOpen = false; $('#waDrawer').classList.add('hidden'); $('#waCardArrow').textContent = 'Этап и дата ▾'; return true; }
+        closeWa(); render(); return true;
+      }
+      if (allOpen || funSel || botsOnly || urgentOnly) { setTab(allOpen ? (prevTab || 'measure') : tab); return true; }
+      if (tab === 'measure' && mSub !== 'need') { mSub = 'need'; mTeam = 0; render(); window.scrollTo(0, 0); return true; }
+      if (tab !== 'measure') { setTab('measure'); return true; }
+      return false;
+    };
+    window.addEventListener('popstate', () => {
+      if (closeTop()) { arm(); return; }
+      if (Date.now() - exitAt < 2000) { history.back(); return; }
+      exitAt = Date.now(); toast('Нажмите «Назад» ещё раз, чтобы выйти'); arm();
+    });
+    arm();
+  })();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
   (function installBar() {
     const bar = document.getElementById('instBar');

@@ -821,7 +821,11 @@ document.addEventListener('click',()=>$('#theme').classList.remove('open'));
 /* tabs + polling */
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)goTab(b.dataset.t)};
 setInterval(()=>{if(!lastUpd)return;const s=Math.round((Date.now()-lastUpd)/1000);$('#upd').textContent=s<5?'Обновлено только что':`Обновлено ${s} сек назад`},1000);
-function start(){if(location.hash!=='#admin'){location.replace('app.html');return}$('#login').classList.add('hidden');$('#app').classList.remove('hidden');tReset();if(ROLE==='owner')renderSettings().then(()=>{if(!$('#t-dash').classList.contains('hidden'))renderDash()}).catch(()=>{});else renderStaffTest();renderDash();goTab(ROLE==='owner'?'pay':'test');
+// «Назад» в настройках: сначала закрыть открытую заявку, потом вернуться в CRM (а не выходить из приложения)
+let backArmed=false;
+function armBack(){if(backArmed)return;backArmed=true;try{history.pushState({adm:1},'',location.href)}catch(_){}
+ window.addEventListener('popstate',()=>{if(openId&&$('#back')){$('#back').click();try{history.pushState({adm:1},'',location.href)}catch(_){}return}location.replace('app.html')})}
+function start(){if(location.hash!=='#admin'){location.replace('app.html');return}armBack();$('#login').classList.add('hidden');$('#app').classList.remove('hidden');tReset();if(ROLE==='owner')renderSettings().then(()=>{if(!$('#t-dash').classList.contains('hidden'))renderDash()}).catch(()=>{});else renderStaffTest();renderDash();goTab(ROLE==='owner'?'pay':'test');
  let done=false;try{done=localStorage.getItem('potolki_tour_done')==='1'}catch(e){}if(!done)setTimeout(tour,600);
  setInterval(async()=>{if(!CODE||document.hidden)return;try{await loadList();if(openId)await openLead(openId,true)}catch(e){}},5000)}
 if(CODE)loadList().then(start).catch(()=>logout());else logout();

@@ -356,7 +356,7 @@ button{cursor:pointer}
 .qm-lost,.qm-x{height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
 .mh-st{font-size:15px;padding:6px 10px;border-radius:8px}
 .mh-st.ok{background:#1d8a4e22}.mh-st.no{background:#d4231a22}
-.mh-seg{display:flex;gap:6px;margin:8px 0 6px}.mh-seg button{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;opacity:.75}.mh-seg button.on{opacity:1;background:#d4231a;border-color:#d4231a;color:#fff}.mh-seg button.on.d{background:#1d8a4e;border-color:#1d8a4e}.mh-seg button.on.mt{background:#2563eb;border-color:#2563eb}.mh-seg{flex-wrap:wrap}.mh-st.mt{background:#2563eb22}.mh-add{width:100%;min-height:44px;margin:8px 0 2px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700}.qm-box input[type=text],.qm-box input[type=tel]{height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:16px}.qm-go.mt{background:#2563eb}.qm-go.plain{background:transparent;color:var(--ink);border:1px solid var(--line)}.mh-team button{min-height:30px;padding:0 10px;font-size:12px}.qm-team{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.qm-team button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-weight:600}.qm-team button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.mh-seg{display:flex;gap:6px;margin:8px 0 6px}.mh-seg button{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;opacity:.75}.mh-seg button.on{opacity:1;background:#d4231a;border-color:#d4231a;color:#fff}.mh-seg button.on.d{background:#1d8a4e;border-color:#1d8a4e}.mh-seg button.on.mt{background:#2563eb;border-color:#2563eb}.mh-seg{flex-wrap:wrap}.mh-st.mt{background:#2563eb22}.tm-row{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px}.tm-row input{height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-weight:700}.tm-code{font-size:14px;opacity:.8}.tm-acts{display:flex;gap:6px}.tm-acts .btn{flex:1;font-size:13px;padding:0 6px;min-height:40px;display:grid;place-items:center;text-decoration:none}.mh-add{width:100%;min-height:44px;margin:8px 0 2px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700}.qm-box input[type=text],.qm-box input[type=tel]{height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:16px}.qm-go.mt{background:#2563eb}.qm-go.plain{background:transparent;color:var(--ink);border:1px solid var(--line)}.mh-team button{min-height:30px;padding:0 10px;font-size:12px}.qm-team{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.qm-team button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-weight:600}.qm-team button.on{background:#2563eb;border-color:#2563eb;color:#fff}
 .mh-btn2.del{flex:0 0 44px;min-width:44px}
 .mh-gt.deal{color:#1d8a4e;opacity:1}.mh-m.deal{border-color:#1d8a4e!important;box-shadow:0 0 0 1px #1d8a4e!important;background:#1d8a4e14!important}
 .qm-yes{height:50px;border:0;border-radius:12px;background:#1d8a4e;color:#fff;font:inherit;font-weight:700;font-size:16px}
@@ -1555,7 +1555,10 @@ button{cursor:pointer}
   }
 
   // ---------- клиенты из базы ----------
-  let LEADS = [], EST = [], PRICE = 0, ROLE = 'owner';
+  let LEADS = [], EST = [], PRICE = 0, ROLE = 'owner', TEAMS = [];
+  const TAPI = 'https://qvguiecmgleynqorexcs.supabase.co/functions/v1/potolki-team';
+  const teamName = n => ((TEAMS.find(t => t.id === +n) || {}).name) || ('Бригада ' + n);
+  async function loadTeams() { if (ROLE !== 'owner') return; try { const j = await call(TAPI, 'teams'); TEAMS = j.teams || []; } catch (e) {} }
   let CLIENTS = [];
   let WA_LIST = [], selMode = false, lpFired = false; const SEL = new Set();
   const tempOf = l => l.temp || (['ready', 'measure'].includes(l.status) || l.priority === 'hot' ? 'hot' : l.status === 'done' || l.priority === 'warm' ? 'remind' : 'info');
@@ -1641,6 +1644,7 @@ button{cursor:pointer}
     } catch (e) { j.leads.forEach(l => { l.out = !!l.last && l.last.role !== 'client'; }); }
     sweepNotify(); loadAvatars();
     ROLE = j.role || 'owner';
+    if (!TEAMS.length && ROLE === 'owner') loadTeams().then(() => { if (TEAMS.length) render(); });
     renderMode(j.bot_mode);
     LEADS = j.leads.filter(l => l.tg_username !== 'test_crm');
     EST = j.estimators || [];
@@ -1944,7 +1948,7 @@ button{cursor:pointer}
     const measList = active.filter(c => c.bucket === 'measure' && !c.measured && !c.raw.mount_at).sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
     const hasDate = c => c.raw.status === 'measure' || !!c.nextDate;
     const stLine = c => c.raw.mount_at
-      ? `<div class="mh-st mt">🔧 Монтаж: <b>${fmtDate(c.mountDate)}${c.mountTime ? ' в ' + esc(c.mountTime) : ''}${c.raw.mount_team ? ' · бригада ' + c.raw.mount_team : ''}</b>${c.raw.amount ? ' · ' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸' : ''}</div>`
+      ? `<div class="mh-st mt">🔧 Монтаж: <b>${fmtDate(c.mountDate)}${c.mountTime ? ' в ' + esc(c.mountTime) : ''}${c.raw.mount_team ? ' · ' + esc(teamName(c.raw.mount_team)) : ''}</b>${c.raw.mount_done_at ? ' · ✅ сделан' : ''}${c.raw.amount ? ' · ' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸' : ''}</div>`
       : c.raw.status === 'deal'
       ? `<div class="mh-st ok">📄 Договор оформлен${c.raw.amount ? ': <b>' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸</b>' : ''}${c.nextDate ? ' · замер ' + fmtDate(c.nextDate) : ''}</div>`
       : c.raw.status === 'measure'
@@ -1974,9 +1978,9 @@ button{cursor:pointer}
     const dealSecL = dealList.length ? dealList.map(dealHtml).join('') : '<div class="fn-row"><span>Договоров пока нет</span></div>';
     const mountHtml = c => measHtml(c).replace(/ (late|now)"/, '"');
     const teamN = t => mountList.filter(c => +c.raw.mount_team === t).length;
-    const teamBar = mountList.length ? `<div class="mh-seg mh-team"><button type="button" data-mteam="0" class="mt ${!mTeam ? 'on' : ''}">Все</button>${[1, 2, 3, 4, 5, 6].map(t => `<button type="button" data-mteam="${t}" class="mt ${mTeam === t ? 'on' : ''}">Бр. ${t} · ${teamN(t)}</button>`).join('')}</div>` : '';
+    const teamBar = mountList.length ? `<div class="mh-seg mh-team"><button type="button" data-mteam="0" class="mt ${!mTeam ? 'on' : ''}">Все</button>${[1, 2, 3, 4, 5, 6].map(t => `<button type="button" data-mteam="${t}" class="mt ${mTeam === t ? 'on' : ''}">${TEAMS.length ? esc(teamName(t)) : 'Бр. ' + t} · ${teamN(t)}</button>`).join('')}</div>` : '';
     const mountShown = mTeam ? mountList.filter(c => +c.raw.mount_team === mTeam) : mountList;
-    const mountSecL = teamBar + (mountShown.length ? mountShown.map(mountHtml).join('') : '<div class="fn-row"><span>Монтажей пока нет</span></div>');
+    const mountSecL = (ROLE === 'owner' ? `<button type="button" class="mh-add" data-m-teams="1">🔗 Ссылки и коды для бригад</button>` : '') + teamBar + (mountShown.length ? mountShown.map(mountHtml).join('') : '<div class="fn-row"><span>Монтажей пока нет</span></div>');
     if (mSub === 'deal' && !dealList.length && measList.length) mSub = 'need';
     const seg = `<div class="mh-seg"><button type="button" data-msub="need" class="${mSub === 'need' ? 'on' : ''}">📍 Нужен замер · ${measList.length}</button><button type="button" data-msub="deal" class="d ${mSub === 'deal' ? 'on' : ''}">📄 Договор оформлен · ${dealList.length}</button><button type="button" data-msub="mount" class="mt ${mSub === 'mount' ? 'on' : ''}">🔧 Монтаж назначен · ${mountList.length}</button></div>`;
     const measSec = seg + (mSub === 'mount' ? mountSecL : mSub === 'deal' ? dealSecL : (todayN ? `<h2 class="mh-h mh-hm"><span class="mh-today" style="margin-left:0">на сегодня: ${todayN}</span></h2>` : '') + needSec);
@@ -2730,13 +2734,14 @@ button{cursor:pointer}
     if ((b = q('[data-m-done]'))) { const cc = CLIENTS.find(x => x.id === +b.dataset.mDone); if (!confirm('Замер у клиента «' + (cc ? cc.name : '') + '» уже сделан?\nОн уйдёт из списка замеров.')) return; save(+b.dataset.mDone, { status: 'done', bot_on: false }, 'Замер сделан'); return; }
     if ((b = q('[data-m-set]'))) { openMeasSheet(+b.dataset.mSet); return; }
     if ((b = q('[data-m-new]'))) { openNewSheet(); return; }
+    if ((b = q('[data-m-teams]'))) { openTeamsSheet(); return; }
     if ((b = q('[data-m-mount]'))) { openMountSheet(+b.dataset.mMount); return; }
     if ((b = q('[data-msub]'))) { mSub = b.dataset.msub; render(); return; }
     if ((b = q('[data-mteam]'))) { mTeam = +b.dataset.mteam; render(); return; }
     if ((b = q('[data-m-del]'))) { deleteClients([+b.dataset.mDel]); return; }
     if ((b = q('[data-m-deal]'))) { const id = +b.dataset.mDeal, cc = CLIENTS.find(x => x.id === id); askDeal(id, (cc && cc.nextDate) || today(), () => {}); return; }
   });
-  $('#funnel').onclick = e => { const bv = e.target.closest('[data-botview]'); if (bv) { botView = bv.dataset.botview; render(); return; } if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],[data-m-mount],[data-m-new],[data-m-deal],[data-m-del],[data-msub],[data-mteam],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; } else { tab = prevTab || 'measure'; allOpen = false; } funSel = null; botsOnly = false; $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab)); render(); window.scrollTo(0, 0); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
+  $('#funnel').onclick = e => { const bv = e.target.closest('[data-botview]'); if (bv) { botView = bv.dataset.botview; render(); return; } if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],[data-m-mount],[data-m-new],[data-m-teams],[data-m-deal],[data-m-del],[data-msub],[data-mteam],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; } else { tab = prevTab || 'measure'; allOpen = false; } funSel = null; botsOnly = false; $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab)); render(); window.scrollTo(0, 0); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
   $('#nowStrip').onclick = e => {
     const p = e.target.closest('button[data-jump]');
     if (!p) return;
@@ -2838,6 +2843,27 @@ button{cursor:pointer}
       } catch (e) { busy = false; toast(e.message || 'Не получилось'); }
     });
   }
+  // Бригады: у каждой своя страница brigada.html и свой код (только владелец)
+  async function openTeamsSheet() {
+    await loadTeams(); if (!TEAMS.length) { toast('Не удалось загрузить бригады'); return; }
+    let el = document.getElementById('qmSheet'); if (el) el.remove();
+    el = document.createElement('div'); el.id = 'qmSheet';
+    const base = new URL('brigada.html', location.href).href;
+    const link = t => base + '?k=' + t.code;
+    const draw = () => `<div class="qm-bg"></div><div class="qm-box" style="max-height:88vh;overflow:auto"><div class="qm-t">🔗 CRM для бригад</div><div class="qm-s">Отправьте каждой бригаде её ссылку. Все сотрудники бригады открывают одну и ту же ссылку и видят только свои монтажи.</div>
+      ${TEAMS.map(t => `<div class="tm-row"><input type="text" value="${esc(t.name)}" data-tname="${t.id}"><div class="tm-code">Код: <b>${esc(t.code)}</b></div>
+        <div class="tm-acts"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(t.name + ': ваши монтажи здесь ' + link(t) + ' (код ' + t.code + ')')}" target="_blank" rel="noopener">💬 Отправить</a><button type="button" class="btn" data-tcopy="${t.id}">📋 Ссылка</button><button type="button" class="btn" data-tregen="${t.id}">🔄 Новый код</button></div></div>`).join('')}
+      <button type="button" class="qm-x" id="qmX">Закрыть</button></div>`;
+    el.innerHTML = draw(); document.body.appendChild(el);
+    const close = () => el.remove();
+    el.onclick = async e => {
+      if (e.target.closest('.qm-bg') || e.target.closest('#qmX')) { close(); render(); return; }
+      let b;
+      if ((b = e.target.closest('[data-tcopy]'))) { const t = TEAMS.find(x => x.id === +b.dataset.tcopy); try { await navigator.clipboard.writeText(link(t)); toast('Ссылка скопирована'); } catch (_) { prompt('Ссылка для бригады', link(t)); } return; }
+      if ((b = e.target.closest('[data-tregen]'))) { if (!confirm('Сделать новый код? Старая ссылка перестанет работать, бригаде нужно будет отправить новую.')) return; try { const j = await call(TAPI, 'team_save', { id: +b.dataset.tregen, regen: true }); TEAMS = j.teams; el.innerHTML = draw(); toast('Новый код готов'); } catch (err) { toast(err.message); } }
+    };
+    el.addEventListener('change', async e => { const i = e.target.closest('[data-tname]'); if (!i) return; try { const j = await call(TAPI, 'team_save', { id: +i.dataset.tname, name: i.value }); TEAMS = j.teams; toast('Название сохранено'); } catch (err) { toast(err.message); } });
+  }
   // «Назначить монтаж»: дата + время → mount_at (статус не меняется), клиент во вкладке «🔧 Монтаж назначен»
   function openMountSheet(id) {
     const c = CLIENTS.find(x => x.id === id); if (!c) return;
@@ -2847,7 +2873,7 @@ button{cursor:pointer}
     el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">${esc(c.name)}</div><div class="qm-s">Выберите день и время монтажа. Клиент будет во вкладке «🔧 Монтаж назначен».</div>
       <div class="qm-chips"><button type="button" data-d="0">Сегодня</button><button type="button" data-d="1">Завтра</button><button type="button" data-d="2">Послезавтра</button></div>
       <input type="date" id="qmDate" value="${d0}"><input type="time" id="qmTime" value="${t0}" step="1800">
-      <div class="qm-s" style="margin-top:8px">Бригада:</div><div class="qm-team">${[1, 2, 3, 4, 5, 6].map(t => `<button type="button" data-team="${t}" class="${+c.raw.mount_team === t ? 'on' : ''}">Бригада ${t}</button>`).join('')}</div>
+      <div class="qm-s" style="margin-top:8px">Бригада:</div><div class="qm-team">${[1, 2, 3, 4, 5, 6].map(t => `<button type="button" data-team="${t}" class="${+c.raw.mount_team === t ? 'on' : ''}">${esc(teamName(t))}</button>`).join('')}</div>
       <button type="button" class="qm-go" id="qmGo">🔧 Назначить монтаж</button>
       ${c.raw.mount_at ? '<button type="button" class="qm-lost" id="qmOff">Снять монтаж</button>' : ''}<button type="button" class="qm-x" id="qmX">Отмена</button></div>`;
     document.body.appendChild(el);
@@ -2860,7 +2886,7 @@ button{cursor:pointer}
       if (!team) { toast('Выберите бригаду'); return; }
       const d = el.querySelector('#qmDate').value || addDays(1), t = el.querySelector('#qmTime').value || '10:00'; close();
       mSub = 'mount';
-      save(id, { mount_at: d + 'T' + t + ':00+05:00', mount_team: team, bot_on: false }, 'Монтаж: ' + fmtDate(d) + ' в ' + t + ', бригада ' + team);
+      save(id, { mount_at: d + 'T' + t + ':00+05:00', mount_team: team, bot_on: false }, 'Монтаж: ' + fmtDate(d) + ' в ' + t + ', ' + teamName(team));
     };
     const off = el.querySelector('#qmOff'); if (off) off.onclick = () => { if (!confirm('Снять монтаж у клиента?')) return; close(); save(id, { mount_at: null, mount_team: null }, 'Монтаж снят'); };
   }

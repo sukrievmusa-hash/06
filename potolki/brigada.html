@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Бригада · монтажи</title>
+<meta name="theme-color" content="#0b141a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Монтажи">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" href="favicon.png?v=3">
+<style>
+:root{color-scheme:dark;--bg:#0b141a;--surface:#111b21;--surface-2:#202c33;--ink:#e9edef;--mute:#8696a0;--line:#2a3942;--accent:#00a884;--accent-ink:#062820;--late:#f15c6d;--blue:#53bdeb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:18px;margin:0;flex:1;font-weight:800}
+.top small{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.ib{height:40px;min-width:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:15px}
+.wrap{max-width:560px;margin:0 auto;padding:8px 12px}
+.gt{margin:16px 4px 8px;font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.gt.late{color:var(--late)}.gt.today{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.card.late{border-color:#f15c6d88}.card.today{border-color:#00a88488}.card.done{opacity:.6}
+.when{font-size:20px;font-weight:800}
+.when span{font-size:14px;font-weight:600;color:var(--mute);margin-left:6px}
+.nm{font-size:17px;font-weight:700;margin-top:4px}
+.ln{color:var(--mute);font-size:14px;margin-top:4px;word-break:break-word}
+.ln a{color:var(--blue);text-decoration:none}
+.note{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);font-size:14px}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts a,.acts button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;text-decoration:none;font-weight:700;font-size:15px}
+.acts .ok{flex:2;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.acts .undo{flex:2}
+.empty{text-align:center;color:var(--mute);padding:40px 16px}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login form{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(380px,100%);display:grid;gap:14px}
+.login h2{margin:0;font-size:20px}
+.login p{margin:0;color:var(--mute);font-size:14px}
+.inp{height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);padding:0 14px;font-size:20px;letter-spacing:.15em;text-align:center}
+.go{height:52px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:16px}
+.err{color:var(--late);min-height:1.3em;font-weight:600;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:9;font-size:14px}
+</style>
+</head>
+<body>
+<div class="login hidden" id="login">
+  <form id="lf">
+    <h2>🔧 Монтажи бригады</h2>
+    <p>Введите код вашей бригады. Его даёт владелец.</p>
+    <input class="inp" id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Код бригады">
+    <div class="err" id="err"></div>
+    <button class="go" type="submit">Войти</button>
+  </form>
+</div>
+<div id="app" class="hidden">
+  <div class="top"><h1 id="tn">Бригада<small id="upd"></small></h1><button class="ib" id="rf" aria-label="Обновить">⟳</button><button class="ib" id="lo" aria-label="Выйти">Выйти</button></div>
+  <div class="wrap" id="list"></div>
+</div>
+<script>
+(() => {
+  const API = 'https://qvguiecmgleynqorexcs.supabase.co/functions/v1/potolki-team';
+  const KEY = 'potolki_team_code';
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tz = { timeZone: 'Asia/Almaty' };
+  const dayOf = iso => new Date(iso).toLocaleDateString('sv-SE', tz);
+  const addDays = d => new Date(Date.now() + 5 * 3600e3 + d * 86400e3).toISOString().slice(0, 10);
+  const timeOf = iso => new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', ...tz });
+  const dateTxt = iso => new Date(iso).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long', ...tz });
+  let CODE = new URLSearchParams(location.search).get('k') || '';
+  try { if (CODE) localStorage.setItem(KEY, CODE); else CODE = localStorage.getItem(KEY) || ''; } catch (e) {}
+  if (location.search) history.replaceState(null, '', location.pathname);
+  let JOBS = [], timer = null;
+  function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
+  async function call(body) {
+    const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: CODE, ...body }) });
+    const j = await r.json().catch(() => ({ error: 'Нет связи с сервером' }));
+    if (r.status === 401) { logout(); throw new Error(j.error); }
+    if (!r.ok || j.error) throw new Error(j.error || 'Ошибка');
+    return j;
+  }
+  function logout() { try { localStorage.removeItem(KEY); } catch (e) {} CODE = ''; clearInterval(timer); $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); }
+  async function load(quiet) {
+    try {
+      const j = await call({});
+      $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+      $('#tn').firstChild.textContent = '🔧 ' + j.team.name;
+      $('#upd').textContent = 'обновлено ' + timeOf(new Date().toISOString());
+      document.title = j.team.name + ' · монтажи';
+      JOBS = j.jobs; render();
+      if (!timer) timer = setInterval(() => load(true), 60000);
+    } catch (e) { if (!quiet) { $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); $('#err').textContent = e.message; } }
+  }
+  function card(l, cls) {
+    const d = String(l.phone || '').replace(/\D/g, '');
+    const addr = [l.district, l.address].filter(Boolean).join(', ');
+    const area = l.area_m2 ? Number(l.area_m2) + ' м²' : (l.area_text || '');
+    const map = addr ? `<a href="https://2gis.kz/taraz/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener">📍 ${esc(addr)}</a>` : '📍 адрес не указан';
+    return `<div class="card ${cls}">
+      <div class="when">${timeOf(l.mount_at)}<span>${dateTxt(l.mount_at)}</span></div>
+      <div class="nm">${esc(l.name || 'Клиент')}</div>
+      <div class="ln">${map}</div>
+      ${area || l.stage ? `<div class="ln">${[area && '📐 ' + esc(area), l.stage && '🧱 ' + esc(l.stage)].filter(Boolean).join(' · ')}</div>` : ''}
+      ${l.note ? `<div class="note">📝 ${esc(l.note)}</div>` : ''}
+      <div class="acts">${d.length >= 10 ? `<a href="tel:+${d}">📞</a><a href="https://wa.me/${d}" target="_blank" rel="noopener">💬</a>` : ''}
+      ${l.mount_done_at ? `<button class="undo" data-undo="${l.id}">↩ Не сделан</button>` : `<button class="ok" data-done="${l.id}">✅ Монтаж сделан</button>`}</div></div>`;
+  }
+  function render() {
+    const td = addDays(0), tm = addDays(1);
+    const open = JOBS.filter(l => !l.mount_done_at), done = JOBS.filter(l => l.mount_done_at).reverse();
+    const groups = [
+      ['⚠️ Просрочено', open.filter(l => dayOf(l.mount_at) < td), 'late'],
+      ['Сегодня', open.filter(l => dayOf(l.mount_at) === td), 'today'],
+      ['Завтра', open.filter(l => dayOf(l.mount_at) === tm), ''],
+      ['Позже', open.filter(l => dayOf(l.mount_at) > tm), ''],
+      ['✅ Сделано', done, 'done']
+    ].filter(g => g[1].length);
+    $('#list').innerHTML = groups.length ? groups.map(([t, a, c]) => `<div class="gt ${c}">${t} · ${a.length}</div>${a.map(l => card(l, c)).join('')}`).join('') : '<div class="empty">Монтажей пока нет.<br>Когда владелец назначит монтаж вашей бригаде, он появится здесь.</div>';
+  }
+  $('#list').onclick = async e => {
+    const b = e.target.closest('[data-done],[data-undo]'); if (!b) return;
+    const id = +(b.dataset.done || b.dataset.undo), undo = !!b.dataset.undo;
+    const l = JOBS.find(x => x.id === id);
+    if (!undo && !confirm('Монтаж у «' + (l && l.name || 'клиента') + '» сделан?')) return;
+    b.disabled = true;
+    try { await call({ op: 'done', id, undo }); toast(undo ? 'Отметка снята' : 'Отмечено: монтаж сделан'); await load(true); } catch (err) { b.disabled = false; toast(err.message); }
+  };
+  $('#rf').onclick = () => load(false);
+  $('#lo').onclick = () => { if (confirm('Выйти? Потом нужно будет снова ввести код.')) logout(); };
+  $('#lf').onsubmit = e => { e.preventDefault(); CODE = $('#code').value.trim(); if (!CODE) return; try { localStorage.setItem(KEY, CODE); } catch (_) {} $('#err').textContent = ''; load(false); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && CODE) load(true); });
+  if (CODE) load(false); else $('#login').classList.remove('hidden');
+})();
+</script>
+</body>
+</html>

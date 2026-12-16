@@ -1,0 +1,53 @@
+// CRM бригад монтажа: у каждой бригады свой код (таблица potolki_teams). Бригада видит только свои монтажи.
+// Владелец (access_code) видит и меняет названия/коды бригад. Деплой: --no-verify-jwt. Бота не трогает.
+import { createClient } from "npm:@supabase/supabase-js@2";
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+const fails = new Map<string, { n: number; t: number }>();
+const newCode = () => String(10000000 + Math.floor(Math.random() * 90000000));
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "?";
+    const f = fails.get(ip);
+    if (f && f.n >= 10 && Date.now() - f.t < 15 * 60e3) return json({ error: "Слишком много попыток, подождите 15 минут" }, 429);
+    const b = await req.json();
+    const code = String(b.code || "").trim();
+    const bad = () => { const x = fails.get(ip); fails.set(ip, { n: (x && Date.now() - x.t < 15 * 60e3 ? x.n : 0) + 1, t: Date.now() }); return json({ error: "Неверный код" }, 401); };
+    if (!code) return bad();
+    // --- владелец: список бригад, переименовать, новый код ---
+    if (b.op === "teams" || b.op === "team_save") {
+      const { data: s } = await sb.from("potolki_settings").select("access_code").eq("id", 1).single();
+      if (code !== s?.access_code) return bad();
+      if (b.op === "team_save") {
+        const id = Number(b.id); if (!(id >= 1 && id <= 6)) return json({ error: "Нет бригады" }, 400);
+        const p: Record<string, unknown> = { updated_at: new Date().toISOString() };
+        if (b.name !== undefined) { const n = String(b.name).trim().slice(0, 60); if (!n) return json({ error: "Введите название" }, 400); p.name = n; }
+        if (b.regen) p.code = newCode();
+        const { error } = await sb.from("potolki_teams").update(p).eq("id", id); if (error) throw error;
+      }
+      const { data: teams } = await sb.from("potolki_teams").select("id,name,code").order("id");
+      return json({ teams });
+    }
+    // --- бригада ---
+    const { data: team } = await sb.from("potolki_teams").select("id,name").eq("code", code).maybeSingle();
+    if (!team) return bad();
+    fails.delete(ip);
+    if (b.op === "done") {
+      const id = Number(b.id);
+      const { data: l } = await sb.from("potolki_leads").select("id,mount_team").eq("id", id).maybeSingle();
+      if (!l || l.mount_team !== team.id) return json({ error: "Это не ваш монтаж" }, 403);
+      const at = b.undo ? null : new Date().toISOString();
+      await sb.from("potolki_leads").update({ mount_done_at: at, updated_at: new Date().toISOString() }).eq("id", id);
+      await sb.from("potolki_messages").insert({ lead_id: id, role: "system", text: `${team.name}: ${at ? "монтаж сделан ✅" : "отметку «монтаж сделан» сняли"}` });
+      return json({ ok: true });
+    }
+    const from = new Date(Date.now() - 14 * 864e5).toISOString();
+    const { data: jobs } = await sb.from("potolki_leads")
+      .select("id,name,phone,district,address,area_m2,area_text,stage,note,mount_at,mount_done_at,status")
+      .eq("mount_team", team.id).not("mount_at", "is", null).neq("status", "lost").gte("mount_at", from)
+      .order("mount_at", { ascending: true }).limit(200);
+    return json({ team, jobs: jobs || [] });
+  } catch (e) { return json({ error: e instanceof Error ? e.message : String(e) }, 400); }
+});

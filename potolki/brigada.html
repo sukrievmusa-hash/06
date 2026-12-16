@@ -47,6 +47,9 @@ button{cursor:pointer}
 .go{height:52px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:16px}
 .err{color:var(--late);min-height:1.3em;font-weight:600;font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:9;font-size:14px}
+button:not(:disabled),.acts a{transition:transform .1s ease,filter .12s ease}
+button:not(:disabled):active,button.tap:not(:disabled),.acts a:active,.acts a.tap{transform:scale(.94);filter:brightness(1.3)}
+.go:active,.go.tap{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -133,6 +136,7 @@ button{cursor:pointer}
   $('#lo').onclick = () => { if (confirm('Выйти? Потом нужно будет снова ввести код.')) logout(); };
   $('#lf').onsubmit = e => { e.preventDefault(); CODE = $('#code').value.trim(); if (!CODE) return; try { localStorage.setItem(KEY, CODE); } catch (_) {} $('#err').textContent = ''; load(false); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && CODE) load(true); });
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button,.acts a'); if (!b || b.disabled) return; b.classList.add('tap'); const t0 = Date.now(); const off = () => { setTimeout(() => b.classList.remove('tap'), Math.max(0, 160 - (Date.now() - t0))); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.removeEventListener(ev, off)); }; ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, off)); }, { passive: true });
   // «Назад»: не выходить сразу, а спросить повторным нажатием
   let exitAt = 0; const arm = () => { try { history.pushState({ g: 1 }, ''); } catch (_) {} };
   window.addEventListener('popstate', () => { if (Date.now() - exitAt < 2000) { history.back(); return; } exitAt = Date.now(); toast('Нажмите «Назад» ещё раз, чтобы выйти'); arm(); });

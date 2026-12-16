@@ -1256,6 +1256,13 @@ button{cursor:pointer}
 .wa .rec-bar{background:#242424}
 .wa .ticks{color:#e9c4d1}
 .wa .ticks.t3{color:#4fc3f7}
+
+/* отклик на нажатие: кнопка сжимается и светлеет, пока палец на ней (минимум 160 мс, чтобы было видно и при быстром тапе) */
+button:not(:disabled),.btn,a.mh-btn2,a.wa-open,.fn-more,.mh-link,.mh-seg button,[data-m-chat]{transition:transform .1s ease,filter .12s ease,background-color .12s ease}
+button:not(:disabled):active,button.tap:not(:disabled),a.mh-btn2:active,a.mh-btn2.tap,a.wa-open:active,a.wa-open.tap,.btn:active,.btn.tap{transform:scale(.94);filter:brightness(1.35)}
+.qm-go:active,.qm-go.tap,.qm-yes:active,.qm-yes.tap{filter:brightness(1.18);transform:scale(.97)}
+.mh-seg button:active,.mh-seg button.tap{transform:scale(.92)}
+button:disabled{opacity:.55}
 </style>
 </head>
 <body>
@@ -3089,6 +3096,9 @@ button{cursor:pointer}
     });
     arm();
   })();
+
+// отклик на нажатие: класс .tap держится минимум 160 мс (на Android/iOS быстрый тап иначе не виден)
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button,a.mh-btn2,a.wa-open,.btn'); if (!b || b.disabled) return; b.classList.add('tap'); const t0 = Date.now(); const off = () => { setTimeout(() => b.classList.remove('tap'), Math.max(0, 160 - (Date.now() - t0))); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.removeEventListener(ev, off)); }; ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, off)); }, { passive: true });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
   (function installBar() {
     const bar = document.getElementById('instBar');

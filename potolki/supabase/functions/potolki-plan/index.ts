@@ -18,11 +18,12 @@ Deno.serve(async (req) => {
     if ("next_at" in b) { if (b.next_at !== null && !/^\d{4}-\d{2}-\d{2}$/.test(String(b.next_at))) return json({ error: "Неверная дата" }, 400); patch.next_at = b.next_at || null; }
     // Монтаж: дата и время (ISO) или null — снять. Статус не меняем.
     if ("mount_at" in b) { if (b.mount_at !== null && isNaN(Date.parse(String(b.mount_at)))) return json({ error: "Неверная дата монтажа" }, 400); patch.mount_at = b.mount_at ? new Date(String(b.mount_at)).toISOString() : null; }
+    if ("mount_team" in b) { const n = b.mount_team === null ? null : Number(b.mount_team); if (n !== null && !(n >= 1 && n <= 6)) return json({ error: "Бригада 1–6" }, 400); patch.mount_team = n; }
     const { error } = await sb.from("potolki_leads").update(patch).eq("id", id);
     if (error) throw error;
     if ("mount_at" in b) {
       const t = patch.mount_at ? new Date(String(patch.mount_at)).toLocaleString("ru-RU", { timeZone: "Asia/Almaty", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
-      await sb.from("potolki_messages").insert({ lead_id: id, role: "system", text: t ? `Монтаж назначен на ${t}` : "Монтаж снят" });
+      await sb.from("potolki_messages").insert({ lead_id: id, role: "system", text: t ? `Монтаж назначен на ${t}${patch.mount_team ? `, бригада ${patch.mount_team}` : ""}` : "Монтаж снят" });
     }
     return json({ ok: true });
   } catch (e) { return json({ error: e instanceof Error ? e.message : String(e) }, 400); }

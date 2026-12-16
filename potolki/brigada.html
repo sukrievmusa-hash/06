@@ -124,7 +124,7 @@ button:not(:disabled):active,button.tap:not(:disabled),.acts a:active,.acts a.ta
     const map = addr ? `<a href="https://2gis.kz/taraz/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener">📍 ${esc(addr)}</a>` : '📍 адрес не указан';
     const open = !l.mount_done_at;
     return `<div class="card ${cls}">
-      <div class="when">${timeOf(l.mount_at)}${l.mount_dur && l.mount_dur < 1440 ? '–' + timeOf(new Date(new Date(l.mount_at).getTime() + l.mount_dur * 6e4).toISOString()) : ''}<span>${dateTxt(l.mount_at)}${l.mount_dur ? ' · ~' + (l.mount_dur >= 1440 ? Math.round(l.mount_dur / 1440) + ' дн.' : l.mount_dur >= 60 ? Math.floor(l.mount_dur / 60) + ' ч' + (l.mount_dur % 60 ? ' ' + l.mount_dur % 60 + ' мин' : '') : l.mount_dur + ' мин') : ''}</span></div>
+      <div class="when">${timeOf(l.mount_at)}${l.mount_dur && l.mount_dur < 1440 ? '–' + timeOf(new Date(new Date(l.mount_at).getTime() + l.mount_dur * 6e4).toISOString()) : ''}<span>${dateTxt(l.mount_at)}${l.mount_dur ? ' · ~' + (l.mount_dur >= 1440 ? (l.mount_dur % 10080 === 0 ? l.mount_dur / 10080 + ' нед.' : Math.round(l.mount_dur / 1440) + ' дн.') : l.mount_dur >= 60 ? Math.floor(l.mount_dur / 60) + ' ч' + (l.mount_dur % 60 ? ' ' + l.mount_dur % 60 + ' мин' : '') : l.mount_dur + ' мин') : ''}</span></div>
       <div class="ad">${map}</div>
       ${l.name ? `<div class="ln">${esc(l.name)}</div>` : ''}
       ${badge(l)}

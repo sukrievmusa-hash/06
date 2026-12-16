@@ -1540,6 +1540,8 @@ button{cursor:pointer}
     const dt = new Date(iso + 'T12:00:00');
     return Number.isNaN(dt.getTime()) ? iso : dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
   }
+  // как fmtDate, но прошедшие даты показывает числом, а не словом «Просрочено»
+  const fmtDay = iso => (iso && iso < today()) ? (new Date(iso + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })) : fmtDate(iso);
   const tz = { timeZone: 'Asia/Almaty' };
   function fmtTime(iso) {
     if (!iso) return '';
@@ -1949,9 +1951,9 @@ button{cursor:pointer}
     const hasDate = c => c.raw.status === 'measure' || !!c.nextDate;
     const dealTag = c => c.raw.status === 'deal' ? `<div class="mh-st ok">📄 Договор оформлен${c.raw.amount ? ': <b>' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸</b>' : ''}</div>` : '';
     const stLine = c => c.raw.mount_at
-      ? dealTag(c) + `<div class="mh-st mt">🔧 Монтаж: <b>${fmtDate(c.mountDate)}${c.mountTime ? ' в ' + esc(c.mountTime) : ''}${c.raw.mount_team ? ' · ' + esc(teamName(c.raw.mount_team)) : ''}</b>${c.raw.mount_done_at ? ' · ✅ сделан' : ''}</div>`
+      ? dealTag(c) + `<div class="mh-st mt">🔧 Монтаж: <b>${fmtDay(c.mountDate)}${c.mountTime ? ' в ' + esc(c.mountTime) : ''}${c.raw.mount_team ? ' · ' + esc(teamName(c.raw.mount_team)) : ''}</b>${c.raw.mount_done_at ? ' · ✅ сделан' : ''}</div>`
       : c.raw.status === 'deal'
-      ? `<div class="mh-st ok">📄 Договор оформлен${c.raw.amount ? ': <b>' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸</b>' : ''}${c.nextDate ? ' · замер ' + fmtDate(c.nextDate) : ''}</div>`
+      ? `<div class="mh-st ok">📄 Договор оформлен${c.raw.amount ? ': <b>' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸</b>' : ''}${c.nextDate ? ' · замер ' + fmtDay(c.nextDate) : ''}</div>`
       : c.raw.status === 'measure'
       ? `<div class="mh-st ok">🟢 Замер назначен: <b>${c.nextDate ? fmtDate(c.nextDate) : 'дата не выбрана'}${c.timeSlot ? ' в ' + esc(c.timeSlot) : ''}</b></div>`
       : '';

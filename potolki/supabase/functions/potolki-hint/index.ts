@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     }
     if (!ok) throw new Error("Не удалось отправить клиенту");
     await sb.from("potolki_messages").insert({ lead_id: l.id, role: "bot", text: reply });
-    await sb.from("potolki_leads").update({ bot_on: true, last_at: new Date().toISOString() }).eq("id", l.id);
+    await sb.from("potolki_leads").update({ last_at: new Date().toISOString() }).eq("id", l.id); // bot_on не трогаем: после «Перехватить» бот молчит (16.12)
     return json({ ok: true, sent: true, quiet: false, reply });
   } catch (e) { return json({ error: e instanceof Error ? e.message : String(e) }, 400); }
 });

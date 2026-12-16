@@ -1,7 +1,6 @@
-// Автовозврат бота (потолки): менеджер перехватил чат, потом замолчал, а у клиента остался вопрос.
-// Если последнее сообщение от клиента ждёт ответа дольше N минут (potolki-kb/config.json revive_min, по умолчанию 30),
-// ИИ проверяет, нужен ли ответ, и бот возвращается в чат и отвечает. В тихом режиме (номер не в wa_only) бот всё равно догоняет клиента
-// одним ответом (решение владельца 10.12), но в чат не возвращается. Вызов: Bearer webhook_secret (из potolki-remind по расписанию).
+// Догонялка (потолки, v6 16.12): бот больше НИКОГДА сам не возвращается в чат после «Перехватить» — только кнопкой «Вернуть ИИ».
+// Остаётся только тихий режим (номер не в wa_only): если менеджер не перехватывал и клиент ждёт дольше revive_min, бот догоняет одним ответом,
+// не включая bot_on. Вызов: Bearer webhook_secret (из potolki-remind по расписанию).
 import { createClient } from "npm:@supabase/supabase-js@2";
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const sb = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -39,6 +38,7 @@ async function writeReply(s: any, talk: any[]): Promise<string> {
   if (!t) throw new Error("ИИ не вернул ответ");
   return t.slice(0, 2000);
 }
+const TAKE_OR = ["Бота вернули%", "Бота выключили%", "Сотрудник ответил с телефона%", "Сотрудник начал чат%", "Сотрудник отправил%", "%перехват%"].map((x) => `text.like.${x}`).join(",");
 Deno.serve(async (req) => {
   const { data: s } = await sb.from("potolki_settings").select("access_code,webhook_secret,wa_only,wa_id,wa_token,wa_api,ai_rules,catalog").eq("id", 1).single();
   const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -59,6 +59,11 @@ Deno.serve(async (req) => {
     if (staff.has(String(l.wa_chat).replace("@c.us", ""))) continue; // чаты со сметчиками не трогаем
     if (l.temp === "hot") continue; // замер назначен: дальше общается только человек, бот молчит окончательно
     const quiet = only.length > 0 && !only.includes(String(l.wa_chat).replace("@c.us", "")); // тихий режим: бот догоняет одним сообщением
+    // v6 (16.12, решение владельца): после «Перехватить» бот молчит навсегда. Сам бот в чат больше не возвращается (только кнопкой «Вернуть ИИ»),
+    // а в тихом режиме не догоняет чаты, где человек перехватил разговор.
+    if (!quiet) continue;
+    const { data: sw } = await sb.from("potolki_messages").select("text").eq("lead_id", l.id).eq("role", "system").or(TAKE_OR).order("id", { ascending: false }).limit(1);
+    if (sw?.[0] && !String(sw[0].text).startsWith("Бота вернули")) continue;
     const { data: ms } = await sb.from("potolki_messages").select("id,role,text,created_at").eq("lead_id", l.id).order("id", { ascending: false }).limit(40);
     const list = ms || [];
     const talk = list.filter((m: any) => m.role !== "system");
@@ -72,12 +77,7 @@ Deno.serve(async (req) => {
     const v = await needsReply(chat);
     await sb.from("potolki_messages").insert({ lead_id: l.id, role: "system", text: `revive2:${last.id}:${v.yes ? "yes" : "no"}` });
     if (!v.yes) { out.push({ id: l.id, revived: false, why: v.why }); continue; }
-    await sb.from("potolki_messages").insert({ lead_id: l.id, role: "system", text: `${quiet ? "Бот догнал клиента" : "Бот вернулся сам"}: менеджер не отвечал ${Math.round(wait / 60000)} мин, а у клиента остался вопрос (${v.why})` });
-    if (!quiet) {
-      const r = await fetch(`${URL_}/functions/v1/potolki-bot`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: s.access_code, op: "update", id: l.id, patch: { bot_on: true } }) });
-      out.push({ id: l.id, revived: r.ok, why: v.why });
-      continue;
-    }
+    await sb.from("potolki_messages").insert({ lead_id: l.id, role: "system", text: `Бот догнал клиента: менеджер не отвечал ${Math.round(wait / 60000)} мин, а у клиента остался вопрос (${v.why})` });
     try {
       const reply = await writeReply(s, talk.slice(0, 30).reverse());
       const base = `${s.wa_api || `https://${String(s.wa_id).slice(0, 4)}.api.greenapi.com`}/waInstance${s.wa_id}`;

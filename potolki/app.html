@@ -2246,7 +2246,7 @@ button{cursor:pointer}
     $('#waQuick').classList.remove('hidden');
     { const wo = $('#waOpen'), raw = c.raw || {}, num = String(raw.wa_chat || '').replace('@c.us', '') || (digits(c).length >= 10 ? digits(c) : ''); if (wo && num) { wo.href = 'https://wa.me/' + num; wo.classList.remove('hidden'); } else if (wo) wo.classList.add('hidden'); const md = $('#measDoneTop'); if (md) md.classList.toggle('hidden', !!(raw.status === 'done' || ['deal', 'lost'].includes(raw.status))); }
     if ($('#barTake')) $('#barTake').onclick = () => save(c.id, { bot_on: false }, 'Диалог перехвачен');
-    if ($('#barBot')) $('#barBot').onclick = () => returnToAi(c);
+    if ($('#barBot')) $('#barBot').onclick = () => { if (confirm('Вернуть бота в этот чат?\nБот снова начнёт отвечать клиенту.')) returnToAi(c); };
     $('#waSum').textContent = [c.area, c.sum, c.place].filter(Boolean).join(' · ');
     $('#stageGrid').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.st === c.bucket));
     if (document.activeElement !== $('#waDate')) $('#waDate').value = c.nextDate || '';
@@ -2596,7 +2596,7 @@ button{cursor:pointer}
   $('#menuToggleBot').onclick = () => {
     $('#waMenu').classList.add('hidden');
     const c = CLIENTS.find(x => x.id === currentId);
-    if (mode === 'client' && c && c.hasChat) save(c.id, { bot_on: !c.botOn }, !c.botOn ? 'Бот включён' : 'Бот остановлен');
+    if (mode === 'client' && c && c.hasChat && (c.botOn || confirm('Вернуть бота в этот чат?\nБот снова начнёт отвечать клиенту.'))) save(c.id, { bot_on: !c.botOn }, !c.botOn ? 'Бот включён' : 'Бот остановлен');
   };
   const closeAs = (st, label) => {
     $('#waMenu').classList.add('hidden');

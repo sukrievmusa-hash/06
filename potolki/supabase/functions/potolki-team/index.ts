@@ -51,13 +51,30 @@ Deno.serve(async (req) => {
       const { data: l } = await sb.from("potolki_leads").select("id,mount_team").eq("id", id).maybeSingle();
       if (!l || l.mount_team !== team.id) return json({ error: "Это не ваш монтаж" }, 403);
       const at = b.undo ? null : new Date().toISOString();
-      await sb.from("potolki_leads").update({ mount_done_at: at, updated_at: new Date().toISOString() }).eq("id", id);
-      await sb.from("potolki_messages").insert({ lead_id: id, role: "system", text: `${team.name}: ${at ? "монтаж сделан ✅" : "отметку «монтаж сделан» сняли"}` });
+      await sb.from("potolki_leads").update({ mount_done_at: at, ...(at ? { crew_status: null, crew_note: null, crew_at: null } : {}), updated_at: new Date().toISOString() }).eq("id", id);
+      await sb.from("potolki_messages").insert({ lead_id: id, role: "system", text: `🔧 ${team.name}: ${at ? "монтаж сделан ✅" : "отметку «монтаж сделан» сняли"}` });
+      return json({ ok: true });
+    }
+    if (b.op === "status") {
+      const id = Number(b.id), st = String(b.status || "");
+      if (!["enroute", "arrived", "delayed", "problem", "clear"].includes(st)) return json({ error: "Неверный статус" }, 400);
+      const { data: l } = await sb.from("potolki_leads").select("id,mount_team,mount_done_at").eq("id", id).maybeSingle();
+      if (!l || l.mount_team !== team.id) return json({ error: "Это не ваш монтаж" }, 403);
+      const DELAYS = ["на 30 минут", "на 1 час", "на 2 часа", "на 1 день", "на 2 дня"];
+      let note = String(b.note || "").trim().slice(0, 200), text = "";
+      if (st === "delayed") { if (!DELAYS.includes(note)) return json({ error: "Выберите, на сколько" }, 400); text = `задерживается ${note}`; }
+      else if (st === "problem") { if (!note) return json({ error: "Выберите причину" }, 400); text = `проблема: ${note}`; }
+      else if (st === "enroute") text = "выехали к клиенту";
+      else if (st === "arrived") text = "на месте";
+      else text = "статус сброшен";
+      const clear = st === "clear";
+      await sb.from("potolki_leads").update({ crew_status: clear ? null : st, crew_note: clear ? null : (note || null), crew_at: clear ? null : new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", id);
+      await sb.from("potolki_messages").insert({ lead_id: id, role: "system", text: `🔧 ${team.name}: ${text}` });
       return json({ ok: true });
     }
     const from = new Date(Date.now() - 14 * 864e5).toISOString();
     const { data: jobs } = await sb.from("potolki_leads")
-      .select("id,name,phone,district,address,mount_at,mount_done_at,status")
+      .select("id,name,phone,district,address,mount_at,mount_done_at,status,crew_status,crew_note,crew_at")
       .eq("mount_team", team.id).not("mount_at", "is", null).neq("status", "lost").gte("mount_at", from)
       .order("mount_at", { ascending: true }).limit(200);
     return json({ team, jobs: jobs || [] });

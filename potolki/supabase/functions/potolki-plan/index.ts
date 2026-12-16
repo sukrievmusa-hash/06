@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
     // Монтаж: дата и время (ISO) или null — снять. Статус не меняем.
     if ("mount_at" in b) { if (b.mount_at !== null && isNaN(Date.parse(String(b.mount_at)))) return json({ error: "Неверная дата монтажа" }, 400); patch.mount_at = b.mount_at ? new Date(String(b.mount_at)).toISOString() : null; }
     if ("mount_team" in b) { const n = b.mount_team === null ? null : Number(b.mount_team); if (n !== null) { const { data: t } = await sb.from("potolki_teams").select("id").eq("id", n).maybeSingle(); if (!t) return json({ error: "Такой бригады нет" }, 400); } patch.mount_team = n; }
+    if ("mount_at" in b || "mount_team" in b) { patch.crew_status = null; patch.crew_note = null; patch.crew_at = null; patch.mount_done_at = null; }
     const { error } = await sb.from("potolki_leads").update(patch).eq("id", id);
     if (error) throw error;
     if ("mount_at" in b) {

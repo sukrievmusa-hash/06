@@ -351,12 +351,12 @@ button{cursor:pointer}
 .qm-box{position:fixed;left:0;right:0;bottom:0;z-index:81;background:var(--surface);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-width:560px;margin:0 auto}
 .qm-t{font-size:18px;font-weight:700}.qm-s{font-size:13px;opacity:.7}
 .qm-chips{display:flex;gap:8px}.qm-chips button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
-#qmDate{height:46px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+#qmDate,#qmTime{height:46px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
 .qm-go{height:50px;border:0;border-radius:12px;background:#d4231a;color:#fff;font:inherit;font-weight:700;font-size:16px}
 .qm-lost,.qm-x{height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
 .mh-st{font-size:15px;padding:6px 10px;border-radius:8px}
 .mh-st.ok{background:#1d8a4e22}.mh-st.no{background:#d4231a22}
-.mh-seg{display:flex;gap:6px;margin:8px 0 6px}.mh-seg button{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;opacity:.75}.mh-seg button.on{opacity:1;background:#d4231a;border-color:#d4231a;color:#fff}.mh-seg button.on.d{background:#1d8a4e;border-color:#1d8a4e}.mh-seg button.on.mt{background:#2563eb;border-color:#2563eb}.mh-seg{flex-wrap:wrap}.mh-st.mt{background:#2563eb22}.mh-team button{min-height:30px;padding:0 10px;font-size:12px}.qm-team{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.qm-team button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-weight:600}.qm-team button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.mh-seg{display:flex;gap:6px;margin:8px 0 6px}.mh-seg button{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;opacity:.75}.mh-seg button.on{opacity:1;background:#d4231a;border-color:#d4231a;color:#fff}.mh-seg button.on.d{background:#1d8a4e;border-color:#1d8a4e}.mh-seg button.on.mt{background:#2563eb;border-color:#2563eb}.mh-seg{flex-wrap:wrap}.mh-st.mt{background:#2563eb22}.mh-add{width:100%;min-height:44px;margin:8px 0 2px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700}.qm-box input[type=text],.qm-box input[type=tel]{height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:16px}.qm-go.mt{background:#2563eb}.qm-go.plain{background:transparent;color:var(--ink);border:1px solid var(--line)}.mh-team button{min-height:30px;padding:0 10px;font-size:12px}.qm-team{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.qm-team button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-weight:600}.qm-team button.on{background:#2563eb;border-color:#2563eb;color:#fff}
 .mh-btn2.del{flex:0 0 44px;min-width:44px}
 .mh-gt.deal{color:#1d8a4e;opacity:1}.mh-m.deal{border-color:#1d8a4e!important;box-shadow:0 0 0 1px #1d8a4e!important;background:#1d8a4e14!important}
 .qm-yes{height:50px;border:0;border-radius:12px;background:#1d8a4e;color:#fff;font:inherit;font-weight:700;font-size:16px}
@@ -1629,7 +1629,7 @@ button{cursor:pointer}
     LEADS = j.leads.filter(l => l.tg_username !== 'test_crm');
     EST = j.estimators || [];
     if (j.company) $('#brandName').textContent = j.company;
-    CLIENTS = LEADS.map(toClient).filter(c => c.hasChat);
+    CLIENTS = LEADS.map(toClient).filter(c => c.hasChat || c.raw.source === 'сарафан');
     render();
     if (mode === 'client' && currentId) {
       const c = CLIENTS.find(x => x.id === currentId);
@@ -1939,7 +1939,7 @@ button{cursor:pointer}
     const measHtml = c => {
       const parts = [c.place, c.area !== 'площадь ?' ? c.area : ''].filter(Boolean).map(esc);
       const line = parts.join(' · ') + (c.sum ? (parts.length ? ' · ' : '') + `<b>${esc(c.sum)}</b>` : '');
-      const extra = [c.raw.stage && '🧱 ' + esc(c.raw.stage), c.raw.note && '📝 ' + esc(String(c.raw.note).slice(0, 90))].filter(Boolean).join(' · ');
+      const extra = [c.raw.source === 'сарафан' && '🗣 сарафан', c.raw.stage && '🧱 ' + esc(c.raw.stage), c.raw.note && '📝 ' + esc(String(c.raw.note).slice(0, 90))].filter(Boolean).join(' · ');
       const cls = c.nextDate && c.nextDate < today() ? ' late' : c.nextDate === today() ? ' now' : '';
       const title = isNumName(c) ? `Клиент <span class="mh-sub">${esc(c.phone || c.name)}</span>` : esc(c.name);
       return `<div class="mh-card mh-m${cls}" data-card="${c.id}"><div class="mh-top"><div class="initials-ico ${avCls(c)}"${avStyle(c)}></div><b class="mh-nm">${title}</b></div>
@@ -1963,7 +1963,7 @@ button{cursor:pointer}
     const mountSecL = teamBar + (mountShown.length ? mountShown.map(mountHtml).join('') : '<div class="fn-row"><span>Монтажей пока нет</span></div>');
     if (mSub === 'deal' && !dealList.length && measList.length) mSub = 'need';
     const seg = `<div class="mh-seg"><button type="button" data-msub="need" class="${mSub === 'need' ? 'on' : ''}">📍 Нужен замер · ${measList.length}</button><button type="button" data-msub="deal" class="d ${mSub === 'deal' ? 'on' : ''}">📄 Договор оформлен · ${dealList.length}</button><button type="button" data-msub="mount" class="mt ${mSub === 'mount' ? 'on' : ''}">🔧 Монтаж назначен · ${mountList.length}</button></div>`;
-    const measSec = seg + (mSub === 'mount' ? mountSecL : mSub === 'deal' ? dealSecL : (todayN ? `<h2 class="mh-h mh-hm"><span class="mh-today" style="margin-left:0">на сегодня: ${todayN}</span></h2>` : '') + needSec);
+    const measSec = `<button type="button" class="mh-add" data-m-new="1">➕ Клиент по сарафанному радио</button>` + seg + (mSub === 'mount' ? mountSecL : mSub === 'deal' ? dealSecL : (todayN ? `<h2 class="mh-h mh-hm"><span class="mh-today" style="margin-left:0">на сегодня: ${todayN}</span></h2>` : '') + needSec);
     const helpSec = hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : '';
     const hIdSet = new Set(hList.map(c => c.id));
     const lastT = c => String((c.raw.last && c.raw.last.created_at) || c.raw.last_at || '');
@@ -2252,7 +2252,7 @@ button{cursor:pointer}
     const ph = digits(c), call = $('#waCall');
     if (ph.length >= 10) { call.href = `tel:+${ph}`; call.classList.remove('hidden'); } else call.classList.add('hidden');
     const stTxt = m.line3 || m.badge || '';
-    $('#waBar').innerHTML = !c.hasChat ? `<span class="wb-st">Это тестовая заявка без мессенджера</span>` : c.botOn
+    $('#waBar').innerHTML = !c.hasChat ? `<span class="wb-st">${c.raw.source === 'сарафан' ? '🗣 Клиент по сарафанному радио, без переписки' : 'Это тестовая заявка без мессенджера'}</span>` : c.botOn
       ? `<span class="wb-st">🤖 Бот ведёт${stTxt ? ' · ' + esc(stTxt) : ''}</span><button type="button" class="btn warn" id="barTake">Перехватить</button>`
       : `<span class="wb-st">${stTxt ? esc(stTxt) : 'Вы отвечаете'}</span><button type="button" class="btn" id="barBot">✨ Вернуть ИИ</button>`;
     $('#waQuick').classList.remove('hidden');
@@ -2713,13 +2713,14 @@ button{cursor:pointer}
     if ((b = q('[data-m-take]'))) { save(+b.dataset.mTake, { status: 'ready', bot_on: false }, 'Взяли в работу, бот выключен'); return; }
     if ((b = q('[data-m-done]'))) { const cc = CLIENTS.find(x => x.id === +b.dataset.mDone); if (!confirm('Замер у клиента «' + (cc ? cc.name : '') + '» уже сделан?\nОн уйдёт из списка замеров.')) return; save(+b.dataset.mDone, { status: 'done', bot_on: false }, 'Замер сделан'); return; }
     if ((b = q('[data-m-set]'))) { openMeasSheet(+b.dataset.mSet); return; }
+    if ((b = q('[data-m-new]'))) { openNewSheet(); return; }
     if ((b = q('[data-m-mount]'))) { openMountSheet(+b.dataset.mMount); return; }
     if ((b = q('[data-msub]'))) { mSub = b.dataset.msub; render(); return; }
     if ((b = q('[data-mteam]'))) { mTeam = +b.dataset.mteam; render(); return; }
     if ((b = q('[data-m-del]'))) { deleteClients([+b.dataset.mDel]); return; }
     if ((b = q('[data-m-deal]'))) { const id = +b.dataset.mDeal, cc = CLIENTS.find(x => x.id === id); askDeal(id, (cc && cc.nextDate) || today(), () => {}); return; }
   });
-  $('#funnel').onclick = e => { const bv = e.target.closest('[data-botview]'); if (bv) { botView = bv.dataset.botview; render(); return; } if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],[data-m-mount],[data-m-deal],[data-m-del],[data-msub],[data-mteam],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; } else { tab = prevTab || 'measure'; allOpen = false; } funSel = null; botsOnly = false; $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab)); render(); window.scrollTo(0, 0); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
+  $('#funnel').onclick = e => { const bv = e.target.closest('[data-botview]'); if (bv) { botView = bv.dataset.botview; render(); return; } if (e.target.closest('[data-hint-send],[data-hint-manual],[data-m-chat],[data-m-take],[data-m-done],[data-m-set],[data-m-mount],[data-m-new],[data-m-deal],[data-m-del],[data-msub],[data-mteam],input,.mh-card a')) return; if (e.target.closest('[data-tgl]')) { if (!allOpen) { prevTab = tab; tab = 'bot'; allOpen = true; } else { tab = prevTab || 'measure'; allOpen = false; } funSel = null; botsOnly = false; $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', !allOpen && b.dataset.tab === tab)); render(); window.scrollTo(0, 0); return; } const b = e.target.closest('button[data-fun]'); if (!b) return; funSel = funSel === b.dataset.fun ? null : b.dataset.fun; botsOnly = false; urgentOnly = false; render(); window.scrollTo(0, 0); };
   $('#nowStrip').onclick = e => {
     const p = e.target.closest('button[data-jump]');
     if (!p) return;
@@ -2796,6 +2797,30 @@ button{cursor:pointer}
     el.querySelector('.qm-chips').onclick = e => { const b = e.target.closest('[data-d]'); if (b) el.querySelector('#qmDate').value = addDays(+b.dataset.d); };
     el.querySelector('#qmGo').onclick = () => { const d = el.querySelector('#qmDate').value || addDays(1); close(); askDeal(id, d, () => save(id, { status: 'measure', temp: 'hot', next_at: d, bot_on: false }, 'Замер назначен на ' + fmtDate(d) + ': клиент в «Замеры»')); };
     el.querySelector('#qmLost').onclick = () => { if (!confirm('Закрыть клиента в отказ?')) return; close(); save(id, { status: 'lost', bot_on: false }, 'Клиент закрыт в отказ'); };
+  }
+  // Клиент «по сарафану»: имя, телефон, адрес → сразу замер, монтаж или просто сохранить
+  function openNewSheet() {
+    let el = document.getElementById('qmSheet'); if (el) el.remove();
+    el = document.createElement('div'); el.id = 'qmSheet';
+    el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">🗣 Клиент по сарафанному радио</div>
+      <input type="text" id="nmName" placeholder="Имя *" autocomplete="off"><input type="tel" id="nmPhone" placeholder="Телефон, например 8 701 123 45 67" inputmode="tel"><input type="text" id="nmAddr" placeholder="Адрес или район"><input type="text" id="nmNote" placeholder="Заметка (кто посоветовал, что нужно)">
+      <button type="button" class="qm-go" data-nm="meas">📅 Сохранить и назначить замер</button><button type="button" class="qm-go mt" data-nm="mount">🔧 Сохранить и назначить монтаж</button><button type="button" class="qm-go plain" data-nm="save">Просто сохранить</button><button type="button" class="qm-x" id="qmX">Отмена</button></div>`;
+    document.body.appendChild(el);
+    const close = () => el.remove();
+    el.querySelector('.qm-bg').onclick = close; el.querySelector('#qmX').onclick = close;
+    setTimeout(() => el.querySelector('#nmName').focus(), 50);
+    let busy = false;
+    el.querySelectorAll('[data-nm]').forEach(b => b.onclick = async () => {
+      const v = k => el.querySelector(k).value.trim(), name = v('#nmName');
+      if (!name) { toast('Введите имя'); el.querySelector('#nmName').focus(); return; }
+      if (busy) return; busy = true;
+      try {
+        const r = await call(PAPI, 'create', { name, phone: v('#nmPhone'), address: v('#nmAddr'), note: v('#nmNote') });
+        close(); await sync();
+        toast(r.existed ? 'Этот номер уже есть в CRM, открываю его' : 'Клиент добавлен');
+        if (b.dataset.nm === 'meas') openMeasSheet(r.id); else if (b.dataset.nm === 'mount') openMountSheet(r.id);
+      } catch (e) { busy = false; toast(e.message || 'Не получилось'); }
+    });
   }
   // «Назначить монтаж»: дата + время → mount_at (статус не меняется), клиент во вкладке «🔧 Монтаж назначен»
   function openMountSheet(id) {

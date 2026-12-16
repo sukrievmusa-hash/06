@@ -11,6 +11,25 @@ Deno.serve(async (req) => {
     const { data: s } = await sb.from("potolki_settings").select("access_code,staff_code").eq("id", 1).single();
     const code = String(b.code || "");
     if (!code || (code !== s?.access_code && code !== s?.staff_code)) return json({ error: "Неверный код" }, 401);
+    // Клиент «по сарафану» (без WhatsApp-переписки): создаёт сотрудник вручную. Бот в таком чате молчит.
+    if (b.op === "create") {
+      const name = String(b.name || "").trim().slice(0, 80);
+      if (!name) return json({ error: "Введите имя" }, 400);
+      let d = String(b.phone || "").replace(/\D/g, "");
+      if (d.length === 11 && d[0] === "8") d = "7" + d.slice(1);
+      if (d.length === 10 && d[0] === "7") d = "7" + d;
+      const wa = d.length === 11 && d[0] === "7" ? d + "@c.us" : null;
+      if (wa) {
+        const { data: ex } = await sb.from("potolki_leads").select("id,name,status").eq("wa_chat", wa).neq("status", "lost").order("created_at", { ascending: false }).limit(1);
+        if (ex?.[0]) { if (!ex[0].name) await sb.from("potolki_leads").update({ name }).eq("id", ex[0].id); return json({ ok: true, id: ex[0].id, existed: true }); }
+      }
+      const row: Record<string, unknown> = { tg_chat_id: 0, name, phone: d ? "+" + d : null, wa_chat: wa, bot_on: false, temp: "hot", source: "сарафан", last_at: new Date().toISOString() };
+      for (const k of ["district", "address", "note"]) { const v = String(b[k] || "").trim(); if (v) row[k] = v.slice(0, 300); }
+      const { data: nl, error } = await sb.from("potolki_leads").insert(row).select("id").single();
+      if (error) throw error;
+      await sb.from("potolki_messages").insert({ lead_id: nl.id, role: "system", text: "Клиент по сарафанному радио, добавлен вручную. Бот в этом чате молчит" });
+      return json({ ok: true, id: nl.id });
+    }
     const id = Number(b.id);
     if (!id) return json({ error: "Нет заявки" }, 400);
     const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };

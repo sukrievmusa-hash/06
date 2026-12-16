@@ -2899,13 +2899,13 @@ button:disabled{opacity:.55}
     let el = document.getElementById('qmSheet'); if (el) el.remove();
     el = document.createElement('div'); el.id = 'qmSheet';
     const d0 = c.mountDate || addDays(1), t0 = c.mountTime || '10:00';
-    let dur = +c.raw.mount_dur || Math.min(4320, Math.max(120, Math.ceil((Number(c.raw.area_m2) || 30) / 12) * 60));
-    dur = [60, 120, 180, 240, 360, 480, 1440, 2880, 4320].reduce((a, b) => Math.abs(b - dur) < Math.abs(a - dur) ? b : a);
+    let dur = +c.raw.mount_dur || Math.min(4320, Math.max(240, Math.ceil((Number(c.raw.area_m2) || 30) / 12) * 60));
+    dur = [240, 360, 480, 1440, 2880, 4320, 5760].reduce((a, b) => Math.abs(b - dur) < Math.abs(a - dur) ? b : a);
     el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">${esc(c.name)}</div><div class="qm-s">Выберите день и время монтажа. Клиент будет во вкладке «🔧 Монтаж назначен».</div>
       <div class="qm-chips"><button type="button" data-d="0">Сегодня</button><button type="button" data-d="1">Завтра</button><button type="button" data-d="2">Послезавтра</button></div>
       <input type="date" id="qmDate" value="${d0}"><input type="time" id="qmTime" value="${t0}" step="1800">
       <div class="qm-s" style="margin-top:8px">Бригада:</div><div class="qm-team">${TEAMS.map(tm => `<button type="button" data-team="${tm.id}" class="${+c.raw.mount_team === tm.id ? 'on' : ''}">${esc(tm.name)}</button>`).join('') || '<div class="qm-s">Сначала добавьте бригаду: «🔗 Бригады и коды»</div>'}</div>
-      <div class="qm-s" style="margin-top:8px">Сколько времени займёт (примерно):</div><div class="qm-team qm-dur">${[[60,'1 ч'],[120,'2 ч'],[180,'3 ч'],[240,'4 ч'],[360,'6 ч'],[480,'Весь день'],[1440,'1 день'],[2880,'2 дня'],[4320,'3 дня']].map(([m,t]) => `<button type="button" data-dur="${m}" class="${m === dur ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div class="qm-s" style="margin-top:8px">Сколько времени займёт (примерно):</div><div class="qm-team qm-dur">${[[240,'4 ч'],[360,'6 ч'],[480,'Весь день'],[1440,'1 день'],[2880,'2 дня'],[4320,'3 дня'],[5760,'4 дня']].map(([m,t]) => `<button type="button" data-dur="${m}" class="${m === dur ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div class="qm-busy" id="qmBusy"></div>
       <button type="button" class="qm-go" id="qmGo">🔧 Назначить монтаж</button>
       ${c.raw.mount_at ? '<button type="button" class="qm-lost" id="qmOff">Снять монтаж</button>' : ''}<button type="button" class="qm-x" id="qmX">Отмена</button></div>`;

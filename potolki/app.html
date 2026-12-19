@@ -1399,6 +1399,71 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
 .wa-bar .btn{border-radius:10px!important;font-weight:600}
 .wa-bar .btn.warn{background:color-mix(in srgb,var(--c-now) 14%,transparent)!important;border:1px solid color-mix(in srgb,var(--c-now) 40%,transparent)!important;color:var(--c-now)!important}
 .wa-quick button{border-radius:10px!important;background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+
+/* ===== Окна и функции 19.12 ===== */
+.qm-bg,.mode-sheet{background:rgba(0,0,0,.6)!important;backdrop-filter:blur(2px)}
+.qm-box,.mode-sheet .ms-box{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-bottom:0!important;border-radius:22px 22px 0 0!important;padding:22px 16px calc(18px + env(safe-area-inset-bottom))!important;box-shadow:0 -10px 40px rgba(0,0,0,.45)}
+.qm-box::before,.mode-sheet .ms-box::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--line-2);margin:-10px auto 6px;flex:none}
+.mode-sheet .ms-box{max-height:92dvh;overflow-y:auto}
+.qm-t,.mode-sheet h3{font-size:19px!important;font-weight:700;letter-spacing:-.01em;color:var(--ink)!important}
+.qm-s,.mode-sheet .tdf-sub{color:var(--mute)!important;opacity:1!important;font-size:13.5px!important;line-height:1.45}
+.qm-s b{color:var(--ink)}
+/* поля */
+.qm-box input,.qm-box select,.qm-box textarea,#qmDate,#qmTime,#qmSum,.tm-row input{height:48px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--inner)!important;color:var(--ink)!important;font-size:16px!important;font-weight:500!important;padding:0 14px!important;color-scheme:dark}
+[data-theme="wa-light"] .qm-box input,[data-theme="neutral"] .qm-box input{color-scheme:light}
+.qm-box input:focus,.qm-box select:focus{outline:none;border-color:var(--line-2)!important;background:var(--surface-2)!important}
+.qm-box input::placeholder{color:var(--mute)}
+/* выбор: дни, бригады, длительность */
+.qm-chips button,.qm-team button,.qm-strip button{border:1px solid var(--line)!important;background:var(--surface-2)!important;color:var(--ink)!important;border-radius:12px!important;font-weight:600!important}
+.qm-chips button{min-height:44px!important}
+.qm-team button{min-height:44px!important}
+.qm-team button.on,.qm-chips button.on{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
+.qm-strip button{border-radius:10px!important;padding:7px 0!important}
+.qm-strip .free span{color:var(--c-ok)!important}
+.qm-strip .busy{border-color:color-mix(in srgb,var(--c-late) 50%,var(--line))!important}.qm-strip .busy span{color:var(--c-late)!important}
+.qm-strip .sel{outline:2px solid var(--accent)!important;outline-offset:1px}
+.qm-strip .mine{background:color-mix(in srgb,var(--c-mt) 18%,var(--surface-2))!important;border-color:var(--c-mt)!important}.qm-strip .mine span{color:var(--c-mt)!important}
+.qm-strip .mine.bad{background:color-mix(in srgb,var(--c-late) 18%,var(--surface-2))!important;border-color:var(--c-late)!important}
+.qm-day{border-radius:12px!important;padding:10px 12px!important;border:1px solid var(--line);background:var(--inner)!important;color:var(--ink)}
+.qm-day.free{border-color:color-mix(in srgb,var(--c-ok) 35%,var(--line))}
+.qm-day.busy{border-color:color-mix(in srgb,var(--c-late) 40%,var(--line))}
+.qm-cust button{background:var(--accent)!important;color:var(--accent-ink)!important;border-radius:12px!important}
+/* кнопки окна */
+.qm-go,.qm-yes,.mode-sheet .ms-ok{height:52px!important;border-radius:14px!important;background:var(--accent)!important;color:var(--accent-ink)!important;font-weight:700!important;font-size:16px!important;border:0!important;margin-top:4px}
+.qm-go.mt,.qm-go.plain{background:var(--surface-2)!important;color:var(--ink)!important;border:1px solid var(--line-2)!important;margin-top:0}
+.qm-lost,.qm-x,.mode-sheet .ms-cancel{height:46px!important;border-radius:14px!important;border:1px solid var(--line)!important;background:transparent!important;color:var(--mute)!important;font-weight:600!important;font-size:15px!important}
+.qm-lost{color:var(--c-late)!important}
+.mode-sheet .ms-ok.amber{background:color-mix(in srgb,var(--c-now) 85%,#000)!important;color:#111!important}
+.mode-sheet .ms-warn{background:color-mix(in srgb,var(--c-now) 10%,var(--inner))!important;border:1px solid color-mix(in srgb,var(--c-now) 40%,var(--line))!important;color:var(--ink);border-radius:12px!important}
+.mode-sheet .ms-btns{gap:10px!important;margin-top:16px!important}
+/* воронка за сегодня, настройки */
+.mode-sheet .tdf-row,.mode-sheet .tdf-h,.mode-sheet .tdf-h b{color:var(--ink)!important}
+.mode-sheet .tdf-row{background:var(--inner);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0!important}
+.mode-sheet .tdf-bar{height:8px!important;border-radius:6px!important;opacity:.9}
+.mode-sheet .tdf-names button{background:var(--surface-2)!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:8px!important;padding:4px 10px!important;font-weight:600!important;flex:none}
+.mode-sheet .th-switch{background:var(--inner)!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:3px;display:flex!important}
+.mode-sheet .th-switch button{flex:1;color:var(--mute)!important;border-radius:9px!important;padding:9px 8px!important;font-weight:600!important;background:transparent!important}
+.mode-sheet .th-switch button.on{background:var(--accent)!important;color:var(--accent-ink)!important}
+.mode-sheet .tdf-link{display:block;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--inner);color:var(--ink)!important}
+/* бригады */
+.tm-row{background:var(--inner);border:1px solid var(--line)!important;border-radius:14px!important;padding:12px!important;gap:10px!important}
+.tm-row input{background:var(--surface)!important}
+.tm-code{color:var(--mute);opacity:1!important}
+.tm-acts{gap:6px!important}
+.tm-acts .btn{min-height:42px!important;border-radius:10px!important;background:var(--surface-2)!important;border:1px solid var(--line)!important;color:var(--ink)!important;font-weight:600!important;font-size:12.5px!important;line-height:1.15}
+.tm-acts .btn[data-tdel]{flex:0 0 44px;color:var(--c-late)!important}
+/* меню чата и панель «Этап и дата» */
+.wa-menu{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:0 14px 36px rgba(0,0,0,.5)!important;padding:6px!important}
+.wa-menu button{border-radius:10px!important;padding:11px 12px!important;font-size:14.5px!important;color:var(--ink)!important}
+.wa-menu #menuDel,.wa-menu #menuClear{color:var(--c-late)!important}
+#waCard{background:var(--surface)!important;border-bottom:1px solid var(--line)}
+#waCard button,#waCard .btn{border-radius:10px!important}
+#waCard input{border-radius:10px!important;background:var(--inner)!important;border:1px solid var(--line)!important}
+/* все чаты и сводка */
+.wa-chip{border-radius:10px!important;background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--mute)!important;font-weight:600}
+.wa-chip.on{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
+.owner-ping{margin:10px 16px 0!important;border-radius:14px!important;background:var(--surface)!important;border:1px solid var(--line)!important}
+.urgent-btn{border-radius:10px!important}
 </style>
 </head>
 <body>
@@ -1543,8 +1608,8 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
       <button type="button" id="menuCallIn">📞 Клиент звонил нам</button>
       <button type="button" id="menuDeal">Перевести в договор</button>
       <button type="button" id="menuLost">Закрыть в отказ</button>
-      <button type="button" id="menuClear">🗑 Очистить чат</button>
-      <button type="button" id="menuDel">🗑 Удалить клиента</button>
+      <button type="button" id="menuClear">Очистить чат</button>
+      <button type="button" id="menuDel">Удалить клиента</button>
     </div>
   </header>
 
@@ -1572,7 +1637,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
         <button type="button" class="btn primary" id="saveNoteBtn">Ок</button>
       </div>
       <div class="grid2">
-        <button type="button" class="btn" id="measSetBtn">📅 Назначить замер</button>
+        <button type="button" class="btn" id="measSetBtn">Назначить замер</button>
         <button type="button" class="btn" id="measDoneBtn">✅ Замер сделан</button>
       </div>
       <div class="grid2">
@@ -2133,7 +2198,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     const teamN = t => mountList.filter(c => +c.raw.mount_team === t).length;
     const teamBar = mountList.length ? `<div class="mh-seg mh-team"><button type="button" data-mteam="0" class="mt ${!mTeam ? 'on' : ''}">Все</button>${TEAMS.map(tm => `<button type="button" data-mteam="${tm.id}" class="mt ${mTeam === tm.id ? 'on' : ''}">${esc(tm.name)} · ${teamN(tm.id)}</button>`).join('')}</div>` : '';
     const mountShown = mTeam ? mountList.filter(c => +c.raw.mount_team === mTeam) : mountList;
-    const mountSecL = (ROLE === 'owner' ? `<button type="button" class="mh-add" data-m-teams="1">🔗 Бригады и коды</button>` : '') + teamBar + (mountShown.length ? mountShown.map(mountHtml).join('') : '<div class="fn-row"><span>Монтажей пока нет</span></div>');
+    const mountSecL = (ROLE === 'owner' ? `<button type="button" class="mh-add" data-m-teams="1">Бригады и коды</button>` : '') + teamBar + (mountShown.length ? mountShown.map(mountHtml).join('') : '<div class="fn-row"><span>Монтажей пока нет</span></div>');
     if (mSub === 'deal' && !dealList.length && measList.length) mSub = 'need';
     const seg = `<div class="mh-seg"><button type="button" data-msub="need" class="${mSub === 'need' ? 'on' : ''}">Нужен замер · ${measList.length}</button><button type="button" data-msub="deal" class="d ${mSub === 'deal' ? 'on' : ''}">Договор · ${dealList.length}</button><button type="button" data-msub="mount" class="mt ${mSub === 'mount' ? 'on' : ''}">Монтаж · ${mountList.length}</button></div>`;
     const measSec = seg + (mSub === 'mount' ? mountSecL : mSub === 'deal' ? dealSecL : (todayN ? `<h2 class="mh-h mh-hm"><span class="mh-today" style="margin-left:0">на сегодня: ${todayN}</span></h2>` : '') + needSec);
@@ -2430,7 +2495,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
       ? `<span class="wb-st">🤖 Бот ведёт${stTxt ? ' · ' + esc(stTxt) : ''}</span><button type="button" class="btn warn" id="barTake">Перехватить</button>`
       : `<span class="wb-st">${stTxt ? esc(stTxt) : 'Вы отвечаете'}</span><button type="button" class="btn" id="barBot">✨ Вернуть ИИ</button>`;
     $('#waQuick').classList.remove('hidden');
-    { const wo = $('#waOpen'), raw = c.raw || {}, num = String(raw.wa_chat || '').replace('@c.us', '') || (digits(c).length >= 10 ? digits(c) : ''); if (wo && num) { wo.href = 'https://wa.me/' + num; wo.classList.remove('hidden'); } else if (wo) wo.classList.add('hidden'); const md = $('#measDoneTop'); if (md) md.classList.toggle('hidden', !!(raw.status === 'done' || ['deal', 'lost'].includes(raw.status))); const ms = $('#measSetBtn'); if (ms) ms.textContent = (['deal', 'done'].includes(raw.status) || raw.mount_at) ? (raw.mount_at ? '🔧 Изменить монтаж' : '🔧 Назначить монтаж') : '📅 Назначить замер'; }
+    { const wo = $('#waOpen'), raw = c.raw || {}, num = String(raw.wa_chat || '').replace('@c.us', '') || (digits(c).length >= 10 ? digits(c) : ''); if (wo && num) { wo.href = 'https://wa.me/' + num; wo.classList.remove('hidden'); } else if (wo) wo.classList.add('hidden'); const md = $('#measDoneTop'); if (md) md.classList.toggle('hidden', !!(raw.status === 'done' || ['deal', 'lost'].includes(raw.status))); const ms = $('#measSetBtn'); if (ms) ms.textContent = (['deal', 'done'].includes(raw.status) || raw.mount_at) ? (raw.mount_at ? 'Изменить монтаж' : 'Назначить монтаж') : 'Назначить замер'; }
     if ($('#barTake')) $('#barTake').onclick = () => save(c.id, { bot_on: false }, 'Диалог перехвачен');
     if ($('#barBot')) $('#barBot').onclick = () => { if (confirm('Вернуть бота в этот чат?\nБот снова начнёт отвечать клиенту.')) returnToAi(c); };
     $('#waSum').textContent = [c.area, c.sum, c.place].filter(Boolean).join(' · ');
@@ -2941,7 +3006,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     el = document.createElement('div'); el.id = 'qmSheet';
     el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">Договор оформлен?</div><div class="qm-s">${esc(c.name)} · замер ${fmtDate(d)}. Если да, клиент будет сверху «Замеры» в блоке «Договор оформлен».</div>
       <input type="number" inputmode="numeric" id="qmSum" placeholder="Сумма договора, ₸ (необязательно)" value="${c.raw.amount || ''}">
-      <button type="button" class="qm-yes" id="qmYes">✅ Да, договор оформлен</button><button type="button" class="qm-lost" id="qmNo">Нет, только замер</button></div>`;
+      <button type="button" class="qm-yes" id="qmYes">Да, договор оформлен</button><button type="button" class="qm-lost" id="qmNo">Нет, только замер</button></div>`;
     document.body.appendChild(el);
     const close = () => el.remove();
     el.querySelector('.qm-bg').onclick = () => { close(); onNo(); };
@@ -2972,7 +3037,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     const d0 = c.nextDate && c.nextDate >= today() ? c.nextDate : addDays(1);
     el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">${esc(c.name)}</div><div class="qm-s">Выберите день замера. Клиент будет в «Замеры» на эту дату, бот в его чате выключится.</div>
       <div class="qm-chips"><button type="button" data-d="0">Сегодня</button><button type="button" data-d="1">Завтра</button><button type="button" data-d="2">Послезавтра</button></div>
-      <input type="date" id="qmDate" value="${d0}"><button type="button" class="qm-go" id="qmGo">📅 Назначить замер</button>
+      <input type="date" id="qmDate" value="${d0}"><button type="button" class="qm-go" id="qmGo">Назначить замер</button>
       <button type="button" class="qm-lost" id="qmLost">Отказ</button><button type="button" class="qm-x" id="qmX">Отмена</button></div>`;
     document.body.appendChild(el);
     const close = () => el.remove();
@@ -2985,9 +3050,9 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
   function openNewSheet() {
     let el = document.getElementById('qmSheet'); if (el) el.remove();
     el = document.createElement('div'); el.id = 'qmSheet';
-    el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">🗣 Клиент по сарафанному радио</div>
+    el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">Клиент по сарафанному радио</div>
       <input type="text" id="nmName" placeholder="Имя *" autocomplete="off"><input type="tel" id="nmPhone" placeholder="Телефон, например 8 701 123 45 67" inputmode="tel"><input type="text" id="nmAddr" placeholder="Адрес или район"><input type="text" id="nmNote" placeholder="Заметка (кто посоветовал, что нужно)">
-      <button type="button" class="qm-go" data-nm="meas">📅 Сохранить и назначить замер</button><button type="button" class="qm-go mt" data-nm="mount">🔧 Сохранить и назначить монтаж</button><button type="button" class="qm-go plain" data-nm="save">Просто сохранить</button><button type="button" class="qm-x" id="qmX">Отмена</button></div>`;
+      <button type="button" class="qm-go" data-nm="meas">Сохранить и назначить замер</button><button type="button" class="qm-go mt" data-nm="mount">Сохранить и назначить монтаж</button><button type="button" class="qm-go plain" data-nm="save">Просто сохранить</button><button type="button" class="qm-x" id="qmX">Отмена</button></div>`;
     document.body.appendChild(el);
     const close = () => el.remove();
     el.querySelector('.qm-bg').onclick = close; el.querySelector('#qmX').onclick = close;
@@ -3012,11 +3077,11 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     el = document.createElement('div'); el.id = 'qmSheet';
     const base = new URL('brigada.html', location.href).href;
     const link = t => base + '?k=' + t.code;
-    const draw = () => `<div class="qm-bg"></div><div class="qm-box" style="max-height:88vh;overflow:auto"><div class="qm-t">🔗 Бригады</div><div class="qm-s">У каждой бригады свой код и ссылка. Бригадир видит только время и адрес своих монтажей и может отметить «Монтаж сделан». Ссылку открывают все сотрудники бригады.</div>
+    const draw = () => `<div class="qm-bg"></div><div class="qm-box" style="max-height:88vh;overflow:auto"><div class="qm-t">Бригады</div><div class="qm-s">У каждой бригады свой код и ссылка. Бригадир видит только время и адрес своих монтажей и может отметить «Монтаж сделан». Ссылку открывают все сотрудники бригады.</div>
       ${TEAMS.map(t => `<div class="tm-row"><input type="text" value="${esc(t.name)}" data-tname="${t.id}"><div class="tm-code">Код: <b>${esc(t.code)}</b></div>
         <input type="tel" inputmode="tel" placeholder="WhatsApp бригадира: +7 7XX XXX XX XX" value="${esc(t.phone ? '+' + t.phone : '')}" data-tphone="${t.id}">
-        <div class="tm-acts"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(t.name + ': ваши монтажи здесь ' + link(t) + ' (код ' + t.code + ')')}" target="_blank" rel="noopener">💬 Отправить</a><button type="button" class="btn" data-tcopy="${t.id}">📋 Ссылка</button><button type="button" class="btn" data-tregen="${t.id}">🔄 Новый код</button><button type="button" class="btn" data-tdel="${t.id}" aria-label="Удалить бригаду">🗑</button></div></div>`).join('')}
-      <button type="button" class="qm-go" id="tmAdd">➕ Добавить бригаду</button>
+        <div class="tm-acts"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(t.name + ': ваши монтажи здесь ' + link(t) + ' (код ' + t.code + ')')}" target="_blank" rel="noopener">Отправить</a><button type="button" class="btn" data-tcopy="${t.id}">Ссылка</button><button type="button" class="btn" data-tregen="${t.id}">Новый код</button><button type="button" class="btn" data-tdel="${t.id}" aria-label="Удалить бригаду">🗑</button></div></div>`).join('')}
+      <button type="button" class="qm-go" id="tmAdd">+ Добавить бригаду</button>
       <button type="button" class="qm-x" id="qmX">Закрыть</button></div>`;
     el.innerHTML = draw(); document.body.appendChild(el);
     const close = () => el.remove();
@@ -3038,14 +3103,14 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     el = document.createElement('div'); el.id = 'qmSheet';
     const d0 = c.mountDate || addDays(1), t0 = c.mountTime || '10:00';
     let dur = +c.raw.mount_dur || Math.min(4320, Math.max(240, Math.ceil((Number(c.raw.area_m2) || 30) / 12) * 60));
-    el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">${esc(c.name)}</div><div class="qm-s">Выберите день и время монтажа. Клиент будет во вкладке «🔧 Монтаж назначен».</div>
+    el.innerHTML = `<div class="qm-bg"></div><div class="qm-box"><div class="qm-t">${esc(c.name)}</div><div class="qm-s">Выберите день и время монтажа. Клиент будет во вкладке «Монтаж».</div>
       <div class="qm-chips"><button type="button" data-d="0">Сегодня</button><button type="button" data-d="1">Завтра</button><button type="button" data-d="2">Послезавтра</button></div>
       <input type="date" id="qmDate" value="${d0}"><input type="time" id="qmTime" value="${t0}" step="1800">
       <div class="qm-s" style="margin-top:8px">Бригада:</div><div class="qm-team">${TEAMS.map(tm => `<button type="button" data-team="${tm.id}" class="${+c.raw.mount_team === tm.id ? 'on' : ''}">${esc(tm.name)}</button>`).join('') || '<div class="qm-s">Сначала добавьте бригаду: «🔗 Бригады и коды»</div>'}</div>
-      <div class="qm-s" style="margin-top:8px">Сколько времени займёт (примерно):</div><div class="qm-team qm-dur">${[[240,'4 ч'],[360,'6 ч'],[1440,'1 день'],[2880,'2 дня'],[4320,'3 дня'],[5760,'4 дня']].map(([m,t]) => `<button type="button" data-dur="${m}" class="${m === dur ? 'on' : ''}">${t}</button>`).join('')}<button type="button" data-dur="custom" id="qmCBtn" style="grid-column:1/-1">✏️ Свой вариант</button></div>
+      <div class="qm-s" style="margin-top:8px">Сколько времени займёт (примерно):</div><div class="qm-team qm-dur">${[[240,'4 ч'],[360,'6 ч'],[1440,'1 день'],[2880,'2 дня'],[4320,'3 дня'],[5760,'4 дня']].map(([m,t]) => `<button type="button" data-dur="${m}" class="${m === dur ? 'on' : ''}">${t}</button>`).join('')}<button type="button" data-dur="custom" id="qmCBtn" style="grid-column:1/-1">Свой вариант</button></div>
       <div class="qm-cust" id="qmCust" hidden><input type="number" id="qmCN" min="1" max="21" inputmode="numeric" value="1"><select id="qmCU"><option value="60">часов</option><option value="1440" selected>дней</option><option value="10080">недель</option></select><button type="button" id="qmCOk">Ок</button></div>
       <div class="qm-busy" id="qmBusy"></div>
-      <button type="button" class="qm-go" id="qmGo">🔧 Назначить монтаж</button>
+      <button type="button" class="qm-go" id="qmGo">Назначить монтаж</button>
       ${c.raw.mount_at ? '<button type="button" class="qm-lost" id="qmOff">Снять монтаж</button>' : ''}<button type="button" class="qm-x" id="qmX">Отмена</button></div>`;
     document.body.appendChild(el);
     const close = () => el.remove();
@@ -3072,7 +3137,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     const cBtn = el.querySelector('#qmCBtn'), cBox = el.querySelector('#qmCust');
     if (![240, 360, 1440, 2880, 4320, 5760].includes(dur)) { cBtn.classList.add('on'); cBtn.textContent = '✏️ ' + durTxt(dur); }
     el.querySelector('#qmCOk').onclick = () => { const n = Math.max(1, Math.min(21, +el.querySelector('#qmCN').value || 1)), u = +el.querySelector('#qmCU').value; dur = Math.min(30240, Math.round(n * u)); cBox.hidden = true; el.querySelectorAll('.qm-dur button').forEach(x => x.classList.remove('on')); cBtn.classList.add('on'); cBtn.textContent = '✏️ ' + durTxt(dur); drawBusy(); };
-    el.querySelector('.qm-dur').onclick = e => { const b = e.target.closest('[data-dur]'); if (!b) return; if (b.dataset.dur === 'custom') { cBox.hidden = !cBox.hidden; return; } cBox.hidden = true; cBtn.textContent = '✏️ Свой вариант'; dur = +b.dataset.dur; el.querySelectorAll('.qm-dur button').forEach(x => x.classList.toggle('on', x === b)); drawBusy(); };
+    el.querySelector('.qm-dur').onclick = e => { const b = e.target.closest('[data-dur]'); if (!b) return; if (b.dataset.dur === 'custom') { cBox.hidden = !cBox.hidden; return; } cBox.hidden = true; cBtn.textContent = 'Свой вариант'; dur = +b.dataset.dur; el.querySelectorAll('.qm-dur button').forEach(x => x.classList.toggle('on', x === b)); drawBusy(); };
     el.querySelector('.qm-team:not(.qm-dur)').onclick = e => { const b = e.target.closest('[data-team]'); if (!b) return; team = +b.dataset.team; el.querySelectorAll('.qm-team:not(.qm-dur) button').forEach(x => x.classList.toggle('on', x === b)); drawBusy(); };
     el.querySelector('#qmBusy').onclick = e => { const b = e.target.closest('[data-bd]'); if (!b) return; el.querySelector('#qmDate').value = b.dataset.bd; drawBusy(); };
     el.querySelector('#qmDate').addEventListener('change', drawBusy); el.querySelector('#qmTime').addEventListener('change', drawBusy);

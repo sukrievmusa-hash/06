@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Потолки CRM</title>
-<meta name="theme-color" content="#111b21">
+<meta name="theme-color" content="#121315">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" href="favicon.png?v=3">
@@ -1265,6 +1265,140 @@ button:not(:disabled):active,button.tap:not(:disabled),a.mh-btn2:active,a.mh-btn
 .qm-go:active,.qm-go.tap,.qm-yes:active,.qm-yes.tap{filter:brightness(1.18);transform:scale(.97)}
 .mh-seg button:active,.mh-seg button.tap{transform:scale(.92)}
 button:disabled{opacity:.55}
+
+/* ===== Дизайн 19.12: графит, как у бригадной CRM. Только оформление, поверх старых правил ===== */
+[data-theme="wa-dark"]{
+  color-scheme:dark;
+  --bg:#121315;--surface:#1C1E22;--surface-2:#272A30;--ink:#F3F4F6;--mute:#9CA3AF;--line:#2C2F36;--line-2:#3E424C;
+  --accent:#E5E7EB;--accent-ink:#111827;--warn:#FBBF24;--danger:#F87171;--ok:#4ADE80;
+  --pill-act-bg:#E5E7EB;--pill-act-ink:#111827;--fab-bg:#E5E7EB;--fab-ink:#111827;--shadow:0 6px 20px rgba(0,0,0,.35);
+  --inner:#15171A;--c-late:#F87171;--c-now:#FBBF24;--c-ok:#4ADE80;--c-mt:#60A5FA;
+}
+[data-theme="wa-light"],[data-theme="neutral"]{--line-2:#d5d8dc;--inner:#f6f7f8;--c-late:#dc2626;--c-now:#d97706;--c-ok:#15803d;--c-mt:#2563eb}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+[data-theme="wa-dark"] body{background:#0B0C0E}
+.app{background:var(--bg)}
+@media(min-width:600px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+
+/* шапка */
+.top{background:color-mix(in srgb,var(--bg) 94%,transparent)!important;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 16px 12px!important;gap:8px}
+.top .brand{font-size:19px;font-weight:700;letter-spacing:-.02em;flex:1}
+.hd-btn,.top .gear{width:38px;height:38px;border-radius:10px;margin-left:0;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:700}
+.hd-btn svg,.top .gear svg{display:block}
+
+/* поиск */
+.srch{padding:12px 16px 2px}
+.srch input{height:44px;padding:0 14px 0 40px!important;border-radius:12px!important;border:1px solid var(--line)!important;background:var(--surface) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg>") 13px center no-repeat!important;font-size:15px!important}
+.srch input:focus{outline:none;border-color:var(--line-2)!important}
+
+/* вкладки-фильтры */
+.mh-seg{gap:6px;margin:12px 0 4px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+.mh-seg::-webkit-scrollbar{display:none}
+.mh-seg button,.bv-seg button{min-height:38px!important;padding:0 14px!important;border-radius:10px!important;border:1px solid var(--line)!important;background:var(--surface)!important;color:var(--mute)!important;font-size:13.5px!important;font-weight:600!important;white-space:nowrap;box-shadow:none!important}
+.mh-seg button.on,.bv-seg button.on{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
+.mh-seg.mh-team button{min-height:32px!important;font-size:12.5px!important}
+.bv-seg{margin:14px 0 6px}
+
+/* заголовки групп */
+.mh-h{font-size:15px;font-weight:700;margin:16px 2px 8px}
+.mh-hm{margin:10px 2px 0!important}
+.mh-today{background:transparent!important;color:var(--c-now)!important;border:1px solid color-mix(in srgb,var(--c-now) 45%,transparent);font-size:12px!important;padding:3px 10px!important;border-radius:8px!important}
+.mh-gt{display:flex;align-items:center;gap:8px;font-size:12px!important;font-weight:600!important;color:var(--mute)!important;opacity:1!important;letter-spacing:.06em;margin:18px 2px 8px!important}
+.mh-gt::after{content:"";flex:1;height:1px;background:var(--line)}
+.mh-gt.late{color:var(--c-late)!important}.mh-gt.today{color:var(--c-now)!important}
+
+/* карточки */
+.mh-card{position:relative;background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:16px;padding:14px 14px 14px 16px;gap:10px;margin-bottom:10px;overflow:hidden}
+.mh-card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:transparent}
+.mh-m.late::before{background:var(--c-late)}.mh-m.now::before{background:var(--c-now)}.mh-m.deal::before{background:var(--c-ok)}
+.mh-card.mh-m,.mh-card.mh-m.late,.mh-card.mh-m.now,.mh-card.mh-m.deal{background:var(--surface)!important;box-shadow:none!important;border-color:var(--line)!important}
+.mh-card.mh-m.late{border-color:color-mix(in srgb,var(--c-late) 45%,var(--line))!important}
+.mh-top{font-size:16px;gap:12px!important}
+.mh-top .initials-ico.wa-av{width:42px;height:42px}
+.mh-nm{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.mh-st{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:14px!important;padding:9px 12px!important;border-radius:10px!important;background:var(--inner)!important;border:1px solid var(--line);color:var(--mute)}
+.mh-st b{color:var(--ink);font-weight:600}
+.mh-st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
+.mh-st.ok::before{background:var(--c-ok)}.mh-st.mt::before{background:var(--c-mt)}.mh-st.no::before{background:var(--c-late)}
+.mh-m.late .mh-st b{color:var(--c-late)}.mh-m.now .mh-st b{color:var(--c-now)}
+.mh-st.mt{background:var(--inner)!important}
+.mh-st.crew-enroute::before,.mh-st.crew-arrived::before{background:var(--c-mt)}.mh-st.crew-delayed::before{background:var(--c-now)}.mh-st.crew-problem::before{background:var(--c-late)}
+.mh-line{font-size:14px!important;opacity:1!important;color:var(--mute)}
+.mh-line b{color:var(--ink)!important;font-weight:600}
+.mh-note{font-size:13px!important;opacity:1!important;color:var(--mute);padding:8px 10px;border-radius:10px;background:var(--inner);border-left:3px solid var(--line-2)}
+.mh-sub,.mh-sub2{color:var(--mute);opacity:1!important}
+
+/* кнопки в карточке */
+.mh-row2{gap:8px!important}
+.mh-row2.icons .mh-btn2,.mh-btn2{flex:0 0 44px;min-width:44px;min-height:44px!important;height:44px;padding:0!important;border-radius:12px!important;border:1px solid var(--line)!important;background:var(--surface-2)!important;color:var(--ink)!important;font-size:14px!important;font-weight:600}
+.mh-btn2 svg{display:block}
+.mh-btn2.call{background:color-mix(in srgb,var(--c-ok) 16%,var(--surface-2))!important;border-color:color-mix(in srgb,var(--c-ok) 40%,var(--line))!important;color:var(--c-ok)!important}
+.mh-btn2.del{color:var(--mute)!important;background:transparent!important}
+.mh-row2.icons .mh-btn2.ok{flex:1 1 auto;min-width:0;padding:0 12px!important;background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important;font-weight:700;display:flex!important;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.mh-row2.icons .mh-btn2.ok svg{flex:none}
+.mh-row2.icons .mh-btn2.del{margin-left:auto}
+.mh-row2.icons:not(:has(.ok)) .mh-btn2.del{margin-left:auto}
+
+/* помощь боту */
+.mh-why{color:var(--c-now)!important;font-size:14px}
+.mh-q{border-left-color:var(--line-2)!important;color:var(--mute);opacity:1!important}
+.mh-in{height:46px!important;border-radius:12px!important;border:1px solid var(--line)!important;background:var(--inner)!important;padding:0 12px!important}
+.mh-btn{height:46px!important;border-radius:12px!important;background:var(--accent)!important;color:var(--accent-ink)!important}
+.mh-link{color:var(--ink)!important;opacity:.8;font-weight:600}
+.mh-add{border-radius:12px!important;border:1px dashed var(--line-2)!important;background:transparent!important;color:var(--mute)!important;font-weight:600!important}
+
+/* список чатов */
+.wr-list{margin:0!important;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.wr{padding:12px 14px!important;border-bottom:1px solid var(--line)!important;gap:12px}
+.wr:last-child{border-bottom:0!important}
+.wr .initials-ico.wa-av{width:46px!important;height:46px!important}
+.wr-l1 b{font-size:16px!important}
+.wr-p{color:var(--mute);opacity:1!important}
+.wr-t.new{color:var(--c-ok)!important}
+
+/* низ ленты */
+.fn-more{display:block;width:100%;margin:14px 0 4px;padding:12px!important;border-radius:12px;border:1px solid var(--line)!important;background:var(--surface)!important;color:var(--mute)!important;font-weight:600;text-align:center!important}
+.fn-row{border-radius:12px}
+.mode-bar{margin:12px 16px 0!important;width:calc(100% - 32px)!important;border-radius:14px!important;padding:12px 14px!important;background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+.mode-bar.all .md-dot{background:var(--c-ok)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--c-ok) 20%,transparent)!important}
+.mode-bar .md-sw{border-radius:10px!important;background:var(--surface-2)!important;border:1px solid var(--line-2)}
+.mode-bar small{color:var(--mute);opacity:1!important}
+.inst-bar{margin:10px 16px 0!important;border-radius:14px!important;background:var(--surface)!important;border:1px solid var(--line);color:var(--ink)!important;box-shadow:none!important}
+.inst-bar .ib-ic{background:var(--accent)!important;color:var(--accent-ink)}
+.inst-bar small{color:var(--mute)}
+.inst-bar .ib-x{color:var(--mute)!important}
+
+/* нижнее меню и кнопка + */
+.dock{background:color-mix(in srgb,var(--bg) 94%,transparent)!important;backdrop-filter:blur(10px);border-top:1px solid var(--line)!important;box-shadow:none!important;padding:6px 12px calc(8px + env(safe-area-inset-bottom))!important}
+.dock button{min-height:52px!important;font-size:12px!important;font-weight:600!important}
+.dock-pill{width:64px!important;height:32px!important;border-radius:10px!important}
+.dock .b{background:var(--c-late)!important;color:#fff!important;border:2px solid var(--bg)}
+.new-fab{width:56px!important;height:56px!important;border-radius:16px!important;background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:0 10px 24px rgba(0,0,0,.45)!important}
+.fab-stack{right:max(16px,calc(50vw - 264px))!important}
+
+/* окна-шторки */
+.ms-box{border-radius:18px!important;background:var(--surface)!important;border:1px solid var(--line)}
+
+/* чат */
+.wa:not(.open){transform:translateX(100vw)!important}
+.wa{--wa-in:#24272D;--wa-out:#2F3A35;--wa-quote:rgba(0,0,0,.25);--fab-bg:#E5E7EB;--fab-ink:#111827;--wa-bg:#121315;--wa-wall:none}
+[data-theme="wa-light"] .wa,[data-theme="neutral"] .wa{--wa-in:#ffffff;--wa-out:#e7f3ec;--wa-bg:#f2f3f5;--fab-bg:#111827;--fab-ink:#fff}
+.wa .wa-hd{background:var(--surface)!important;border-bottom:1px solid var(--line)!important}
+[data-theme="wa-dark"] .wa .bub{color:#F3F4F6}
+.wa .bub{border-radius:16px!important;font-size:15.5px!important;line-height:1.4!important}
+.wa .bub.out .bub-meta,.wa .ticks{color:#9CA3AF}
+.wa .bub-who{color:#86EFAC}
+.wa .bub.in .bub-who{color:#93C5FD}
+.wa .wa-input-wrap{background:var(--surface-2)!important;border:1px solid var(--line)!important}
+[data-theme="wa-light"] .wa .wa-input-wrap textarea,[data-theme="neutral"] .wa .wa-input-wrap textarea{color:var(--ink)!important}
+.wa .wa-bar,.wa #waBar{background:var(--surface)!important;border-bottom:1px solid var(--line)}
+.wa-acts{gap:8px!important;padding:8px 12px 4px!important}
+.wa-acts .wa-open,.wa-acts .wa-done{flex:1;display:flex!important;align-items:center;justify-content:center;min-height:40px;padding:6px 10px!important;border-radius:10px!important;font-size:13px!important;font-weight:600!important;background:var(--surface-2)!important;border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:none!important;line-height:1.2}
+.wa-acts .wa-open.hidden,.wa-acts .wa-done.hidden{display:none!important}
+.wa-acts #measDoneTop{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
+.wa-bar .btn{border-radius:10px!important;font-weight:600}
+.wa-bar .btn.warn{background:color-mix(in srgb,var(--c-now) 14%,transparent)!important;border:1px solid color-mix(in srgb,var(--c-now) 40%,transparent)!important;color:var(--c-now)!important}
+.wa-quick button{border-radius:10px!important;background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
 </style>
 </head>
 <body>
@@ -1273,12 +1407,12 @@ button:disabled{opacity:.55}
 <div class="app">
   <header class="top">
     <div class="brand" id="brandName">Потолки CRM</div>
-    <button type="button" class="hd-btn" id="funFab" aria-label="Воронка за сегодня" title="Воронка за сегодня">📊</button>
+    <button type="button" class="hd-btn" id="funFab" aria-label="Воронка за сегодня" title="Воронка за сегодня"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
     <button type="button" class="hd-btn" id="aiFab" aria-label="ИИ-аналитик" title="ИИ-аналитик">ИИ</button>
-    <a class="gear" id="gearBtn" href="index.html#admin" aria-label="Настройки" title="Настройки">⚙</a>
+    <a class="gear" id="gearBtn" href="index.html#admin" aria-label="Настройки" title="Настройки"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
   </header>
 
-  <div class="srch"><input id="srchIn" type="search" autocomplete="off" placeholder="🔍 Поиск по имени или номеру"></div>
+  <div class="srch"><input id="srchIn" type="search" autocomplete="off" placeholder="Поиск по имени или номеру"></div>
   <div id="srchRes" class="hidden"></div>
   <div id="funnel"></div>
 
@@ -1318,7 +1452,7 @@ button:disabled{opacity:.55}
       <h3>Настройки</h3>
       <div class="tdf-sub" style="margin-bottom:6px">Оформление</div>
       <div class="th-switch" id="themeSwitch">
-        <button type="button" data-th="wa-dark" class="on">WA Тёмн.</button>
+        <button type="button" data-th="wa-dark" class="on">Графит</button>
         <button type="button" data-th="wa-light">WA Светл.</button>
         <button type="button" data-th="neutral">Нейтр.</button>
       </div>
@@ -1449,9 +1583,9 @@ button:disabled{opacity:.55}
   </div>
 
   <div class="wa-acts" id="waActs">
-    <button type="button" class="wa-done" id="callMark" style="background:transparent;color:inherit;border:1px solid var(--line)">📞 Был звонок</button>
-    <a class="wa-open hidden" id="waOpen" target="_blank" rel="noopener">💬 Чат WhatsApp</a>
-    <button type="button" class="wa-done hidden" id="measDoneTop">✅ Замер сделан</button>
+    <button type="button" class="wa-done" id="callMark" style="background:transparent;color:inherit;border:1px solid var(--line)">Был звонок</button>
+    <a class="wa-open hidden" id="waOpen" target="_blank" rel="noopener">WhatsApp</a>
+    <button type="button" class="wa-done hidden" id="measDoneTop">✓ Замер сделан</button>
   </div>
 
   <div class="wa-msgs" id="waMsgs"></div>
@@ -1964,15 +2098,16 @@ button:disabled{opacity:.55}
     const measList = active.filter(c => c.bucket === 'measure' && !c.measured && !c.raw.mount_at).sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
     const hasDate = c => c.raw.status === 'measure' || !!c.nextDate;
     const crewTag = c => (!c.raw.crew_status || c.raw.mount_done_at) ? '' : `<div class="mh-st crew-${c.raw.crew_status}">${({ enroute: '🚗 Бригада выехала', arrived: '📍 Бригада на месте', delayed: '⏰ Бригада задерживается', problem: '⚠️ Проблема у бригады' })[c.raw.crew_status] || ''}${c.raw.crew_note ? ': <b>' + esc(c.raw.crew_note) + '</b>' : ''}</div>`;
-    const dealTag = c => c.raw.status === 'deal' ? `<div class="mh-st ok">📄 Договор оформлен${c.raw.amount ? ': <b>' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸</b>' : ''}</div>` : '';
+    const dealTag = c => c.raw.status === 'deal' ? `<div class="mh-st ok">Договор оформлен${c.raw.amount ? ': <b>' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸</b>' : ''}</div>` : '';
     const stLine = c => c.raw.mount_at
-      ? dealTag(c) + crewTag(c) + `<div class="mh-st mt">🔧 Монтаж: <b>${fmtDay(c.mountDate)}${c.mountTime ? ' в ' + esc(c.mountTime) + (c.raw.mount_dur && c.raw.mount_dur < 1440 ? '–' + fmtTime(new Date(new Date(c.raw.mount_at).getTime() + c.raw.mount_dur * 6e4).toISOString()) : '') : ''}${c.raw.mount_team ? ' · ' + esc(teamName(c.raw.mount_team)) : ''}</b>${c.raw.mount_dur >= 1440 ? ' · ~' + Math.round(c.raw.mount_dur / 1440) + ' дн.' : ''}${c.raw.mount_done_at ? ' · ✅ сделан' : ''}</div>`
+      ? dealTag(c) + crewTag(c) + `<div class="mh-st mt">Монтаж: <b>${fmtDay(c.mountDate)}${c.mountTime ? ' в ' + esc(c.mountTime) + (c.raw.mount_dur && c.raw.mount_dur < 1440 ? '–' + fmtTime(new Date(new Date(c.raw.mount_at).getTime() + c.raw.mount_dur * 6e4).toISOString()) : '') : ''}${c.raw.mount_team ? ' · ' + esc(teamName(c.raw.mount_team)) : ''}</b>${c.raw.mount_dur >= 1440 ? ' · ~' + Math.round(c.raw.mount_dur / 1440) + ' дн.' : ''}${c.raw.mount_done_at ? ' · ✅ сделан' : ''}</div>`
       : c.raw.status === 'deal'
-      ? `<div class="mh-st ok">📄 Договор оформлен${c.raw.amount ? ': <b>' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸</b>' : ''}${c.nextDate ? ' · замер ' + fmtDay(c.nextDate) : ''}</div>`
+      ? `<div class="mh-st ok">Договор оформлен${c.raw.amount ? ': <b>' + Number(c.raw.amount).toLocaleString('ru-RU') + ' ₸</b>' : ''}${c.nextDate ? ' · замер ' + fmtDay(c.nextDate) : ''}</div>`
       : c.raw.status === 'measure'
-      ? `<div class="mh-st ok">🟢 Замер назначен: <b>${c.nextDate ? fmtDate(c.nextDate) : 'дата не выбрана'}${c.timeSlot ? ' в ' + esc(c.timeSlot) : ''}</b></div>`
+      ? `<div class="mh-st ok">Замер назначен: <b>${c.nextDate ? fmtDate(c.nextDate) : 'дата не выбрана'}${c.timeSlot ? ' в ' + esc(c.timeSlot) : ''}</b></div>`
       : '';
-    const afterMeas = c => ['deal', 'done'].includes(c.raw.status) || !!c.raw.mount_at;
+    const IC = {"call": '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>', "chat": '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>', "cal": '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>', "doc": '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>', "undo": '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>', "del": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>', "tool": '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg>', "ok": '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'};
+  const afterMeas = c => ['deal', 'done'].includes(c.raw.status) || !!c.raw.mount_at;
     const isNumName = c => !/[a-zа-яёәіңғүұқөһ]/i.test(String(c.name || ''));
     const measHtml = c => {
       const parts = [c.place, c.area !== 'площадь ?' ? c.area : ''].filter(Boolean).map(esc);
@@ -1984,10 +2119,10 @@ button:disabled{opacity:.55}
         ${stLine(c)}
         ${line ? `<div class="mh-line">${line}</div>` : ''}
         ${extra ? `<div class="mh-note">${extra}</div>` : ''}
-        <div class="mh-row2 icons">${digits(c).length >= 10 ? `<a class="mh-btn2 call" href="tel:+${digits(c)}" aria-label="Позвонить">📞</a>` : ''}<button type="button" class="mh-btn2" data-m-chat="${c.id}" aria-label="Чат">💬</button>${afterMeas(c) ? '' : `<button type="button" class="mh-btn2" data-m-set="${c.id}" aria-label="${c.raw.status === 'measure' ? 'Изменить дату' : 'Назначить замер'}">📅</button>`}${c.raw.status !== 'deal' ? `<button type="button" class="mh-btn2" data-m-deal="${c.id}" aria-label="Договор оформлен">📄</button>` : ''}${c.raw.mount_at ? `<button type="button" class="mh-btn2" data-m-unmount="${c.id}" aria-label="Снять монтаж" title="Снять монтаж">↩️</button>` : ''}<button type="button" class="mh-btn2 del" data-m-del="${c.id}" aria-label="Удалить">🗑</button>${afterMeas(c) ? `<button type="button" class="mh-btn2 ok" data-m-mount="${c.id}">🔧 ${c.raw.mount_at ? 'Изменить монтаж' : 'Назначить монтаж'}</button>` : c.raw.status === 'measure' ? `<button type="button" class="mh-btn2 ok" data-m-done="${c.id}">✅ Замер сделан</button>` : ''}</div></div>`;
+        <div class="mh-row2 icons">${digits(c).length >= 10 ? `<a class="mh-btn2 call" href="tel:+${digits(c)}" aria-label="Позвонить">${IC.call}</a>` : ''}<button type="button" class="mh-btn2" data-m-chat="${c.id}" aria-label="Чат">${IC.chat}</button>${afterMeas(c) ? '' : `<button type="button" class="mh-btn2" data-m-set="${c.id}" aria-label="${c.raw.status === 'measure' ? 'Изменить дату' : 'Назначить замер'}">${IC.cal}</button>`}${c.raw.status !== 'deal' ? `<button type="button" class="mh-btn2" data-m-deal="${c.id}" aria-label="Договор оформлен">${IC.doc}</button>` : ''}${c.raw.mount_at ? `<button type="button" class="mh-btn2" data-m-unmount="${c.id}" aria-label="Снять монтаж" title="Снять монтаж">${IC.undo}</button>` : ''}<button type="button" class="mh-btn2 del" data-m-del="${c.id}" aria-label="Удалить">${IC.del}</button>${afterMeas(c) ? `<button type="button" class="mh-btn2 ok" data-m-mount="${c.id}">${IC.tool} ${c.raw.mount_at ? 'Изменить монтаж' : 'Назначить монтаж'}</button>` : c.raw.status === 'measure' ? `<button type="button" class="mh-btn2 ok" data-m-done="${c.id}">${IC.ok} Замер сделан</button>` : ''}</div></div>`;
     };
     const td = today(), tm = addDays(1);
-    const mGroups = [['⚠️ Просрочено', measList.filter(c => c.nextDate && c.nextDate < td)], ['Сегодня', measList.filter(c => c.nextDate === td)], ['Завтра', measList.filter(c => c.nextDate === tm)], ['Позже', measList.filter(c => c.nextDate && c.nextDate > tm)], ['Без даты — назначьте', measList.filter(c => !c.nextDate)]].filter(g => g[1].length);
+    const mGroups = [['Просрочено', measList.filter(c => c.nextDate && c.nextDate < td)], ['Сегодня', measList.filter(c => c.nextDate === td)], ['Завтра', measList.filter(c => c.nextDate === tm)], ['Позже', measList.filter(c => c.nextDate && c.nextDate > tm)], ['Без даты — назначьте', measList.filter(c => !c.nextDate)]].filter(g => g[1].length);
     const todayN = measList.filter(c => c.nextDate && c.nextDate <= td).length;
     const mountList = CLIENTS.filter(c => c.raw.mount_at && c.bucket !== 'lost').sort((a, b) => String(a.raw.mount_at).localeCompare(String(b.raw.mount_at)));
     const dealList = CLIENTS.filter(c => c.bucket === 'deal').sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
@@ -2000,9 +2135,9 @@ button:disabled{opacity:.55}
     const mountShown = mTeam ? mountList.filter(c => +c.raw.mount_team === mTeam) : mountList;
     const mountSecL = (ROLE === 'owner' ? `<button type="button" class="mh-add" data-m-teams="1">🔗 Бригады и коды</button>` : '') + teamBar + (mountShown.length ? mountShown.map(mountHtml).join('') : '<div class="fn-row"><span>Монтажей пока нет</span></div>');
     if (mSub === 'deal' && !dealList.length && measList.length) mSub = 'need';
-    const seg = `<div class="mh-seg"><button type="button" data-msub="need" class="${mSub === 'need' ? 'on' : ''}">📍 Нужен замер · ${measList.length}</button><button type="button" data-msub="deal" class="d ${mSub === 'deal' ? 'on' : ''}">📄 Договор оформлен · ${dealList.length}</button><button type="button" data-msub="mount" class="mt ${mSub === 'mount' ? 'on' : ''}">🔧 Монтаж назначен · ${mountList.length}</button></div>`;
+    const seg = `<div class="mh-seg"><button type="button" data-msub="need" class="${mSub === 'need' ? 'on' : ''}">Нужен замер · ${measList.length}</button><button type="button" data-msub="deal" class="d ${mSub === 'deal' ? 'on' : ''}">Договор · ${dealList.length}</button><button type="button" data-msub="mount" class="mt ${mSub === 'mount' ? 'on' : ''}">Монтаж · ${mountList.length}</button></div>`;
     const measSec = seg + (mSub === 'mount' ? mountSecL : mSub === 'deal' ? dealSecL : (todayN ? `<h2 class="mh-h mh-hm"><span class="mh-today" style="margin-left:0">на сегодня: ${todayN}</span></h2>` : '') + needSec);
-    const helpSec = hList.length ? `<h2 class="mh-h">🆘 Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : '';
+    const helpSec = hList.length ? `<h2 class="mh-h">Бот просит помощи · ${hList.length}</h2>${hList.map(helpHtml).join('')}` : '';
     const hIdSet = new Set(hList.map(c => c.id));
     const lastT = c => String((c.raw.last && c.raw.last.created_at) || c.raw.last_at || '');
     const botOnList = active.filter(c => botActive(c) && !hIdSet.has(c.id)).sort((a, b) => lastT(b).localeCompare(lastT(a)));
@@ -2014,7 +2149,7 @@ button:disabled{opacity:.55}
     const botOffList = active.filter(c => !botActive(c) && !hIdSet.has(c.id)).sort((a, b) => lastT(b).localeCompare(lastT(a))).slice(0, 150);
     const botRowOff = c => botRow(c).replace('<span class="wr-bot" title="Бот ведёт">🤖</span>', '<span class="wr-bot" title="Бот молчит" style="opacity:.55">💤</span>');
     const bvOn = botView !== 'off';
-    const botSeg = `<div class="bv-seg"><button type="button" data-botview="on" class="${bvOn ? 'on' : ''}">🤖 Бот ведёт · ${botOnList.length}</button><button type="button" data-botview="off" class="${bvOn ? '' : 'on'}">💤 Бот не ведёт · ${botOffList.length}</button></div>`;
+    const botSeg = `<div class="bv-seg"><button type="button" data-botview="on" class="${bvOn ? 'on' : ''}">Бот ведёт · ${botOnList.length}</button><button type="button" data-botview="off" class="${bvOn ? '' : 'on'}">Бот не ведёт · ${botOffList.length}</button></div>`;
     const botSec = botSeg + (bvOn
       ? (botOnList.length ? `<div class="wr-list">${botOnList.map(botRow).join('')}</div>` : '<div class="mh-sub2" style="padding:4px 2px 10px">Сейчас бот никому не отвечает</div>')
       : (botOffList.length ? `<div class="wr-list">${botOffList.map(botRowOff).join('')}</div>` : '<div class="mh-sub2" style="padding:4px 2px 10px">Бот ведёт все чаты</div>'));
@@ -3044,7 +3179,7 @@ button:disabled{opacity:.55}
   function setTheme(th) {
     document.documentElement.setAttribute('data-theme', th);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', th === 'wa-dark' ? '#111b21' : th === 'wa-light' ? '#ffffff' : '#f4f4f2');
+    if (meta) meta.setAttribute('content', th === 'wa-dark' ? '#121315' : th === 'wa-light' ? '#ffffff' : '#f4f4f2');
     $('#themeSwitch').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.th === th));
     try { localStorage.setItem('potolki_th', th); } catch (e) {}
   }

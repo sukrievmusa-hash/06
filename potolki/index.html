@@ -748,7 +748,7 @@ function renderStaffTest(){$('#tgBox').innerHTML=INFO.bot_username?`<h2>Бот �
 /* pay */
 async function renderPay(){const el=$('#pay');el.innerHTML='<p class="note">Загрузка…</p>';let b;try{b=await api('billing')}catch(e){el.innerHTML='<p class="note">'+esc(e.message)+'</p>';return}
  const mon=new Date(b.from).toLocaleDateString('ru-RU',{month:'long',year:'numeric',timeZone:'Asia/Almaty'}),num=n=>Math.round(n).toLocaleString('ru-RU');
- const SUPPORT=30000,subs=(b.ai_kzt||0)+(b.stt_kzt||0)+(b.wa_kzt||0),subsBill=Math.round(subs*1.25),grand=SUPPORT+subsBill;
+ const SUPPORT=20000,subs=(b.ai_kzt||0)+(b.stt_kzt||0)+(b.wa_kzt||0),subsBill=Math.round(subs*1.25),grand=SUPPORT+subsBill;
  const K=(c,t,v,s,i)=>`<div class="kpi" style="--c:${c}"><span class="kic">${ic(i)}</span><span>${t}</span><b style="font-size:26px">${v}</b><small>${s}</small></div>`;
  el.innerHTML=`<div><h1 style="font-size:28px">Оплата сервисов</h1><p class="note">Расходы за ${mon}: ответы ИИ-менеджера и WhatsApp. Оплата идёт напрямую на реквизиты ниже.</p></div>
  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${K('#6d4c9f','Ответов ИИ',num(b.calls),num(b.input_tokens+b.output_tokens)+' токенов','bot')+K('#2e6f8e','ИИ-менеджер',money(b.ai_kzt),'по фактическому расходу','chat')+K('#0d6b63','Голосовые',money(b.stt_kzt||0),Math.round((b.stt_sec||0)/60)+' мин расшифровано','user')+K('#1d8a4e','WhatsApp',b.wa_connected?money(b.wa_kzt):'—',b.wa_connected?'фиксировано в месяц':'не подключён','tg')+K('#c0392b','К оплате',money(grand),'поддержка + подписки, '+mon,'card')}</div>

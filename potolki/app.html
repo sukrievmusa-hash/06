@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Потолки CRM</title>
+<script src="i18n.js"></script>
 <meta name="theme-color" content="#121315">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
@@ -1474,6 +1475,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     <div class="brand" id="brandName">Потолки CRM</div>
     <button type="button" class="hd-btn" id="funFab" aria-label="Воронка за сегодня" title="Воронка за сегодня"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
     <button type="button" class="hd-btn" id="aiFab" aria-label="ИИ-аналитик" title="ИИ-аналитик">ИИ</button>
+    <button type="button" class="hd-btn" data-lang-btn data-no-i18n style="font-size:12px">ҚАЗ</button>
     <a class="gear" id="gearBtn" href="index.html#admin" aria-label="Настройки" title="Настройки"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
   </header>
 
@@ -2583,7 +2585,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
       const wait = { id: 'w' + Date.now(), who: 'in', label: 'ИИ-аналитик', text: 'Думаю…', time: t, seen: true, reactions: [], pending: true };
       AI_LOG.push(wait); renderMsgs();
       try {
-        const j = await call(AAPI, undefined, { question: txt, history: hist });
+        const j = await call(AAPI, undefined, { question: window.POTOLKI_LANG === 'kk' ? txt + '\n\n(Жауапты қазақ тілінде жаз. Ответь на казахском языке.)' : txt, history: hist });
         wait.text = String(j.answer || '').replace(/\*\*/g, '').replace(/^#+\s*/gm, '');
       } catch (e) { wait.text = 'Не получилось ответить: ' + e.message; }
       wait.pending = false; wait.time = fmtTime(new Date().toISOString());

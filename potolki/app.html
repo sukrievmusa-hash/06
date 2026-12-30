@@ -1460,6 +1460,20 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
 .wa-chip.on{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
 .owner-ping{margin:10px 16px 0!important;border-radius:14px!important;background:var(--surface)!important;border:1px solid var(--line)!important}
 .urgent-btn{border-radius:10px!important}
+
+/* ===== Чистка 30.12: лишнее скрыто, сбои исправлены ===== */
+.owner-ping,.section-bar{display:none!important}
+.app{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+.wr-bot{width:8px;height:8px;border-radius:50%;background:var(--c-ok);font-size:0!important;flex:none;align-self:center}
+.wr-bot.off{background:var(--line-2)}
+.wr-bot:not(:empty){width:auto;height:auto;background:none;font-size:12px!important}
+.inst-big{margin:12px 16px 0!important;gap:8px!important}
+.inst-big .ig-go{min-height:50px!important;border-radius:14px!important;background:var(--accent)!important;color:var(--accent-ink)!important;font-size:16px!important;font-weight:700!important}
+.inst-big .ig-x{width:50px!important;border:1px solid var(--line)!important;border-radius:14px!important;background:var(--surface)!important;color:var(--mute)!important;font-size:20px!important}
+.wa-chips{padding:12px 16px 4px!important;gap:6px!important}
+.mh-note{border-left:0!important}
+.wa-acts #measDoneTop{flex:1.4;white-space:nowrap}
+@media(min-width:600px){.dock{left:calc(50% - 280px)!important;right:calc(50% - 280px)!important;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 </style>
 </head>
 <body>
@@ -1495,7 +1509,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
       <span class="c-num num" id="now-measure">0</span>
     </button>
     <button type="button" class="wa-chip" data-jump="botson">
-      <span>🤖 Отвечает</span>
+      <span>Бот отвечает</span>
       <span class="c-num num" id="now-botson">0</span>
     </button>
   </div>
@@ -2149,7 +2163,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     const helpHtml = c => {
       const r = HINT_RES[c.id], lastQ = c.raw.last && c.raw.last.role === 'client' ? c.raw.last.text : '';
       return `<div class="mh-card" data-card="${c.id}"><div class="mh-top"><div class="initials-ico ${avCls(c)}"${avStyle(c)}></div><b class="mh-nm">${esc(c.name)}</b><span class="mh-sub">${esc(c.phone || c.place || '')}</span></div>
-        <div class="mh-why">🆘 ${esc(c.help.text || 'Бот не справился')}</div>
+        <div class="mh-why">${esc(c.help.text || 'Бот не справился')}</div>
         ${lastQ ? `<div class="mh-q">«${clip(lastQ)}»</div>` : ''}
         <div class="mh-row"><input class="mh-in" data-hint="${c.id}" placeholder="Что ответить клиенту?" value="${esc(HINT_DRAFT[c.id] || '')}"><button type="button" class="mh-btn" data-hint-send="${c.id}">Ответить боту</button></div>
         ${r ? `<div class="mh-res">${r.quiet ? `Бот в тихом режиме, клиенту ничего не отправлено.<br>Ответ бота: «${esc(r.reply)}»<br><button type="button" class="mh-link" data-hint-manual="${c.id}">Отправить от себя</button>` : esc(r.msg || '')}</div>` : ''}
@@ -2172,7 +2186,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     const measHtml = c => {
       const parts = [c.place, c.area !== 'площадь ?' ? c.area : ''].filter(Boolean).map(esc);
       const line = parts.join(' · ') + (c.sum ? (parts.length ? ' · ' : '') + `<b>${esc(c.sum)}</b>` : '');
-      const extra = [c.raw.source === 'сарафан' && '🗣 сарафан', c.raw.stage && '🧱 ' + esc(c.raw.stage), c.raw.note && '📝 ' + esc(String(c.raw.note).slice(0, 90))].filter(Boolean).join(' · ');
+      const extra = [c.raw.source === 'сарафан' && 'сарафан', c.raw.stage && esc(c.raw.stage), c.raw.note && esc(String(c.raw.note).slice(0, 90))].filter(Boolean).join(' · ');
       const cls = c.nextDate && c.nextDate < today() ? ' late' : c.nextDate === today() ? ' now' : '';
       const title = isNumName(c) ? `Клиент <span class="mh-sub">${esc(c.phone || c.name)}</span>` : esc(c.name);
       return `<div class="mh-card mh-m${cls}" data-card="${c.id}"><div class="mh-top"><div class="initials-ico ${avCls(c)}"${avStyle(c)}></div><b class="mh-nm">${title}</b></div>
@@ -2204,10 +2218,10 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     const botRow = c => {
       const l = c.raw.last, mine = l && l.role !== 'client';
       const prev = l ? (mine ? `<span class="wr-tk${c.raw.out ? '' : ''}">✓✓</span> ` : '') + (l.role === 'manager' ? 'Вы: ' : '') + clip(l.text) : 'Диалог начался';
-      return `<div class="wr" data-card="${c.id}"><div class="initials-ico ${avCls(c)}"${avStyle(c)}></div><div class="wr-main"><div class="wr-l1"><b>${esc(c.name)}</b><span class="wr-t${l && !mine ? ' new' : ''}">${esc(c.stamp || '')}</span></div><div class="wr-l2"><span class="wr-p">${prev}</span><span class="wr-bot" title="Бот ведёт">🤖</span></div></div></div>`;
+      return `<div class="wr" data-card="${c.id}"><div class="initials-ico ${avCls(c)}"${avStyle(c)}></div><div class="wr-main"><div class="wr-l1"><b>${esc(c.name)}</b><span class="wr-t${l && !mine ? ' new' : ''}">${esc(c.stamp || '')}</span></div><div class="wr-l2"><span class="wr-p">${prev}</span><span class="wr-bot" title="Бот ведёт"></span></div></div></div>`;
     };
     const botOffList = active.filter(c => !botActive(c) && !hIdSet.has(c.id)).sort((a, b) => lastT(b).localeCompare(lastT(a))).slice(0, 150);
-    const botRowOff = c => botRow(c).replace('<span class="wr-bot" title="Бот ведёт">🤖</span>', '<span class="wr-bot" title="Бот молчит" style="opacity:.55">💤</span>');
+    const botRowOff = c => botRow(c).replace('<span class="wr-bot" title="Бот ведёт"></span>', '<span class="wr-bot off" title="Бот молчит"></span>');
     const bvOn = botView !== 'off';
     const botSeg = `<div class="bv-seg"><button type="button" data-botview="on" class="${bvOn ? 'on' : ''}">Бот ведёт · ${botOnList.length}</button><button type="button" data-botview="off" class="${bvOn ? '' : 'on'}">Бот не ведёт · ${botOffList.length}</button></div>`;
     const botSec = botSeg + (bvOn
@@ -2217,7 +2231,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     const nowMs = Date.now();
     const forgot = []; // блок «Забыли ответить» убран по просьбе владельца (11.12); бот догоняет клиентов сам (potolki-revive)
     const agoTxt = c => { const m = Math.round((nowMs - new Date(c.raw.last.created_at).getTime()) / 60000); return m < 60 ? m + ' мин' : m < 1440 ? Math.round(m / 60) + ' ч' : Math.round(m / 1440) + ' дн'; };
-    const forgotRow = c => botRow(c).replace('<span class="wr-bot" title="Бот ведёт">🤖</span>', `<span class="wr-bot" style="color:#d4231a;font-size:12px;font-weight:700">ждёт ${agoTxt(c)}</span>`);
+    const forgotRow = c => botRow(c).replace('<span class="wr-bot" title="Бот ведёт"></span>', `<span class="wr-bot" style="color:#d4231a;font-size:12px;font-weight:700">ждёт ${agoTxt(c)}</span>`);
     const forgotSec = forgot.length ? `<h2 class="mh-h" style="color:#d4231a">😶 Забыли ответить · ${forgot.length}</h2><div class="mh-sub2" style="padding:0 2px 6px">Клиент написал, а ему не ответили больше 30 минут</div><div class="wr-list">${forgot.map(forgotRow).join('')}</div>` : '';
     setBadge($('#cnt-help'), hList.length + forgot.length);
     const tasks = tab === 'help' ? forgotSec + (helpSec || (forgot.length ? '' : '<div class="fn-row"><span>Боту помощь не нужна ✅</span></div>')) + botSec : measSec;
@@ -2255,7 +2269,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
       const line2Tone = m.tone === 'danger' ? 'danger' : m.tone === 'warn' ? 'warn' : '';
       let rightAction = '';
       if (allOpen && c.bucket !== 'measure') {
-        rightAction = `<button type="button" class="mini-btn primary" data-qm="${c.id}">📅 Замер</button>`;
+        rightAction = `<button type="button" class="mini-btn primary" data-qm="${c.id}">Замер</button>`;
       } else if (c.help && !c.measured) {
         rightAction = `<button type="button" class="mini-btn primary" data-open="${c.id}">Помочь</button>`;
       } else if (c.bucket === 'bot') {
@@ -2282,7 +2296,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
               </div>
               <span class="card-time num">${esc(c.stamp || '')}</span>
             </div>
-            <div class="card-line2 ${helpCard(c) ? 'warn' : line2Tone}">${esc(helpCard(c) ? '🆘 ' + (c.help.text || 'Бот не справился') : c.measured ? '✅ Замер сделан · дальше вы сами' : m.line2)}</div>
+            <div class="card-line2 ${helpCard(c) ? 'warn' : line2Tone}">${esc(helpCard(c) ? '' + (c.help.text || 'Бот не справился') : c.measured ? '✅ Замер сделан · дальше вы сами' : m.line2)}</div>
             <div class="card-line3">
               <span class="task-sub">${esc(m.line3)}</span>
               <span class="mini-acts">${rightAction}</span>
@@ -2304,7 +2318,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     if (tab === 'bot') {
       const parts = [['noreply', 'Без ответа: клиенту ещё никто не ответил'], ['waiting', 'Ждут ответа: клиент написал последним'], ['other', 'Остальные: последнее слово за нами']];
       const hIds = new Set(hList.map(c => c.id));
-      let html = hList.length ? `<div class="group-title">🆘 Помощь боту · ${hList.length}</div><div class="list">${hList.map(renderCard).join('')}</div>` : '';
+      let html = hList.length ? `<div class="group-title">Помощь боту · ${hList.length}</div><div class="list">${hList.map(renderCard).join('')}</div>` : '';
       parts.forEach(([k, title]) => {
         const arr = shown.filter(c => c.sub === k && !hIds.has(c.id));
         if (arr.length) html += `<div class="group-title">${title} · ${arr.length}</div><div class="list">${arr.map(renderCard).join('')}</div>`;
@@ -2487,7 +2501,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
     if (ph.length >= 10) { call.href = `tel:+${ph}`; call.classList.remove('hidden'); } else call.classList.add('hidden');
     const stTxt = m.line3 || m.badge || '';
     $('#waBar').innerHTML = !c.hasChat ? `<span class="wb-st">${c.raw.source === 'сарафан' ? '🗣 Клиент по сарафанному радио, без переписки' : 'Это тестовая заявка без мессенджера'}</span>` : c.botOn
-      ? `<span class="wb-st">🤖 Бот ведёт${stTxt ? ' · ' + esc(stTxt) : ''}</span><button type="button" class="btn warn" id="barTake">Перехватить</button>`
+      ? `<span class="wb-st">Бот ведёт${stTxt ? ' · ' + esc(stTxt) : ''}</span><button type="button" class="btn warn" id="barTake">Перехватить</button>`
       : `<span class="wb-st">${stTxt ? esc(stTxt) : 'Вы отвечаете'}</span><button type="button" class="btn" id="barBot">✨ Вернуть ИИ</button>`;
     $('#waQuick').classList.remove('hidden');
     { const wo = $('#waOpen'), raw = c.raw || {}, num = String(raw.wa_chat || '').replace('@c.us', '') || (digits(c).length >= 10 ? digits(c) : ''); if (wo && num) { wo.href = 'https://wa.me/' + num; wo.classList.remove('hidden'); } else if (wo) wo.classList.add('hidden'); const md = $('#measDoneTop'); if (md) md.classList.toggle('hidden', !!(raw.status === 'done' || ['deal', 'lost'].includes(raw.status))); const ms = $('#measSetBtn'); if (ms) ms.textContent = (['deal', 'done'].includes(raw.status) || raw.mount_at) ? (raw.mount_at ? 'Изменить монтаж' : 'Назначить монтаж') : 'Назначить замер'; }

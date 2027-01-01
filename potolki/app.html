@@ -1474,6 +1474,23 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,H
 .mh-note{border-left:0!important}
 .wa-acts #measDoneTop{flex:1.4;white-space:nowrap}
 @media(min-width:600px){.dock{left:calc(50% - 280px)!important;right:calc(50% - 280px)!important;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+
+/* ===== Светлые темы 01.01: текст в чате и полях был белым на белом ===== */
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .bub,:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .bub *:not(a):not(.bub-who):not(.bub-meta):not(.ticks){color:var(--ink)}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .bub .bub-meta,:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .bub.out .bub-meta,:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .ticks{color:var(--mute)!important}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .ticks.t3{color:#0284c7!important}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .bub-who{color:#15803d!important}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .bub.in .bub-who{color:#1d4ed8!important}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .bub.in{border:1px solid var(--line)}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .wa-info b,:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .wa-info strong,:is([data-theme="wa-light"],[data-theme="neutral"]) .wa #waTitle{color:var(--ink)!important}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .wa-info small,:is([data-theme="wa-light"],[data-theme="neutral"]) .wa #waSub{color:var(--mute)!important}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .wa-hd-ava:not(.photo):not(.wa-av){background:var(--surface-2);color:var(--ink)!important}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .wa-back,:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .wa-hd button,:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .wa-hd a{color:var(--ink)}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .wa-input-wrap textarea{color:var(--ink)!important}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .wa-input-wrap textarea::placeholder{color:var(--mute)!important}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .wa-input-wrap .icon-btn{color:var(--mute)!important}
+:is([data-theme="wa-light"],[data-theme="neutral"]) .wa .rec-bar{background:var(--surface-2)!important;color:var(--ink)}
+:is([data-theme="wa-light"],[data-theme="neutral"]) input,:is([data-theme="wa-light"],[data-theme="neutral"]) select{color-scheme:light!important}
 </style>
 </head>
 <body>
